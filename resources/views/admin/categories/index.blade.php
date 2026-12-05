@@ -284,7 +284,7 @@
             </button>
         </div>
 
-        <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+        <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4" onsubmit="const btn = this.querySelector('button[type=submit]'); if(btn){ btn.disabled = true; btn.innerText = 'Creating...'; }">
             @csrf
             <div>
                 <label class="block text-xs font-semibold mb-1">Category Title <span class="text-rose-500">*</span></label>

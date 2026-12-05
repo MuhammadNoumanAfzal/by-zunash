@@ -790,6 +790,10 @@
         activeToast: null,
         toastTimer: null,
         notifFilter: 'all',
+        isPollingNotifications: false,
+        pollAbortController: null,
+        pollTimer: null,
+        isNavigating: false,
         soundEnabled: localStorage.getItem('zunash_sound_enabled') !== 'false',
         toggleSound() {
             this.soundEnabled = !this.soundEnabled;
@@ -853,9 +857,48 @@
                 osc2.stop(now + 0.65);
             } catch(e) {}
         },
+        scheduleNextPoll(delayMs = 30000) {
+            clearTimeout(this.pollTimer);
+            if (this.isNavigating) return;
+            this.pollTimer = setTimeout(() => {
+                this.pollAllNotifications();
+            }, delayMs);
+        },
+        stopPolling() {
+            this.isNavigating = true;
+            clearTimeout(this.pollTimer);
+            if (this.pollAbortController) {
+                try { this.pollAbortController.abort(); } catch(e) {}
+                this.pollAbortController = null;
+            }
+            this.isPollingNotifications = false;
+        },
         pollAllNotifications() {
-            fetch('{{ route('admin.notifications.live-check') }}?last_order_id=' + this.lastSeenOrderId + '&last_inquiry_id=' + this.lastSeenInquiryId + '&last_review_id=' + this.lastSeenReviewId)
-                .then(res => res.json())
+            if (this.isPollingNotifications || this.isNavigating) return;
+            if (document.hidden) {
+                this.scheduleNextPoll(30000);
+                return;
+            }
+
+            this.isPollingNotifications = true;
+            if (this.pollAbortController) {
+                try { this.pollAbortController.abort(); } catch(e) {}
+            }
+            this.pollAbortController = new AbortController();
+            const timeoutId = setTimeout(() => {
+                if (this.pollAbortController) {
+                    try { this.pollAbortController.abort(); } catch(e) {}
+                }
+            }, 10000);
+
+            fetch('{{ route('admin.notifications.live-check') }}?last_order_id=' + this.lastSeenOrderId + '&last_inquiry_id=' + this.lastSeenInquiryId + '&last_review_id=' + this.lastSeenReviewId, {
+                signal: this.pollAbortController.signal,
+                headers: { 'Accept': 'application/json' }
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error('Network error');
+                    return res.json();
+                })
                 .then(data => {
                     this.totalUnreadCount = data.total_unread;
                     this.unreadOrdersCount = data.unread_orders;
@@ -882,7 +925,13 @@
                         }
                     }
                 })
-                .catch(() => {});
+                .catch(() => {})
+                .finally(() => {
+                    clearTimeout(timeoutId);
+                    this.isPollingNotifications = false;
+                    this.pollAbortController = null;
+                    this.scheduleNextPoll(30000);
+                });
         },
         markAllAsRead() {
             fetch('{{ route('admin.notifications.mark-all-read') }}', {
@@ -903,10 +952,16 @@
             .catch(() => {});
         },
         init() {
-            this.pollAllNotifications();
-            setInterval(() => {
-                this.pollAllNotifications();
-            }, 10000);
+            // Abort any background live-check immediately on form submit or navigation so POST requests never stall
+            document.addEventListener('submit', () => this.stopPolling(), true);
+            window.addEventListener('beforeunload', () => this.stopPolling());
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && !this.isNavigating && !this.isPollingNotifications) {
+                    this.scheduleNextPoll(5000);
+                }
+            });
+            // Wait 3s after initial load before starting background poll
+            this.scheduleNextPoll(3000);
         }
     }"
     class="bg-[#F7F4ED] dark:bg-[#1E2738] text-espresso-900 dark:text-[#F1F5F9] antialiased selection:bg-gold selection:text-espresso-950 min-h-screen flex flex-col transition-colors duration-200 w-full max-w-full overflow-x-hidden"

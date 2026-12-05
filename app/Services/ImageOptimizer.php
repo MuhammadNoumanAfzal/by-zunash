@@ -23,9 +23,25 @@ class ImageOptimizer
         $jpgFilename = $baseName . '.jpg';
 
         $sourcePath = $file->getRealPath();
-        self::resizeAndSave($sourcePath, $destDir . '/' . $webpFilename, $destDir . '/' . $jpgFilename, $maxDim, $quality);
+        $webpFullPath = $destDir . '/' . $webpFilename;
+        $jpgFullPath = $destDir . '/' . $jpgFilename;
 
-        return '/' . trim($subfolder, '/') . '/' . $webpFilename;
+        $optimized = self::resizeAndSave($sourcePath, $webpFullPath, $jpgFullPath, $maxDim, $quality);
+
+        if ($optimized && file_exists($webpFullPath)) {
+            return '/' . trim($subfolder, '/') . '/' . $webpFilename;
+        }
+
+        if ($optimized && file_exists($jpgFullPath)) {
+            return '/' . trim($subfolder, '/') . '/' . $jpgFilename;
+        }
+
+        // Safe fallback if GD cannot decode format (e.g. AVIF) or WebP is unavailable on host
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $fallbackFilename = $baseName . '.' . $ext;
+        $file->move($destDir, $fallbackFilename);
+
+        return '/' . trim($subfolder, '/') . '/' . $fallbackFilename;
     }
 
     /**

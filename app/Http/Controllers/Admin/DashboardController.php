@@ -255,106 +255,115 @@ class DashboardController extends Controller
         $lastInquiryId = (int) $request->input('last_inquiry_id', 0);
         $lastReviewId = (int) $request->input('last_review_id', 0);
 
-        // Unread counts across all active modules
-        $unreadOrders = Order::where('is_read', false)->count();
-        $unreadInquiries = Inquiry::where('status', 'unread')->orWhere('is_read', false)->count();
-        $pendingReviews = \App\Models\Review::where('status', 'pending')->count();
+        // Lightweight aggregated stats (3 fast queries instead of 9+)
+        $orderStats = Order::selectRaw('COUNT(CASE WHEN is_read = 0 THEN 1 END) as unread_count, COALESCE(MAX(id), 0) as max_id')->first();
+        $inquiryStats = Inquiry::selectRaw("COUNT(CASE WHEN status = 'unread' OR is_read = 0 THEN 1 END) as unread_count, COALESCE(MAX(id), 0) as max_id")->first();
+        $reviewStats = \App\Models\Review::selectRaw("COUNT(CASE WHEN status = 'pending' THEN 1 END) as unread_count, COALESCE(MAX(id), 0) as max_id")->first();
+
+        $unreadOrders = (int) ($orderStats->unread_count ?? 0);
+        $unreadInquiries = (int) ($inquiryStats->unread_count ?? 0);
+        $pendingReviews = (int) ($reviewStats->unread_count ?? 0);
+        $maxOrderId = (int) ($orderStats->max_id ?? 0);
+        $maxInquiryId = (int) ($inquiryStats->max_id ?? 0);
+        $maxReviewId = (int) ($reviewStats->max_id ?? 0);
         $totalUnread = $unreadOrders + $unreadInquiries + $pendingReviews;
 
-        // Detect newest item for instant toast alert
-        $newOrder = null;
-        if ($lastOrderId > 0) {
-            $newOrder = Order::where('id', '>', $lastOrderId)->latest('id')->first();
-        }
-        $newInquiry = null;
-        if ($lastInquiryId > 0) {
-            $newInquiry = Inquiry::where('id', '>', $lastInquiryId)->latest('id')->first();
-        }
-        $newReview = null;
-        if ($lastReviewId > 0) {
-            $newReview = \App\Models\Review::where('id', '>', $lastReviewId)->latest('id')->first();
-        }
-
+        // Detect newest item for instant toast alert (only query when max_id actually increased)
         $toast = null;
-        if ($newOrder) {
-            $toast = [
-                'type' => 'order',
-                'title' => '🛍️ New Order Placed!',
-                'headline' => $newOrder->order_number . ' • Rs. ' . number_format($newOrder->total),
-                'subtext' => $newOrder->customer_name . ' (' . $newOrder->city . ')',
-                'url' => route('admin.orders.show', $newOrder),
-            ];
-        } elseif ($newInquiry) {
-            $toast = [
-                'type' => 'inquiry',
-                'title' => '💬 New Customer Message!',
-                'headline' => $newInquiry->subject ?: 'General Atelier Inquiry',
-                'subtext' => $newInquiry->name . ' (' . ($newInquiry->phone ?: $newInquiry->email) . ')',
-                'url' => route('admin.messages.index'),
-            ];
-        } elseif ($newReview) {
-            $toast = [
-                'type' => 'review',
-                'title' => '⭐ New Customer Review!',
-                'headline' => $newReview->rating . '★ on ' . ($newReview->product_name ?: 'Leather Article'),
-                'subtext' => 'by ' . $newReview->author . ' (' . $newReview->city . ')',
-                'url' => route('admin.reviews.index'),
-            ];
+        if ($lastOrderId > 0 && $maxOrderId > $lastOrderId) {
+            $newOrder = Order::where('id', '>', $lastOrderId)->latest('id')->first();
+            if ($newOrder) {
+                $toast = [
+                    'type' => 'order',
+                    'title' => '🛍️ New Order Placed!',
+                    'headline' => $newOrder->order_number . ' • Rs. ' . number_format($newOrder->total),
+                    'subtext' => $newOrder->customer_name . ' (' . $newOrder->city . ')',
+                    'url' => route('admin.orders.show', $newOrder),
+                ];
+            }
+        } elseif ($lastInquiryId > 0 && $maxInquiryId > $lastInquiryId) {
+            $newInquiry = Inquiry::where('id', '>', $lastInquiryId)->latest('id')->first();
+            if ($newInquiry) {
+                $toast = [
+                    'type' => 'inquiry',
+                    'title' => '💬 New Customer Message!',
+                    'headline' => $newInquiry->subject ?: 'General Atelier Inquiry',
+                    'subtext' => $newInquiry->name . ' (' . ($newInquiry->phone ?: $newInquiry->email) . ')',
+                    'url' => route('admin.messages.index'),
+                ];
+            }
+        } elseif ($lastReviewId > 0 && $maxReviewId > $lastReviewId) {
+            $newReview = \App\Models\Review::where('id', '>', $lastReviewId)->latest('id')->first();
+            if ($newReview) {
+                $toast = [
+                    'type' => 'review',
+                    'title' => '⭐ New Customer Review!',
+                    'headline' => $newReview->rating . '★ on ' . ($newReview->product_name ?: 'Leather Article'),
+                    'subtext' => 'by ' . $newReview->author . ' (' . $newReview->city . ')',
+                    'url' => route('admin.reviews.index'),
+                ];
+            }
         }
 
-        // Recent unread items for notification dropdown
-        $recentOrders = Order::where('is_read', false)
-            ->latest('id')
-            ->limit(4)
-            ->get()
-            ->map(fn($o) => [
-                'id' => $o->id,
-                'type' => 'order',
-                'title' => $o->order_number,
-                'sub' => $o->customer_name . ' • ' . $o->city,
-                'amount' => 'Rs. ' . number_format($o->total),
-                'time' => $o->created_at->diffForHumans(),
-                'url' => route('admin.orders.show', $o),
-            ]);
+        // Only query recent unread lists when unread count > 0
+        $recentOrders = $unreadOrders > 0
+            ? Order::where('is_read', false)
+                ->latest('id')
+                ->limit(4)
+                ->get(['id', 'order_number', 'customer_name', 'city', 'total', 'created_at'])
+                ->map(fn($o) => [
+                    'id' => $o->id,
+                    'type' => 'order',
+                    'title' => $o->order_number,
+                    'sub' => $o->customer_name . ' • ' . $o->city,
+                    'amount' => 'Rs. ' . number_format($o->total),
+                    'time' => $o->created_at->diffForHumans(),
+                    'url' => route('admin.orders.show', $o),
+                ])
+            : collect();
 
-        $recentInquiries = Inquiry::where(function($q) {
-                $q->where('status', 'unread')->orWhere('is_read', false);
-            })
-            ->latest('id')
-            ->limit(4)
-            ->get()
-            ->map(fn($m) => [
-                'id' => $m->id,
-                'type' => 'inquiry',
-                'title' => $m->name,
-                'sub' => $m->subject ?: \Illuminate\Support\Str::limit($m->message, 40),
-                'amount' => null,
-                'time' => $m->created_at->diffForHumans(),
-                'url' => route('admin.messages.index'),
-            ]);
+        $recentInquiries = $unreadInquiries > 0
+            ? Inquiry::where(function($q) {
+                    $q->where('status', 'unread')->orWhere('is_read', false);
+                })
+                ->latest('id')
+                ->limit(4)
+                ->get(['id', 'name', 'subject', 'message', 'created_at'])
+                ->map(fn($m) => [
+                    'id' => $m->id,
+                    'type' => 'inquiry',
+                    'title' => $m->name,
+                    'sub' => $m->subject ?: \Illuminate\Support\Str::limit($m->message, 40),
+                    'amount' => null,
+                    'time' => $m->created_at->diffForHumans(),
+                    'url' => route('admin.messages.index'),
+                ])
+            : collect();
 
-        $recentReviews = \App\Models\Review::where('status', 'pending')
-            ->latest('id')
-            ->limit(4)
-            ->get()
-            ->map(fn($r) => [
-                'id' => $r->id,
-                'type' => 'review',
-                'title' => $r->author . ' (' . $r->rating . '★)',
-                'sub' => $r->product_name ?: 'Atelier Creation',
-                'amount' => null,
-                'time' => $r->created_at->diffForHumans(),
-                'url' => route('admin.reviews.index'),
-            ]);
+        $recentReviews = $pendingReviews > 0
+            ? \App\Models\Review::where('status', 'pending')
+                ->latest('id')
+                ->limit(4)
+                ->get(['id', 'author', 'rating', 'product_name', 'created_at'])
+                ->map(fn($r) => [
+                    'id' => $r->id,
+                    'type' => 'review',
+                    'title' => $r->author . ' (' . $r->rating . '★)',
+                    'sub' => $r->product_name ?: 'Atelier Creation',
+                    'amount' => null,
+                    'time' => $r->created_at->diffForHumans(),
+                    'url' => route('admin.reviews.index'),
+                ])
+            : collect();
 
         return response()->json([
             'total_unread' => $totalUnread,
             'unread_orders' => $unreadOrders,
             'unread_inquiries' => $unreadInquiries,
             'pending_reviews' => $pendingReviews,
-            'max_order_id' => (int) (Order::max('id') ?? 0),
-            'max_inquiry_id' => (int) (Inquiry::max('id') ?? 0),
-            'max_review_id' => (int) (\App\Models\Review::max('id') ?? 0),
+            'max_order_id' => $maxOrderId,
+            'max_inquiry_id' => $maxInquiryId,
+            'max_review_id' => $maxReviewId,
             'toast' => $toast,
             'orders' => $recentOrders,
             'inquiries' => $recentInquiries,
