@@ -29,6 +29,9 @@
     hasAddons: {{ old('has_addons') ? 'true' : 'false' }},
     hasGiftSet: {{ old('has_gift_set') ? 'true' : 'false' }},
     primaryPreview: null,
+    isDraggingPrimary: false,
+    galleryFiles: [],
+    isDraggingGallery: false,
     
     // Color Palette Manager
     colors: [
@@ -92,12 +95,72 @@
         setTimeout(() => { if (typeof initRichEditors === 'function') initRichEditors(); }, 150);
     },
 
-    // Image preview helper
+    // Image preview helpers
     handlePrimaryUpload(e) {
         const file = e.target.files[0];
         if (file) {
             this.primaryPreview = URL.createObjectURL(file);
         }
+    },
+    handlePrimaryDrop(e) {
+        this.isDraggingPrimary = false;
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.type.startsWith('image/')) {
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            const input = document.getElementById('primaryImageInput');
+            if (input) input.files = dt.files;
+            this.primaryPreview = URL.createObjectURL(file);
+        }
+    },
+    handleGalleryUpload(e) {
+        if (e.target.files && e.target.files.length > 0) {
+            this.addGalleryFiles(e.target.files);
+        }
+    },
+    handleGalleryDrop(e) {
+        this.isDraggingGallery = false;
+        if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+            this.addGalleryFiles(e.dataTransfer.files);
+        }
+    },
+    addGalleryFiles(fileList) {
+        for (const file of Array.from(fileList)) {
+            if (!file.type.startsWith('image/')) continue;
+            const duplicate = this.galleryFiles.some(
+                item => item.file.name === file.name && item.file.size === file.size
+            );
+            if (!duplicate) {
+                this.galleryFiles.push({
+                    file: file,
+                    url: URL.createObjectURL(file),
+                    name: file.name,
+                    sizeKb: Math.max(1, Math.round(file.size / 1024))
+                });
+            }
+        }
+        this.syncGalleryInput();
+    },
+    removeGalleryFile(index) {
+        const removed = this.galleryFiles.splice(index, 1)[0];
+        if (removed && removed.url) {
+            try { URL.revokeObjectURL(removed.url); } catch (e) {}
+        }
+        this.syncGalleryInput();
+    },
+    clearGalleryFiles() {
+        this.galleryFiles.forEach(item => {
+            if (item.url) { try { URL.revokeObjectURL(item.url); } catch (e) {} }
+        });
+        this.galleryFiles = [];
+        this.syncGalleryInput();
+    },
+    syncGalleryInput() {
+        const input = document.getElementById('galleryImagesInput');
+        if (!input) return;
+        const dt = new DataTransfer();
+        this.galleryFiles.forEach(item => dt.items.add(item.file));
+        input.files = dt.files;
     }
 }">
 
@@ -855,7 +918,13 @@
                     <label class="block text-xs font-semibold text-espresso-900 dark:text-white">
                         Primary Silhouette Photo <span class="text-rose-500">*</span>
                     </label>
-                    <div class="border-2 border-dashed border-[#DFD6CB] dark:border-[#3A2F29] rounded-2xl p-6 text-center hover:border-tan-500 transition-colors bg-[#FAF8F5] dark:bg-[#241D1A]">
+                    <div 
+                        @dragover.prevent="isDraggingPrimary = true"
+                        @dragleave.prevent="isDraggingPrimary = false"
+                        @drop.prevent="handlePrimaryDrop($event)"
+                        :class="isDraggingPrimary ? 'border-tan-600 bg-tan-50/50 dark:bg-[#2F241E]' : 'border-[#DFD6CB] dark:border-[#3A2F29] bg-[#FAF8F5] dark:bg-[#241D1A]'"
+                        class="border-2 border-dashed rounded-2xl p-6 text-center hover:border-tan-500 transition-colors"
+                    >
                         <input 
                             type="file" 
                             name="image_file" 
@@ -913,25 +982,58 @@
 
             <!-- Additional Gallery Angles -->
             <div class="pt-4 border-t border-[#F0EAE1] dark:border-[#2C2420] space-y-3">
-                <label class="block text-xs font-semibold text-espresso-900 dark:text-white">
-                    Additional Gallery Angle Images (Multi-upload)
-                </label>
-                <div class="border-2 border-dashed border-[#DFD6CB] dark:border-[#3A2F29] rounded-2xl p-5 text-center hover:border-tan-500 transition-colors bg-[#FAF8F5] dark:bg-[#241D1A]">
+                <div class="flex items-center justify-between gap-2">
+                    <label class="block text-xs font-semibold text-espresso-900 dark:text-white">
+                        Additional Gallery Angle Images (Multi-upload)
+                    </label>
+                    <div class="flex items-center gap-2" x-show="galleryFiles.length > 0" x-cloak>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold" x-text="galleryFiles.length + ' photo(s) selected'"></span>
+                        <button type="button" @click="clearGalleryFiles()" class="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer">
+                            Clear All
+                        </button>
+                    </div>
+                </div>
+                <div 
+                    @dragover.prevent="isDraggingGallery = true"
+                    @dragleave.prevent="isDraggingGallery = false"
+                    @drop.prevent="handleGalleryDrop($event)"
+                    :class="isDraggingGallery ? 'border-tan-600 bg-tan-50/60 dark:bg-[#2F241E]' : 'border-[#DFD6CB] dark:border-[#3A2F29] bg-[#FAF8F5] dark:bg-[#241D1A]'"
+                    class="border-2 border-dashed rounded-2xl p-5 text-center hover:border-tan-500 transition-colors"
+                >
                     <input 
                         type="file" 
                         name="gallery_files[]" 
                         id="galleryImagesInput" 
                         accept="image/*" 
                         multiple
+                        @change="handleGalleryUpload($event)"
                         class="hidden"
                     >
                     <label for="galleryImagesInput" class="cursor-pointer flex flex-col items-center justify-center gap-1.5">
                         <i data-lucide="images" class="w-6 h-6 text-tan-600 dark:text-gold-400"></i>
-                        <span class="text-xs font-semibold text-espresso-900 dark:text-white">
+                        <span class="text-xs font-semibold text-espresso-900 dark:text-white" x-text="galleryFiles.length > 0 ? 'Click to add more gallery photos (or drag & drop)' : 'Select multiple gallery photos (Buckle closeups, interior, packing)'">
                             Select multiple gallery photos (Buckle closeups, interior, packing)
                         </span>
-                        <span class="text-[10px] text-gray-500">Hold Ctrl or Shift to select multiple photos</span>
+                        <span class="text-[10px] text-gray-500">Select multiple at once (Ctrl / Shift) OR click again to keep adding photos</span>
                     </label>
+                </div>
+
+                <!-- Live Multi-Image Gallery Preview Grid -->
+                <div x-show="galleryFiles.length > 0" x-cloak class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 pt-2">
+                    <template x-for="(item, idx) in galleryFiles" :key="item.name + '-' + idx">
+                        <div class="relative group rounded-xl overflow-hidden bg-black/10 dark:bg-black/40 border border-[#E0D7CB] dark:border-[#3A2F29] aspect-square shadow-2xs">
+                            <img :src="item.url" :alt="item.name" class="w-full h-full object-cover">
+                            <button 
+                                type="button" 
+                                @click="removeGalleryFile(idx)"
+                                title="Remove photo"
+                                class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-xs font-bold shadow-md opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
+                            >
+                                &times;
+                            </button>
+                            <div class="absolute inset-x-0 bottom-0 px-1.5 py-1 bg-black/65 text-[9px] text-white truncate" x-text="item.sizeKb + ' KB • ' + item.name"></div>
+                        </div>
+                    </template>
                 </div>
             </div>
 
