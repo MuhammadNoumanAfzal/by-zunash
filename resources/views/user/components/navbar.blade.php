@@ -45,22 +45,30 @@
             if (this.hoverTimer) clearTimeout(this.hoverTimer);
             this.collectionsOpen = !this.collectionsOpen;
         },
-        isScrolled: false 
+        isScrolled: false,
+        isHome: {{ request()->routeIs('home') ? 'true' : 'false' }}
     }" 
-    @scroll.window="isScrolled = (window.pageYOffset > 20)"
-    class="sticky top-0 z-40 w-full transition-all duration-300 bg-white dark:bg-[#161210] text-espresso-900 dark:text-[#F7F4EE]"
-    :class="isScrolled ? 'bg-white/95 dark:bg-[#161210]/95 backdrop-blur-md shadow-xs border-b border-ivory-300 dark:border-white/10' : 'bg-white dark:bg-[#161210] border-b border-ivory-200 dark:border-white/10'"
+    @scroll.window="isScrolled = (window.pageYOffset > 25)"
+    class="transition-all duration-300 w-full inset-x-0 z-40 no-print print:hidden border-0"
+    style="border-bottom: none;"
+    :class="{
+        'fixed top-0 left-0 right-0': isHome,
+        'sticky top-0 left-0 right-0': !isHome,
+        'bg-gradient-to-b from-black/65 via-black/25 to-transparent dark:from-[#161210]/85 dark:via-[#161210]/40 dark:to-transparent text-white border-0 shadow-none': isHome && !isScrolled,
+        'bg-white/95 dark:bg-[#161210]/95 backdrop-blur-md shadow-sm border-0 text-espresso-900 dark:text-[#F7F4EE]': !isHome || isScrolled
+    }"
 >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative" @click.outside="collectionsOpen = false">
-        <div class="flex items-center justify-between h-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative bg-transparent" @click.outside="collectionsOpen = false">
+        <div class="flex items-center justify-between gap-3 xl:gap-6 h-16 lg:h-20 transition-all duration-200">
             
             <!-- Mobile Left Controls: Back Button on inner pages + Menu Toggle -->
-            <div class="flex items-center gap-0.5 lg:hidden">
+            <div class="flex items-center gap-1 lg:hidden">
                 @if(!request()->routeIs('home'))
                     <button 
                         type="button" 
                         onclick="window.history.length > 1 ? window.history.back() : window.location.href='{{ route('home') }}'"
-                        class="p-2 -ml-2 rounded-full text-espresso-900 dark:text-ivory-200 hover:text-gold-600 hover:bg-ivory-100 dark:hover:bg-white/5 transition-colors focus:outline-none flex items-center justify-center"
+                        class="w-10 h-10 rounded-full hover:text-gold-600 transition-colors focus:outline-none flex items-center justify-center cursor-pointer"
+                        :class="(isHome && !isScrolled) ? 'text-white hover:bg-white/15' : 'text-espresso-900 dark:text-ivory-200 hover:bg-ivory-100 dark:hover:bg-white/5'"
                         aria-label="Go back to previous page"
                         title="Back"
                     >
@@ -70,257 +78,289 @@
                 <button 
                     type="button" 
                     @click="mobileMenuOpen = !mobileMenuOpen" 
-                    class="p-2 {{ request()->routeIs('home') ? '-ml-2' : '' }} rounded-md text-espresso-900 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold focus:outline-none"
+                    class="w-10 h-10 rounded-full flex items-center justify-center focus:outline-none transition-colors cursor-pointer"
+                    :class="(isHome && !isScrolled) ? 'text-white hover:text-gold-300 hover:bg-white/15' : 'text-espresso-900 dark:text-ivory-200 hover:text-gold-600 hover:bg-ivory-100 dark:hover:bg-white/5'"
                     aria-label="Toggle navigation menu"
                 >
-                    <i data-lucide="menu" x-show="!mobileMenuOpen" class="w-5 h-5 sm:w-6 sm:h-6"></i>
-                    <i data-lucide="x" x-show="mobileMenuOpen" x-cloak class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                    <i data-lucide="menu" x-show="!mobileMenuOpen" class="w-5 h-5"></i>
+                    <i data-lucide="x" x-show="mobileMenuOpen" x-cloak class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Brand Logo (Center on Mobile, Left on Desktop) -->
-            <div class="flex-shrink-0 flex items-center">
-                <x-user.components.logo height="h-10 sm:h-12" />
+            <!-- Brand Logo (User's Real By Zunash Logo — Cleanly Adapted for Dark Hero & Light/Dark Navbar) -->
+            <div class="flex-shrink-0 flex items-center py-2">
+                <a href="{{ route('home') }}" class="group inline-flex items-center transition-all duration-300 hover:opacity-95 focus:outline-none" aria-label="By Zunash Luxury Leather Home">
+                    <!-- Radiant Gold Logo: Shown on Dark Transparent Hero OR in Dark Mode -->
+                    <img 
+                        src="{{ asset('images/logo-transparent.png') }}" 
+                        alt="By Zunash Luxury Leather" 
+                        class="h-12 sm:h-13 lg:h-14 w-auto max-w-[200px] sm:max-w-[230px] object-contain transition-transform duration-300 group-hover:scale-[1.03] drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
+                        :class="(isHome && !isScrolled) ? 'block' : 'hidden dark:block'"
+                        loading="eager"
+                    >
+                    <!-- Deep Bronze-Gold Logo: Shown on White Scrolled Navbar in Light Mode -->
+                    <img 
+                        src="{{ asset('images/logo-dark-bg.png') }}" 
+                        alt="By Zunash Luxury Leather" 
+                        class="h-12 sm:h-13 lg:h-14 w-auto max-w-[200px] sm:max-w-[230px] object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                        :class="(isHome && !isScrolled) ? 'hidden' : 'block dark:hidden'"
+                        loading="eager"
+                    >
+                </a>
             </div>
 
-            <!-- Desktop Navigation Links (Scalable Curated Top-Level) -->
-            <nav class="hidden lg:flex items-center space-x-7">
-                <a 
-                    href="{{ route('home') }}" 
-                    class="text-xs uppercase tracking-widest font-medium transition-colors duration-200 {{ request()->routeIs('home') ? 'text-[#593E15] dark:text-gold-400 font-bold' : 'text-espresso-800 dark:text-ivory-200 hover:text-[#593E15] dark:hover:text-gold' }}"
-                >
-                    Home
-                </a>
+            <!-- Desktop Navigation Links (Clean MEN & WOMEN Mega-Dropdowns like Mehaaj) -->
+            @php
+                $navCategories = \App\Models\Category::with([
+                    'subcategories' => function($q) {
+                        $q->withCount('products')->orderBy('name');
+                    },
+                    'products' => function($q) {
+                        $q->orderByDesc('is_bestseller')->latest()->take(1);
+                    }
+                ])->withCount('products')->orderBy('sort_order')->orderBy('id')->get();
 
-                <!-- Scalable Mega-Menu with Zero-Glitch Hover & Click Support -->
-                <div 
-                    class=""
-                    @mouseenter="openCollections()"
-                    @mouseleave="closeCollections()"
-                >
-                    <button 
-                        type="button" 
-                        @click="toggleCollections()"
-                        class="text-xs uppercase tracking-widest font-medium transition-colors duration-200 flex items-center gap-1.5 py-5 focus:outline-none"
-                        :class="collectionsOpen || {{ request()->is('category*') ? 'true' : 'false' }} ? 'text-[#593E15] dark:text-gold-400 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-[#593E15] dark:hover:text-gold'"
-                        aria-label="Toggle collections menu"
-                        aria-expanded="false"
-                        :aria-expanded="collectionsOpen ? 'true' : 'false'"
+                $menSlugs = ['leather-belts', 'belts', 'wallets', 'travel-duffles', 'accessories'];
+                $womenSlugs = ['handbags', 'cowhide-edit', 'accessories', 'travel-duffles'];
+
+                $menCats = $navCategories->filter(fn($c) => in_array($c->slug, $menSlugs))->values();
+                $womenCats = $navCategories->filter(fn($c) => in_array($c->slug, $womenSlugs))->values();
+
+                if ($menCats->isEmpty()) { $menCats = $navCategories->take(3); }
+                if ($womenCats->isEmpty()) { $womenCats = $navCategories->slice(2, 3); }
+
+                $menFeatured = $menCats->flatMap->products->first();
+                $womenFeatured = $womenCats->flatMap->products->first();
+
+                $navGroups = [
+                    [
+                        'label' => 'Men',
+                        'url' => route('category', $menCats->first()?->slug ?? 'leather-belts'),
+                        'active' => in_array(request()->segment(2), $menSlugs) || in_array(request('category'), $menSlugs),
+                        'cats' => $menCats,
+                        'featured' => $menFeatured,
+                        'count' => $menCats->sum('products_count'),
+                        'tagline' => 'Full-grain belts, slim wallets & travel essentials handcrafted in Lahore.',
+                    ],
+                    [
+                        'label' => 'Women',
+                        'url' => route('category', $womenCats->first()?->slug ?? 'handbags'),
+                        'active' => in_array(request()->segment(2), $womenSlugs) || in_array(request('category'), $womenSlugs),
+                        'cats' => $womenCats,
+                        'featured' => $womenFeatured,
+                        'count' => $womenCats->sum('products_count'),
+                        'tagline' => 'Structured leather handbags, totes & signature cowhide editions.',
+                    ],
+                ];
+            @endphp
+            <nav class="hidden lg:flex items-center gap-6 xl:gap-7 whitespace-nowrap">
+                @foreach($navGroups as $grp)
+                    <div
+                        x-data="{ open: false }"
+                        @mouseenter="open = true"
+                        @mouseleave="open = false"
+                        class="relative"
                     >
-                        <span>Collections</span>
-                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" :class="collectionsOpen ? 'rotate-180 text-[#593E15] dark:text-gold-400' : ''"></i>
-                    </button>
+                        <a
+                            href="{{ $grp['url'] }}"
+                            class="text-sm xl:text-[15px] uppercase tracking-[0.14em] font-medium py-5 inline-flex items-center gap-1 transition-colors duration-200"
+                            :class="(isHome && !isScrolled)
+                                ? '{{ $grp['active'] ? 'text-[#F0C978] font-semibold drop-shadow-sm' : 'text-white/95 hover:text-[#F0C978] drop-shadow-sm' }}'
+                                : '{{ $grp['active'] ? 'text-gold-600 dark:text-gold-400 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-espresso-950 dark:hover:text-[#F0C978]' }}'"
+                        >
+                            <span>{{ $grp['label'] }}</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                        </a>
 
-                    <!-- Full-Width Luxury Mega-Menu Dropdown (Dynamic from Atelier Database) -->
-                    @php
-                        $megaCategories = \App\Models\Category::with(['subcategories'])->withCount('products')->orderBy('sort_order')->take(4)->get();
-                        $totalCreationsCount = \App\Models\Product::count();
-                        $spotlightProduct = \App\Models\Product::where('is_bestseller', true)->orWhere('is_new', true)->first() ?: \App\Models\Product::first();
-                    @endphp
-                    <div 
-                        x-show="collectionsOpen"
-                        x-cloak
-                        x-transition:enter="transition ease-out duration-200"
-                        x-transition:enter-start="opacity-0 translate-y-1 pointer-events-none"
-                        x-transition:enter-end="opacity-100 translate-y-0 pointer-events-auto"
-                        x-transition:leave="transition ease-in duration-150"
-                        x-transition:leave-start="opacity-100 translate-y-0"
-                        x-transition:leave-end="opacity-0 translate-y-1"
-                        class="absolute top-full left-0 right-0 w-full bg-white dark:bg-[#1A1411] border border-ivory-300 dark:border-white/10 rounded-2xl shadow-2xl z-50 pt-7 pb-0 px-8 overflow-hidden before:absolute before:-top-6 before:left-0 before:right-0 before:h-6 before:content-['']"
-                        @mouseenter="openCollections()"
-                        @mouseleave="closeCollections()"
-                    >
-                        <div class="grid grid-cols-12 gap-8 pb-7">
-                            @if($megaCategories->isNotEmpty())
-                                @php
-                                    $catCount = $megaCategories->count();
-                                    // Allocate column width nicely depending on how many categories exist
-                                    $catColSpan = match($catCount) {
-                                        1 => ($spotlightProduct ? 'col-span-8' : 'col-span-12'),
-                                        2 => ($spotlightProduct ? 'col-span-4' : 'col-span-6'),
-                                        default => ($spotlightProduct ? 'col-span-3' : 'col-span-4'),
-                                    };
-                                @endphp
-
-                                @foreach($megaCategories as $cat)
-                                    <div class="{{ $catColSpan }} space-y-3">
-                                        <a href="{{ route('category', $cat->slug) }}" class="group flex items-center justify-between pb-2.5 border-b border-ivory-200 dark:border-white/10">
-                                            <h4 class="font-serif text-xs font-bold uppercase tracking-wider text-espresso-950 dark:text-ivory group-hover:text-gold-600 transition-colors">
-                                                {{ $cat->name }}
-                                            </h4>
-                                            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-gold-600 transition-transform group-hover:translate-x-1"></i>
-                                        </a>
-
-                                        @if($cat->subcategories->isNotEmpty())
-                                            <ul class="space-y-1 text-xs">
-                                                @foreach($cat->subcategories->take(4) as $sub)
-                                                    <li>
-                                                        <a href="{{ route('shop', ['category' => $cat->slug, 'subcategory' => $sub->slug]) }}" class="text-espresso-800 dark:text-ivory-200 hover:text-gold-600 hover:bg-ivory-50 dark:hover:bg-white/5 px-2 py-1.5 rounded font-medium transition-all block">
-                                                            {{ $sub->name }}
-                                                        </a>
-                                                    </li>
-                                                @endforeach
-                                                <li class="pt-1.5">
-                                                    <a href="{{ route('category', $cat->slug) }}" class="text-xs font-bold text-gold-600 hover:text-gold-700 uppercase tracking-wider flex items-center gap-1.5 px-2">
-                                                        <span>All {{ $cat->name }} ({{ $cat->products_count }} {{ Str::plural('Piece', $cat->products_count) }})</span>
-                                                        <i data-lucide="arrow-right" class="w-3 h-3"></i>
-                                                    </a>
-                                                </li>
-                                            </ul>
-                                        @elseif($cat->tagline)
-                                            <p class="text-xs text-muted dark:text-ivory-300 font-light italic leading-relaxed px-1">
-                                                {{ $cat->tagline }}
-                                            </p>
-                                            <div class="pt-2">
-                                                <a href="{{ route('category', $cat->slug) }}" class="text-xs font-bold text-gold-600 hover:text-gold-700 uppercase tracking-wider flex items-center gap-1.5 px-1">
-                                                    <span>Explore Collection ({{ $cat->products_count }} {{ Str::plural('Piece', $cat->products_count) }})</span>
-                                                    <i data-lucide="arrow-right" class="w-3 h-3"></i>
-                                                </a>
-                                            </div>
-                                        @else
-                                            <div class="pt-1">
-                                                <a href="{{ route('category', $cat->slug) }}" class="text-xs font-bold text-gold-600 hover:text-gold-700 uppercase tracking-wider flex items-center gap-1.5 px-1">
-                                                    <span>View Collection ({{ $cat->products_count }} {{ Str::plural('Piece', $cat->products_count) }})</span>
-                                                    <i data-lucide="arrow-right" class="w-3 h-3"></i>
-                                                </a>
-                                            </div>
-                                        @endif
+                        @php
+                            $featuredProd = $grp['featured'];
+                            $featuredImg = $featuredProd && !empty($featuredProd->image)
+                                ? asset(ltrim($featuredProd->image, '/'))
+                                : asset('images/brand/artisan-craft.jpg');
+                            $featuredTitle = $featuredProd ? $featuredProd->name : ($grp['label'] . "'s Signature Edit");
+                            $featuredSub = $featuredProd && !empty($featuredProd->short_description)
+                                ? strip_tags($featuredProd->short_description)
+                                : $grp['tagline'];
+                            $featuredUrl = $featuredProd ? route('product.details', $featuredProd->slug) : $grp['url'];
+                        @endphp
+                        <div
+                            x-show="open"
+                            x-cloak
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+                            x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                            x-transition:leave="transition ease-in duration-150"
+                            x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                            x-transition:leave-end="opacity-0 translate-y-1 scale-95"
+                            class="absolute left-0 top-full rounded-2xl shadow-2xl border overflow-hidden z-50 whitespace-normal"
+                            style="width: 680px; max-width: 92vw; background: #FCF9F4; border-color: #E5DDD0; color: #1A0408;"
+                        >
+                            <div style="display: grid; grid-template-columns: 1.35fr 1fr;">
+                                <!-- Left Column: Explore Categories -->
+                                <div class="p-6" style="min-width: 0;">
+                                    <div class="text-[11px] uppercase tracking-[0.18em] font-semibold mb-4" style="color: #8C7A6B;">
+                                        Explore {{ $grp['label'] }}'s Collection
                                     </div>
-                                @endforeach
-
-                                @if($spotlightProduct)
-                                    <!-- Dynamic Atelier Spotlight Card -->
-                                    <div class="col-span-4 bg-ivory-50 dark:bg-[#241C18] rounded-2xl p-4 border border-ivory-200 dark:border-white/10 flex flex-col justify-between shadow-xs">
-                                        <div>
-                                            <div class="flex items-center justify-between mb-2">
-                                                <span class="text-[10px] uppercase tracking-widest text-gold-600 font-serif font-bold">
-                                                    Atelier Spotlight
-                                                </span>
-                                                @if($spotlightProduct->badge)
-                                                    <span class="text-[10px] uppercase tracking-wider text-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300 px-1.5 py-0.5 rounded font-medium border border-emerald-200 dark:border-emerald-800">
-                                                        {{ $spotlightProduct->badge }}
-                                                    </span>
-                                                @endif
-                                            </div>
-                                            <h5 class="font-serif text-sm font-bold text-espresso-950 dark:text-ivory mb-1 truncate">
-                                                {{ $spotlightProduct->name }}
-                                            </h5>
-                                            <p class="text-[11px] text-muted-dark dark:text-ivory-300 leading-relaxed line-clamp-2 mb-3 font-light">
-                                                {{ $spotlightProduct->short_description ?: $spotlightProduct->tagline ?: 'Handcrafted luxury full-grain piece.' }}
-                                            </p>
-                                            @if($spotlightProduct->image)
-                                                <div class="aspect-[16/10] rounded-xl overflow-hidden bg-ivory-100 dark:bg-[#161210] mb-3 border border-ivory-300 dark:border-white/10">
-                                                    <img 
-                                                        src="{{ $spotlightProduct->image }}" 
-                                                        alt="{{ $spotlightProduct->name }}" 
-                                                        class="w-full h-full object-cover"
+                                    <div class="divide-y" style="border-color: #ECE5DA;">
+                                        @foreach($grp['cats'] as $catItem)
+                                            @php
+                                                $catThumb = !empty($catItem->image) ? asset(ltrim($catItem->image, '/')) : asset('images/brand/artisan-craft.jpg');
+                                            @endphp
+                                            <a
+                                                href="{{ route('category', $catItem->slug) }}"
+                                                class="group/item flex items-center gap-3.5 py-3 px-2 -mx-2 rounded-xl hover:bg-[#F3ECE1]/70 transition-all duration-200"
+                                                style="color: #1A0408;"
+                                            >
+                                                <div class="rounded-xl overflow-hidden shrink-0 border border-stone-200 bg-stone-100" style="width: 50px; height: 50px;">
+                                                    <img
+                                                        src="{{ $catThumb }}"
+                                                        alt="{{ $catItem->name }}"
+                                                        class="w-full h-full object-cover transition-transform duration-500 group-hover/item:scale-110"
                                                     >
                                                 </div>
-                                            @endif
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="font-semibold leading-snug truncate" style="font-size: 15px; color: #1A0408;">
+                                                        {{ $catItem->name }}
+                                                    </div>
+                                                    <div class="text-xs truncate mt-0.5" style="color: #6E6259;">
+                                                        {{ $catItem->tagline ? \Illuminate\Support\Str::limit($catItem->tagline, 34) : 'Handcrafted Full-Grain Leather' }} ({{ $catItem->products_count }} {{ \Illuminate\Support\Str::plural('item', $catItem->products_count) }})
+                                                    </div>
+                                                </div>
+                                                <i data-lucide="arrow-right" class="w-4 h-4 shrink-0 transition-transform duration-200 group-hover/item:translate-x-1" style="color: #8C6D46;"></i>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                                <!-- Right Column: Atelier Favorite -->
+                                <div class="p-6 border-l flex flex-col justify-between" style="min-width: 0; border-color: #ECE5DA; background: #FAF6EE;">
+                                    <div>
+                                        <div class="text-[11px] uppercase tracking-[0.18em] font-semibold mb-4" style="color: #8C7A6B;">
+                                            Atelier Favorite
                                         </div>
-                                        <a 
-                                            href="{{ route('product.details', $spotlightProduct->slug) }}" 
-                                            class="w-full py-2 bg-espresso-950 hover:bg-gold-600 text-white hover:text-white text-xs uppercase tracking-wider font-bold rounded-xl text-center block transition-all shadow-xs"
-                                        >
-                                            Inspect • PKR {{ number_format($spotlightProduct->price) }}
+                                        <a href="{{ $featuredUrl }}" class="group/feat block">
+                                            <div class="rounded-xl overflow-hidden bg-stone-200 mb-3.5 border border-stone-200/80" style="width: 100%; height: 185px;">
+                                                <img
+                                                    src="{{ $featuredImg }}"
+                                                    alt="{{ $featuredTitle }}"
+                                                    class="w-full h-full object-cover transition-transform duration-500 group-hover/feat:scale-105"
+                                                >
+                                            </div>
+                                            <div class="font-semibold leading-snug mb-1" style="font-size: 15px; color: #1A0408;">
+                                                {{ $featuredTitle }}
+                                            </div>
+                                            <p class="text-xs leading-relaxed line-clamp-2 mb-3" style="color: #6E6259;">
+                                                {{ $featuredSub }}
+                                            </p>
+                                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold" style="color: #7A542E;">
+                                                <span>Shop the Collection</span>
+                                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover/feat:translate-x-1"></i>
+                                            </span>
                                         </a>
                                     </div>
-                                @endif
-                            @else
-                                <div class="col-span-12 py-8 text-center space-y-2">
-                                    <p class="font-serif text-sm text-espresso-900 dark:text-ivory">
-                                        Atelier collections are currently being curated.
-                                    </p>
-                                    <a href="{{ route('shop') }}" class="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest font-bold text-gold-600 hover:underline">
-                                        <span>Explore Full Catalog</span>
-                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                                    </a>
                                 </div>
-                            @endif
-                        </div>
-
-                        <!-- Mega Menu Bottom Reassurance Bar -->
-                        <div class="-mx-8 py-3.5 px-8 bg-ivory-100 dark:bg-[#140F0D] border-t border-ivory-200 dark:border-white/10 flex items-center justify-between text-xs text-espresso-900 dark:text-ivory-200">
-                            <div class="flex items-center gap-6">
-                                <span class="flex items-center gap-2 font-medium">
-                                    <i data-lucide="shield-check" class="w-4 h-4 text-gold-600"></i>
-                                    100% Full-Grain Vegetable Tanned Hides
-                                </span>
-                                <span class="flex items-center gap-2 font-medium">
-                                    <i data-lucide="truck" class="w-4 h-4 text-gold-600"></i>
-                                    Nationwide Cash on Delivery Across Pakistan
-                                </span>
                             </div>
-                            <a href="{{ route('shop') }}" class="font-bold text-gold-600 hover:text-gold-700 uppercase tracking-widest text-xs flex items-center gap-1.5 group">
-                                <span>Explore Full Catalog ({{ $totalCreationsCount }} {{ Str::plural('Piece', $totalCreationsCount) }})</span>
-                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1"></i>
-                            </a>
+
+                            <!-- Bottom Full-Width Warm Sand Footer -->
+                            <div class="px-6 py-3.5 border-t text-center" style="border-color: #ECE5DA; background: #F3ECE1;">
+                                <a
+                                    href="{{ $grp['url'] }}"
+                                    class="inline-flex items-center justify-center gap-2 text-xs font-semibold tracking-wide group/all"
+                                    style="color: #5C3A21;"
+                                >
+                                    <span>Explore All {{ $grp['label'] }}'s Handcrafted Creations ({{ $grp['count'] }} {{ \Illuminate\Support\Str::plural('Item', $grp['count']) }})</span>
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/all:translate-x-1"></i>
+                                </a>
+                            </div>
                         </div>
                     </div>
-                </div>
+                @endforeach
 
                 <a 
                     href="{{ route('shop') }}" 
-                    class="text-xs uppercase tracking-widest font-medium transition-colors duration-200 {{ request()->routeIs('shop') && !request()->has('sort') ? 'text-gold-600 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold' }}"
+                    class="text-sm xl:text-[15px] uppercase tracking-[0.14em] font-medium py-1.5 transition-colors duration-200"
+                    :class="(isHome && !isScrolled) 
+                        ? '{{ request()->routeIs('shop') && !request()->has('subcategory') ? 'text-[#F0C978] font-semibold drop-shadow-sm' : 'text-white/95 hover:text-[#F0C978] drop-shadow-sm' }}' 
+                        : '{{ request()->routeIs('shop') && !request()->has('subcategory') ? 'text-gold-600 dark:text-gold-400 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold' }}'"
                 >
                     Shop All
                 </a>
 
                 <a 
                     href="{{ route('deals') }}" 
-                    class="text-xs uppercase tracking-widest font-medium transition-colors duration-200 {{ request()->routeIs('deals*') ? 'text-gold-600 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold' }}"
+                    class="text-sm xl:text-[15px] uppercase tracking-[0.14em] font-medium py-1.5 transition-colors duration-200"
+                    :class="(isHome && !isScrolled) 
+                        ? '{{ request()->routeIs('deals*') ? 'text-[#F0C978] font-semibold drop-shadow-sm' : 'text-white/95 hover:text-[#F0C978] drop-shadow-sm' }}' 
+                        : '{{ request()->routeIs('deals*') ? 'text-gold-600 dark:text-gold-400 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold' }}'"
                 >
                     Deals
                 </a>
 
                 <a 
                     href="{{ route('about') }}" 
-                    class="text-xs uppercase tracking-widest font-medium transition-colors duration-200 {{ request()->routeIs('about') ? 'text-gold-600 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold' }}"
+                    class="text-sm xl:text-[15px] uppercase tracking-[0.14em] font-medium py-1.5 transition-colors duration-200"
+                    :class="(isHome && !isScrolled) 
+                        ? '{{ request()->routeIs('about') ? 'text-[#F0C978] font-semibold drop-shadow-sm' : 'text-white/95 hover:text-[#F0C978] drop-shadow-sm' }}' 
+                        : '{{ request()->routeIs('about') ? 'text-gold-600 dark:text-gold-400 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold' }}'"
                 >
                     Our Story
                 </a>
 
                 <a 
                     href="{{ route('contact') }}" 
-                    class="text-xs uppercase tracking-widest font-medium transition-colors duration-200 {{ request()->routeIs('contact') ? 'text-gold-600 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold' }}"
+                    class="text-sm xl:text-[15px] uppercase tracking-[0.14em] font-medium py-1.5 transition-colors duration-200"
+                    :class="(isHome && !isScrolled) 
+                        ? '{{ request()->routeIs('contact') ? 'text-[#F0C978] font-semibold drop-shadow-sm' : 'text-white/95 hover:text-[#F0C978] drop-shadow-sm' }}' 
+                        : '{{ request()->routeIs('contact') ? 'text-gold-600 dark:text-gold-400 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold' }}'"
                 >
                     Contact
                 </a>
 
                 <a 
                     href="{{ route('track-order') }}" 
-                    class="text-xs uppercase tracking-widest font-medium transition-colors duration-200 {{ request()->routeIs('track-order') ? 'text-gold-600 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold' }}"
+                    class="text-sm xl:text-[15px] uppercase tracking-[0.14em] font-medium py-1.5 transition-colors duration-200"
+                    :class="(isHome && !isScrolled) 
+                        ? '{{ request()->routeIs('track-order') ? 'text-[#F0C978] font-semibold drop-shadow-sm' : 'text-white/95 hover:text-[#F0C978] drop-shadow-sm' }}' 
+                        : '{{ request()->routeIs('track-order') ? 'text-gold-600 dark:text-gold-400 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold' }}'"
                 >
                     Track Order
                 </a>
             </nav>
 
-            <!-- Right Action Icons (De-cluttered on mobile: Search + Bag; Wishlist/Theme in drawer) -->
-            <div class="flex items-center gap-1 sm:gap-3">
+            <!-- Right Action Icons (Clean Frosted Luxury Pill on Hero, Minimal on Scroll) -->
+            <div 
+                class="flex items-center gap-0.5 sm:gap-1 transition-all duration-300"
+                :class="(isHome && !isScrolled) ? 'rounded-full px-2 py-1 backdrop-blur-md border border-white/15 shadow-lg' : ''"
+                :style="(isHome && !isScrolled) ? 'background: rgba(18, 12, 9, 0.50);' : ''"
+            >
                 
                 <!-- Search Button -->
                 <button 
                     type="button" 
                     @click="searchOpen = !searchOpen" 
-                    class="p-2 text-espresso-900 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold transition-colors focus:outline-none"
+                    class="w-9 h-9 rounded-full flex items-center justify-center transition-colors focus:outline-none cursor-pointer"
+                    :class="(isHome && !isScrolled) ? 'text-white/95 hover:text-[#F0C978] hover:bg-white/10' : 'text-espresso-900 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold hover:bg-ivory-100 dark:hover:bg-white/10'"
                     aria-label="Search catalog"
+                    title="Search"
                 >
-                    <i data-lucide="search" class="w-5 h-5"></i>
+                    <i data-lucide="search" class="w-[18px] h-[18px]"></i>
                 </button>
-
 
                 <!-- Wishlist Icon with Dynamic Badge (Desktop & Tablet only; in mobile drawer) -->
                 <a 
                     href="{{ route('wishlist') }}" 
-                    class="relative p-2 text-espresso-900 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold transition-colors focus:outline-none hidden md:inline-flex"
+                    class="relative w-9 h-9 rounded-full hidden md:flex items-center justify-center transition-colors focus:outline-none"
+                    :class="(isHome && !isScrolled) ? 'text-white/95 hover:text-[#F0C978] hover:bg-white/10' : 'text-espresso-900 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold hover:bg-ivory-100 dark:hover:bg-white/10'"
                     aria-label="Wishlist"
+                    title="Wishlist"
                 >
-                    <i data-lucide="heart" class="w-5 h-5"></i>
+                    <i data-lucide="heart" class="w-[18px] h-[18px]"></i>
                     <span 
                         x-show="$store.wishlist.count > 0" 
                         x-text="$store.wishlist.count" 
                         x-cloak
-                        class="absolute top-1 right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-chocolate-700 rounded-full border border-white"
+                        class="absolute inline-flex items-center justify-center px-1 text-[10px] font-bold text-white bg-chocolate-700 rounded-full shadow-sm"
+                        style="top: 1px; right: 1px; min-width: 17px; height: 17px; line-height: 1;"
                     ></span>
                 </a>
 
@@ -328,32 +368,42 @@
                 <button 
                     type="button" 
                     @click="$store.cart.isOpen = true" 
-                    class="relative p-2 text-espresso-900 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold transition-colors focus:outline-none"
+                    class="relative w-9 h-9 rounded-full flex items-center justify-center transition-colors focus:outline-none cursor-pointer"
+                    :class="(isHome && !isScrolled) ? 'text-white/95 hover:text-[#F0C978] hover:bg-white/10' : 'text-espresso-900 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold hover:bg-ivory-100 dark:hover:bg-white/10'"
                     aria-label="Shopping Bag"
+                    title="Shopping Bag"
                 >
-                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <i data-lucide="shopping-bag" class="w-[18px] h-[18px]"></i>
                     <span 
                         x-show="$store.cart.count > 0" 
                         x-text="$store.cart.count" 
                         x-cloak
-                        class="absolute top-1 right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-espresso-950 bg-gold rounded-full border border-white"
+                        class="absolute inline-flex items-center justify-center px-1 text-[10px] font-bold rounded-full shadow-sm"
+                        style="top: 1px; right: 1px; min-width: 17px; height: 17px; line-height: 1; background-color: #E5C287; color: #180205;"
                     ></span>
                 </button>
+
+                <!-- Subtle Vertical Divider (Desktop & Tablet) -->
+                <span 
+                    class="hidden md:block w-px h-4 mx-1"
+                    :class="(isHome && !isScrolled) ? 'bg-white/20' : 'bg-stone-200 dark:bg-white/15'"
+                ></span>
 
                 <!-- Theme Switcher Button (Desktop & Tablet only; mobile has it inside drawer header) -->
                 <button 
                     type="button" 
                     @click="$store.theme.toggle()" 
-                    class="p-2 text-espresso-900 dark:text-ivory-200 hover:text-gold dark:hover:text-gold transition-colors focus:outline-none rounded-full hidden md:inline-flex"
+                    class="w-9 h-9 rounded-full hidden md:flex items-center justify-center transition-colors focus:outline-none cursor-pointer"
+                    :class="(isHome && !isScrolled) ? 'text-white/95 hover:text-[#F0C978] hover:bg-white/10' : 'text-espresso-900 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold hover:bg-ivory-100 dark:hover:bg-white/10'"
                     aria-label="Toggle light or dark theme"
                     :aria-label="$store.theme.current === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Atelier Theme'"
                     :title="$store.theme.current === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Atelier Theme'"
                 >
                     <span x-show="$store.theme.current === 'dark'" x-cloak>
-                        <i data-lucide="sun" class="w-5 h-5 text-gold"></i>
+                        <i data-lucide="sun" class="w-[18px] h-[18px] text-gold"></i>
                     </span>
                     <span x-show="$store.theme.current === 'light'" x-cloak>
-                        <i data-lucide="moon" class="w-5 h-5 text-espresso-900"></i>
+                        <i data-lucide="moon" class="w-[18px] h-[18px]" :class="(isHome && !isScrolled) ? 'text-white/95' : 'text-espresso-900'"></i>
                     </span>
                 </button>
 
@@ -586,7 +636,7 @@
                         </button>
 
                         <div x-show="mobileCollectionsOpen" class="pl-3 pr-1 py-2 space-y-4">
-                            @forelse($megaCategories as $cat)
+                            @forelse($navCategories as $cat)
                                 <div>
                                     <div class="flex items-center justify-between text-xs font-bold text-espresso-900 dark:text-ivory uppercase font-serif pb-1">
                                         <a href="{{ route('category', $cat->slug) }}" @click="mobileMenuOpen = false" class="hover:text-gold-600">{{ $cat->name }}</a>

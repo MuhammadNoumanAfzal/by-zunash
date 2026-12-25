@@ -98,87 +98,70 @@
     @mouseleave="startAutoplay()"
     @touchstart.passive="handleTouchStart($event)"
     @touchend.passive="handleTouchEnd($event)"
-    class="relative w-full h-[500px] sm:h-[550px] md:h-[600px] lg:h-[640px] overflow-hidden bg-espresso-950 text-ivory select-none"
+    class="relative w-full overflow-hidden bg-espresso-950 text-ivory select-none"
+    style="min-height: 700px; height: clamp(700px, 96vh, 980px);"
 >
     <!-- ================= SLIDE 1: SIGNATURE HANDBAGS (LCP HERO ELEMENT) ================= -->
     <div 
-        class="absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out"
-        :class="currentSlide === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'"
+        class="absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out opacity-100 z-10 pointer-events-auto"
+        :class="currentSlide === 0 ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'"
     >
         <!-- Background Image -->
-        <picture class="absolute inset-0 w-full h-full pointer-events-none">
-            <source media="(max-width: 640px)" srcset="{{ asset('images/hero/slide-bag-mobile-v2.webp') }}" type="image/webp">
-            <source srcset="{{ asset('images/hero/slide-bag-v2.webp') }}" type="image/webp">
-            <img 
-                src="{{ asset('images/hero/slide-bag-v2.jpg') }}" 
-                alt="By Zunash Handcrafted Italian Leather Bag" 
-                width="1600"
-                height="900"
-                fetchpriority="high"
-                loading="eager"
-                decoding="sync"
-                class="absolute inset-0 w-full h-full object-cover object-center"
-            >
-        </picture>
+        <img 
+            src="{{ asset('images/hero/hero-pk-handbag.jpg') }}" 
+            alt="By Zunash — Handcrafted Full-Grain Leather Handbags Pakistan" 
+            width="1920"
+            height="1080"
+            fetchpriority="high"
+            loading="eager"
+            decoding="sync"
+            class="absolute inset-0 w-full h-full object-cover"
+            style="object-position: center 70%;"
+        >
         
-        <!-- Balanced Medium Dark Luxury Contrast Overlays -->
-        <div class="absolute inset-0 bg-black/20 pointer-events-none"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 via-50% to-transparent pointer-events-none"></div>
-        <div class="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none"></div>
+        <!-- Rich Left-to-Right Editorial Scrim -->
+        <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(14, 8, 5, 0.88) 0%, rgba(14, 8, 5, 0.62) 38%, rgba(14, 8, 5, 0.16) 62%, transparent 82%);"></div>
+        <div class="absolute inset-0 sm:hidden pointer-events-none" style="background: linear-gradient(0deg, rgba(14, 8, 5, 0.80) 0%, rgba(14, 8, 5, 0.35) 55%, transparent 100%);"></div>
 
-        <!-- Overlaid Animated Content -->
-        <div class="absolute inset-0 z-20 w-full h-full flex items-center">
+        <!-- Minimalist High-Fashion Content -->
+        <div class="absolute inset-0 z-20 w-full h-full flex items-center pt-16 lg:pt-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-                <div class="max-w-2xl py-3 pb-16 sm:pb-3">
+                <div class="max-w-xl py-4 pb-20 sm:pb-6">
                     
-                    <!-- Tag / Badge -->
-                    <div class="inline-flex items-center gap-2 mb-3.5 sm:mb-4">
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-gold/50 text-gold-300 text-[11px] uppercase tracking-widest font-serif shadow-md">
-                            <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
-                            Handcrafted Luxury
+                    <div class="inline-flex items-center gap-3 mb-6">
+                        <span class="block" style="width: 28px; height: 1px; background-color: #E5C287;"></span>
+                        <span class="text-xs uppercase tracking-[0.28em] font-semibold" style="color: #F0C978;">
+                            BY ZUNASH ATELIER
                         </span>
+                        <span class="block" style="width: 28px; height: 1px; background-color: #E5C287;"></span>
                     </div>
 
-                    <!-- Clean Headline -->
-                    <h1 class="font-serif text-2xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-white leading-[1.18] mb-3.5 sm:mb-4 drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
-                        Crafted for a Lifetime of 
-                        <span class="italic font-light text-gold-300 drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)] block sm:inline">Elegance.</span>
+                    <h1 class="font-serif font-normal tracking-tight text-white mb-6">
+                        <span class="block text-3xl sm:text-5xl leading-tight">Leather. Luxury. Legacy.</span>
+                        <span class="block italic font-light text-2xl sm:text-4xl leading-snug" style="margin-top: 14px; color: #F0C978;">
+                            Crafted for a Lifetime.
+                        </span>
                     </h1>
 
-                    <!-- Clear Description -->
-                    <p class="text-xs sm:text-sm text-white/95 font-normal leading-relaxed max-w-xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" style="margin-bottom: 26px !important;">
-                        Artisanal full-grain leather handbags sculpted by master craftsmen. Designed with quiet sophistication to endure with you every day.
+                    <p class="font-serif italic text-lg sm:text-2xl text-white/95 tracking-wide" style="margin-bottom: 28px;">
+                        Heirloom Pakistani leathercraft — delivered nationwide.
                     </p>
 
-                    <!-- CTAs -->
-                    <div class="flex flex-wrap items-center gap-3.5 sm:gap-4" style="margin-bottom: 26px !important;">
-                        <a 
-                            href="{{ route('category', 'handbags') }}" 
-                            class="px-5 py-2.5 sm:px-6 sm:py-3 bg-gold hover:bg-gold-light text-espresso-950 text-[11px] sm:text-xs uppercase tracking-widest font-bold rounded-lg shadow-luxury hover:shadow-gold-glow hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2 group active:scale-95"
-                        >
-                            <span>Shop Handbags</span>
-                            <i data-lucide="arrow-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-hover:translate-x-1"></i>
-                        </a>
-                        
+                    <div class="flex flex-wrap items-center gap-3.5">
                         <a 
                             href="{{ route('shop') }}" 
-                            class="px-5 py-2.5 sm:px-6 sm:py-3 bg-white/10 hover:bg-white/20 text-white text-[11px] sm:text-xs uppercase tracking-widest font-semibold rounded-lg border border-white/30 hover:border-gold/60 backdrop-blur-md hover:-translate-y-0.5 transition-all duration-300 text-center"
+                            class="px-7 py-3.5 hover:brightness-105 text-xs uppercase tracking-[0.2em] font-bold rounded-lg shadow-xl hover:-translate-y-0.5 transition-all duration-300 inline-flex items-center gap-3 group active:scale-95"
+                            style="background: linear-gradient(90deg, #D4AF37 0%, #E5C287 50%, #C8A24A 100%); color: #180205;"
                         >
-                            Explore Collection
+                            <span>Explore Collection</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
                         </a>
-                    </div>
-
-                    <!-- Feature Row (Protected Pill - Hidden on mobile to prevent overlapping controls) -->
-                    <div class="hidden sm:inline-flex flex-wrap items-center gap-3.5 px-4 py-2 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-[11px] text-white shadow-md">
-                        <span class="flex items-center gap-2">
-                            <i data-lucide="award" class="w-3.5 h-3.5 text-gold"></i>
-                            <span>100% Full-Grain Leather</span>
-                        </span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-gold/50"></span>
-                        <span class="flex items-center gap-2">
-                            <i data-lucide="truck" class="w-3.5 h-3.5 text-gold"></i>
-                            <span>Nationwide Delivery</span>
-                        </span>
+                        <a 
+                            href="{{ route('category', 'handbags') }}" 
+                            class="px-6 py-3.5 border border-white/35 bg-black/30 hover:bg-white/15 backdrop-blur-md text-white text-xs uppercase tracking-[0.2em] font-semibold rounded-lg hover:-translate-y-0.5 transition-all duration-300 inline-flex items-center gap-2 active:scale-95"
+                        >
+                            <span>Shop Handbags</span>
+                        </a>
                     </div>
 
                 </div>
@@ -192,78 +175,58 @@
         :class="currentSlide === 1 ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'"
     >
         <!-- Background Image -->
-        <picture class="absolute inset-0 w-full h-full pointer-events-none">
-            <source media="(max-width: 640px)" srcset="{{ asset('images/hero/slide-belt-mobile.webp') }}" type="image/webp">
-            <source srcset="{{ asset('images/hero/slide-belt.webp') }}" type="image/webp">
-            <img 
-                src="{{ asset('images/hero/slide-belt.jpg') }}" 
-                alt="By Zunash Reversible Calfskin Leather Belts" 
-                width="1920"
-                height="1080"
-                loading="lazy"
-                decoding="async"
-                class="absolute inset-0 w-full h-full object-cover object-center"
-            >
-        </picture>
+        <img 
+            src="{{ asset('images/hero/hero-pk-belt.jpg') }}" 
+            alt="By Zunash — Reversible Full-Grain Calfskin Leather Belts" 
+            width="1920"
+            height="1080"
+            loading="lazy"
+            decoding="async"
+            class="absolute inset-0 w-full h-full object-cover"
+            style="object-position: center 75%;"
+        >
         
-        <!-- Balanced Medium Dark Luxury Contrast Overlays -->
-        <div class="absolute inset-0 bg-black/20 pointer-events-none"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 via-50% to-transparent pointer-events-none"></div>
-        <div class="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none"></div>
+        <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(14, 8, 5, 0.88) 0%, rgba(14, 8, 5, 0.62) 38%, rgba(14, 8, 5, 0.16) 62%, transparent 82%);"></div>
+        <div class="absolute inset-0 sm:hidden pointer-events-none" style="background: linear-gradient(0deg, rgba(14, 8, 5, 0.80) 0%, rgba(14, 8, 5, 0.35) 55%, transparent 100%);"></div>
 
-        <!-- Overlaid Animated Content -->
-        <div class="absolute inset-0 z-20 w-full h-full flex items-center">
+        <div class="absolute inset-0 z-20 w-full h-full flex items-center pt-16 lg:pt-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-                <div class="max-w-2xl py-3 pb-16 sm:pb-3">
+                <div class="max-w-xl py-4 pb-20 sm:pb-6">
                     
-                    <!-- Tag / Badge -->
-                    <div class="inline-flex items-center gap-2 mb-3.5 sm:mb-4">
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-gold/50 text-gold-300 text-[11px] uppercase tracking-widest font-serif shadow-md">
-                            <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
-                            The Reversible Belt
+                    <div class="inline-flex items-center gap-3 mb-6">
+                        <span class="block" style="width: 28px; height: 1px; background-color: #E5C287;"></span>
+                        <span class="text-xs uppercase tracking-[0.28em] font-semibold" style="color: #F0C978;">
+                            TRAVEL &amp; WEEKENDER
                         </span>
+                        <span class="block" style="width: 28px; height: 1px; background-color: #E5C287;"></span>
                     </div>
 
-                    <!-- Clean Headline -->
-                    <h2 class="font-serif text-2xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-white leading-[1.18] mb-3.5 sm:mb-4 drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
-                        Two Refined Looks. 
-                        <span class="italic font-light text-gold-300 drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)] block sm:inline">One Smooth Twist.</span>
+                    <h2 class="font-serif font-normal tracking-tight text-white mb-6">
+                        <span class="block text-3xl sm:text-5xl leading-tight">Travel. Heritage. Style.</span>
+                        <span class="block italic font-light text-2xl sm:text-4xl leading-snug" style="margin-top: 14px; color: #F0C978;">
+                            Built for Every Journey.
+                        </span>
                     </h2>
 
-                    <!-- Clear Description -->
-                    <p class="text-xs sm:text-sm text-white/95 font-normal leading-relaxed max-w-xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" style="margin-bottom: 26px !important;">
-                        Handcrafted calfskin with a 360° swivel antique brass buckle. Effortlessly switches between rich cognac brown and obsidian black.
+                    <p class="font-serif italic text-lg sm:text-2xl text-white/95 tracking-wide" style="margin-bottom: 28px;">
+                        Handcrafted full-grain leather duffles — delivered across Pakistan.
                     </p>
 
-                    <!-- CTAs -->
-                    <div class="flex flex-wrap items-center gap-3.5 sm:gap-4" style="margin-bottom: 26px !important;">
+                    <div class="flex flex-wrap items-center gap-3.5">
                         <a 
-                            href="{{ route('category', 'belts') }}" 
-                            class="px-5 py-2.5 sm:px-6 sm:py-3 bg-gold hover:bg-gold-light text-espresso-950 text-[11px] sm:text-xs uppercase tracking-widest font-bold rounded-lg shadow-luxury hover:shadow-gold-glow hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2 group active:scale-95"
+                            href="{{ route('category', 'travel-duffles') }}" 
+                            class="px-7 py-3.5 hover:brightness-105 text-xs uppercase tracking-[0.2em] font-bold rounded-lg shadow-xl hover:-translate-y-0.5 transition-all duration-300 inline-flex items-center gap-3 group active:scale-95"
+                            style="background: linear-gradient(90deg, #D4AF37 0%, #E5C287 50%, #C8A24A 100%); color: #180205;"
                         >
-                            <span>Shop Belts</span>
-                            <i data-lucide="arrow-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-hover:translate-x-1"></i>
+                            <span>Shop Travel Duffles</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
                         </a>
-                        
                         <a 
-                            href="{{ route('shop') }}" 
-                            class="px-5 py-2.5 sm:px-6 sm:py-3 bg-white/10 hover:bg-white/20 text-white text-[11px] sm:text-xs uppercase tracking-widest font-semibold rounded-lg border border-white/30 hover:border-gold/60 backdrop-blur-md hover:-translate-y-0.5 transition-all duration-300 text-center"
+                            href="{{ route('deals') }}" 
+                            class="px-6 py-3.5 border border-white/35 bg-black/30 hover:bg-white/15 backdrop-blur-md text-white text-xs uppercase tracking-[0.2em] font-semibold rounded-lg hover:-translate-y-0.5 transition-all duration-300 inline-flex items-center gap-2 active:scale-95"
                         >
-                            View Bestsellers
+                            <span>Exclusive Deals</span>
                         </a>
-                    </div>
-
-                    <!-- Feature Row (Protected Pill - Hidden on mobile to prevent overlapping controls) -->
-                    <div class="hidden sm:inline-flex flex-wrap items-center gap-3.5 px-4 py-2 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-[11px] text-white shadow-md">
-                        <span class="flex items-center gap-2">
-                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-gold"></i>
-                            <span>360° Swivel Buckle</span>
-                        </span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-gold/50"></span>
-                        <span class="flex items-center gap-2">
-                            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold"></i>
-                            <span>Solid Antique Brass Hardware</span>
-                        </span>
                     </div>
 
                 </div>
@@ -277,78 +240,58 @@
         :class="currentSlide === 2 ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'"
     >
         <!-- Background Image -->
-        <picture class="absolute inset-0 w-full h-full pointer-events-none">
-            <source media="(max-width: 640px)" srcset="{{ asset('images/hero/slide-wallet-mobile.webp') }}" type="image/webp">
-            <source srcset="{{ asset('images/hero/slide-wallet.webp') }}" type="image/webp">
-            <img 
-                src="{{ asset('images/hero/slide-wallet.jpg') }}" 
-                alt="By Zunash Slim Bifold Leather Wallet" 
-                width="1920"
-                height="1080"
-                loading="lazy"
-                decoding="async"
-                class="absolute inset-0 w-full h-full object-cover object-center"
-            >
-        </picture>
+        <img 
+            src="{{ asset('images/hero/hero-pk-wallet.jpg') }}" 
+            alt="By Zunash — Slim Full-Grain Bifold Leather Wallets Pakistan" 
+            width="1920"
+            height="1080"
+            loading="lazy"
+            decoding="async"
+            class="absolute inset-0 w-full h-full object-cover"
+            style="object-position: center 75%;"
+        >
         
-        <!-- Balanced Medium Dark Luxury Contrast Overlays -->
-        <div class="absolute inset-0 bg-black/20 pointer-events-none"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 via-50% to-transparent pointer-events-none"></div>
-        <div class="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none"></div>
+        <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(14, 8, 5, 0.88) 0%, rgba(14, 8, 5, 0.62) 38%, rgba(14, 8, 5, 0.16) 62%, transparent 82%);"></div>
+        <div class="absolute inset-0 sm:hidden pointer-events-none" style="background: linear-gradient(0deg, rgba(14, 8, 5, 0.80) 0%, rgba(14, 8, 5, 0.35) 55%, transparent 100%);"></div>
 
-        <!-- Overlaid Animated Content -->
-        <div class="absolute inset-0 z-20 w-full h-full flex items-center">
+        <div class="absolute inset-0 z-20 w-full h-full flex items-center pt-16 lg:pt-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-                <div class="max-w-2xl py-3 pb-16 sm:pb-3">
+                <div class="max-w-xl py-4 pb-20 sm:pb-6">
                     
-                    <!-- Tag / Badge -->
-                    <div class="inline-flex items-center gap-2 mb-3.5 sm:mb-4">
-                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-gold/50 text-gold-300 text-[11px] uppercase tracking-widest font-serif shadow-md">
-                            <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
-                            Minimalist Essentials
+                    <div class="inline-flex items-center gap-3 mb-6">
+                        <span class="block" style="width: 28px; height: 1px; background-color: #E5C287;"></span>
+                        <span class="text-xs uppercase tracking-[0.28em] font-semibold" style="color: #F0C978;">
+                            MINIMALIST ESSENTIALS
                         </span>
+                        <span class="block" style="width: 28px; height: 1px; background-color: #E5C287;"></span>
                     </div>
 
-                    <!-- Clean Headline -->
-                    <h2 class="font-serif text-2xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-white leading-[1.18] mb-3.5 sm:mb-4 drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
-                        Slim in Pocket. 
-                        <span class="italic font-light text-gold-300 drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)] block sm:inline">Timeless in Hand.</span>
+                    <h2 class="font-serif font-normal tracking-tight text-white mb-6">
+                        <span class="block text-3xl sm:text-5xl leading-tight">Slim. Timeless. Crafted.</span>
+                        <span class="block italic font-light text-2xl sm:text-4xl leading-snug" style="margin-top: 14px; color: #F0C978;">
+                            Pocket. Precision. Elegance.
+                        </span>
                     </h2>
 
-                    <!-- Clear Description -->
-                    <p class="text-xs sm:text-sm text-white/95 font-normal leading-relaxed max-w-xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" style="margin-bottom: 26px !important;">
-                        Hand-burnished bifold wallets and slim cardholders with certified RFID protection. Tailored for everyday carry without the bulk.
+                    <p class="font-serif italic text-lg sm:text-2xl text-white/95 tracking-wide" style="margin-bottom: 28px;">
+                        Luxury in your pocket — Cash on Delivery across Pakistan.
                     </p>
 
-                    <!-- CTAs -->
-                    <div class="flex flex-wrap items-center gap-3.5 sm:gap-4" style="margin-bottom: 26px !important;">
+                    <div class="flex flex-wrap items-center gap-3.5">
                         <a 
                             href="{{ route('category', 'wallets') }}" 
-                            class="px-5 py-2.5 sm:px-6 sm:py-3 bg-gold hover:bg-gold-light text-espresso-950 text-[11px] sm:text-xs uppercase tracking-widest font-bold rounded-lg shadow-luxury hover:shadow-gold-glow hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2 group active:scale-95"
+                            class="px-7 py-3.5 hover:brightness-105 text-xs uppercase tracking-[0.2em] font-bold rounded-lg shadow-xl hover:-translate-y-0.5 transition-all duration-300 inline-flex items-center gap-3 group active:scale-95"
+                            style="background: linear-gradient(90deg, #D4AF37 0%, #E5C287 50%, #C8A24A 100%); color: #180205;"
                         >
                             <span>Shop Wallets</span>
-                            <i data-lucide="arrow-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-hover:translate-x-1"></i>
+                            <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
                         </a>
-                        
                         <a 
-                            href="{{ route('shop') }}" 
-                            class="px-5 py-2.5 sm:px-6 sm:py-3 bg-white/10 hover:bg-white/20 text-white text-[11px] sm:text-xs uppercase tracking-widest font-semibold rounded-lg border border-white/30 hover:border-gold/60 backdrop-blur-md hover:-translate-y-0.5 transition-all duration-300 text-center"
+                            href="{{ route('about') }}" 
+                            class="px-6 py-3.5 border border-white/35 bg-black/30 hover:bg-white/15 backdrop-blur-md text-white text-xs uppercase tracking-[0.2em] font-semibold rounded-lg hover:-translate-y-0.5 transition-all duration-300 inline-flex items-center gap-2 active:scale-95"
                         >
-                            View New Releases
+                            <span>Our Story</span>
                         </a>
-                    </div>
-
-                    <!-- Feature Row (Protected Pill - Hidden on mobile to prevent overlapping controls) -->
-                    <div class="hidden sm:inline-flex flex-wrap items-center gap-3.5 px-4 py-2 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-[11px] text-white shadow-md">
-                        <span class="flex items-center gap-2">
-                            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold"></i>
-                            <span>Certified RFID Protection</span>
-                        </span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-gold/50"></span>
-                        <span class="flex items-center gap-2">
-                            <i data-lucide="feather" class="w-3.5 h-3.5 text-gold"></i>
-                            <span>Wax-Burnished Edges</span>
-                        </span>
                     </div>
 
                 </div>
@@ -357,48 +300,28 @@
     </div>
 
     <!-- ================= BOTTOM CONTROLS & PROGRESS ================= -->
-    <div class="absolute bottom-3 sm:bottom-4 left-0 right-0 z-30 pointer-events-auto">
+    <div class="absolute bottom-4 sm:bottom-6 left-0 right-0 z-30 pointer-events-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
             
             <!-- Animated Slide Progress Indicators -->
-            <div class="flex items-center gap-2 sm:gap-2.5">
+            <div class="flex items-center gap-2 sm:gap-3">
                 <template x-for="idx in [0, 1, 2]" :key="idx">
                     <button 
                         type="button" 
                         @click="goTo(idx)" 
-                        class="group py-2 px-0.5 sm:px-1 focus:outline-none"
+                        class="group py-2 px-1 focus:outline-none cursor-pointer"
                         aria-label="Slide indicator"
                         :aria-label="'Go to slide ' + (idx + 1)"
                     >
-                        <div class="h-1 rounded-full overflow-hidden transition-all duration-300"
-                             :class="currentSlide === idx ? 'w-8 sm:w-16 bg-white/25' : 'w-4 sm:w-7 bg-white/20 group-hover:bg-white/40'">
+                        <div class="h-1 sm:h-1.5 rounded-full overflow-hidden transition-all duration-300"
+                             :class="currentSlide === idx ? 'w-10 sm:w-20 bg-white/30' : 'w-4 sm:w-8 bg-white/20 group-hover:bg-white/40'">
                             <div 
-                                class="h-full bg-gold rounded-full"
-                                :class="currentSlide === idx ? 'animate-hero-progress' : 'w-0'"
+                                class="h-full bg-gradient-to-r from-gold-500 to-gold rounded-full transition-all duration-300"
+                                :class="currentSlide === idx ? 'w-full' : 'w-0'"
                             ></div>
                         </div>
                     </button>
                 </template>
-            </div>
-
-            <!-- Prev / Next Sleek Arrow Buttons -->
-            <div class="flex items-center gap-2 sm:gap-2.5">
-                <button 
-                    type="button" 
-                    @click="prev()" 
-                    class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-white/20 bg-black/40 hover:bg-gold hover:text-espresso-950 hover:border-gold flex items-center justify-center text-white transition-all active:scale-95 shadow-md backdrop-blur-md"
-                    aria-label="Previous Slide"
-                >
-                    <i data-lucide="chevron-left" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
-                </button>
-                <button 
-                    type="button" 
-                    @click="next()" 
-                    class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-white/20 bg-black/40 hover:bg-gold hover:text-espresso-950 hover:border-gold flex items-center justify-center text-white transition-all active:scale-95 shadow-md backdrop-blur-md"
-                    aria-label="Next Slide"
-                >
-                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
-                </button>
             </div>
 
         </div>
@@ -406,7 +329,7 @@
 </section>
 
 <!-- ========================================================
-     D. FEATURED CATEGORIES SECTION (Interactive Luxury Slider)
+     D. SIGNATURE COLLECTIONS SECTION (Categories & Subcategories Showcase)
      ======================================================== -->
 <section 
     x-data="{
@@ -415,11 +338,21 @@
         canScrollNext: true,
         autoPlayTimer: null,
         isHovered: false,
+        activeTab: 'all',
         init() {
             this.scrollContainer = this.$refs.slider;
             this.updateScrollState();
             this.scrollContainer.addEventListener('scroll', () => this.updateScrollState(), { passive: true });
             this.startAutoPlay();
+        },
+        setTab(slug) {
+            this.activeTab = slug;
+            this.$nextTick(() => {
+                if (this.scrollContainer) {
+                    this.scrollContainer.scrollTo({ left: 0, behavior: 'smooth' });
+                    setTimeout(() => this.updateScrollState(), 150);
+                }
+            });
         },
         updateScrollState() {
             if (!this.scrollContainer) return;
@@ -447,35 +380,73 @@
         scrollPrev() {
             if (!this.scrollContainer) return;
             const firstCard = this.scrollContainer.querySelector('a');
-            const step = firstCard ? (firstCard.offsetWidth + 20) : 250;
+            const step = firstCard ? (firstCard.offsetWidth + 20) : 260;
             this.scrollContainer.scrollBy({ left: -step, behavior: 'smooth' });
         },
         scrollNext() {
             if (!this.scrollContainer) return;
             const firstCard = this.scrollContainer.querySelector('a');
-            const step = firstCard ? (firstCard.offsetWidth + 20) : 250;
+            const step = firstCard ? (firstCard.offsetWidth + 20) : 260;
             this.scrollContainer.scrollBy({ left: step, behavior: 'smooth' });
         }
     }"
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
-    class="pt-6 pb-8 lg:pt-8 lg:pb-10 bg-ivory-50 overflow-hidden"
+    class="pt-8 pb-10 sm:pt-10 sm:pb-12 text-ivory relative overflow-hidden"
+    style="background: linear-gradient(135deg, #1A100B 0%, #261710 52%, #120B07 100%); border-top: 1px solid rgba(229, 194, 135, 0.2); border-bottom: 1px solid rgba(229, 194, 135, 0.2);"
 >
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Ambient Atmospheric Warm Gold Glows -->
+    <div class="absolute -top-36 -left-20 w-[450px] h-[450px] bg-gold/15 rounded-full blur-[110px] pointer-events-none"></div>
+    <div class="absolute -bottom-36 -right-20 w-[450px] h-[450px] bg-amber-900/25 rounded-full blur-[110px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
-        <!-- Header with Title, View All Link & Slider Navigation Controls -->
-        <div class="flex items-center justify-between mb-4 sm:mb-5 reveal">
-            <div class="flex items-center gap-3">
-                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-espresso-900 tracking-tight">
-                    Discover Categories
+        <!-- Header with Title, Clean MEN / WOMEN / ALL Filter Tabs & Navigation Controls -->
+        <div class="flex flex-wrap items-center justify-between mb-6 reveal gap-4">
+            <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+                <h2 class="font-serif text-2xl sm:text-3xl font-medium text-white tracking-tight leading-tight">
+                    Signature Collections
                 </h2>
+
+                <div class="inline-flex items-center gap-1 p-1 rounded-full bg-black/35 border border-white/15 backdrop-blur-md">
+                    <button
+                        type="button"
+                        @click="setTab('men')"
+                        class="px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.16em] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap"
+                        :style="activeTab === 'men'
+                            ? 'background: #E5C287; color: #180205;'
+                            : 'color: rgba(255,255,255,0.82);'"
+                    >
+                        Men
+                    </button>
+                    <button
+                        type="button"
+                        @click="setTab('women')"
+                        class="px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.16em] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap"
+                        :style="activeTab === 'women'
+                            ? 'background: #E5C287; color: #180205;'
+                            : 'color: rgba(255,255,255,0.82);'"
+                    >
+                        Women
+                    </button>
+                    <button
+                        type="button"
+                        @click="setTab('all')"
+                        class="px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.16em] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap"
+                        :style="activeTab === 'all'
+                            ? 'background: #E5C287; color: #180205;'
+                            : 'color: rgba(255,255,255,0.82);'"
+                    >
+                        All
+                    </button>
+                </div>
             </div>
 
             <!-- Header Actions: View All Catalog & Navigation Arrows -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5">
                 <a 
                     href="{{ route('shop') }}" 
-                    class="text-xs uppercase tracking-widest font-bold text-[#593E15] dark:text-gold-300 hover:text-espresso-950 transition-colors flex items-center gap-1.5 py-1.5 px-3 rounded-full hover:bg-gold/10 group"
+                    class="text-[11px] uppercase tracking-wider font-bold text-gold-300 hover:text-white transition-colors flex items-center gap-1 py-1.5 px-3 sm:px-4 rounded-full border border-gold/40 hover:border-gold hover:bg-gold/15 group shadow-xs whitespace-nowrap"
                 >
                     <span>View All</span>
                     <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5"></i>
@@ -486,7 +457,7 @@
                         type="button" 
                         @click="scrollPrev()" 
                         :disabled="!canScrollPrev" 
-                        class="w-9 h-9 rounded-full border border-espresso-950/20 bg-white text-espresso-900 flex items-center justify-center transition-all duration-200 shadow-xs focus:outline-none disabled:opacity-30 disabled:cursor-not-allowed hover:not-disabled:bg-espresso-950 hover:not-disabled:text-gold hover:not-disabled:border-espresso-950 active:scale-95"
+                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-gold/30 bg-white/10 text-ivory flex items-center justify-center transition-all duration-200 shadow-xs focus:outline-none disabled:opacity-25 disabled:cursor-not-allowed hover:not-disabled:bg-gold hover:not-disabled:text-espresso-950 hover:not-disabled:border-gold active:scale-95 cursor-pointer"
                         aria-label="Previous categories"
                     >
                         <i data-lucide="chevron-left" class="w-4 h-4"></i>
@@ -495,7 +466,7 @@
                         type="button" 
                         @click="scrollNext()" 
                         :disabled="!canScrollNext" 
-                        class="w-9 h-9 rounded-full border border-espresso-950/20 bg-white text-espresso-900 flex items-center justify-center transition-all duration-200 shadow-xs focus:outline-none disabled:opacity-30 disabled:cursor-not-allowed hover:not-disabled:bg-espresso-950 hover:not-disabled:text-gold hover:not-disabled:border-espresso-950 active:scale-95"
+                        class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-gold/30 bg-white/10 text-ivory flex items-center justify-center transition-all duration-200 shadow-xs focus:outline-none disabled:opacity-25 disabled:cursor-not-allowed hover:not-disabled:bg-gold hover:not-disabled:text-espresso-950 hover:not-disabled:border-gold active:scale-95 cursor-pointer"
                         aria-label="Next categories"
                     >
                         <i data-lucide="chevron-right" class="w-4 h-4"></i>
@@ -504,15 +475,52 @@
             </div>
         </div>
 
-        <!-- Slider Track (Compact Cards, Auto-scrolls, Pauses on Hover) -->
+        @php
+            $menSlugs = ['leather-belts', 'belts', 'wallets', 'travel-duffles', 'accessories'];
+            $womenSlugs = ['handbags', 'cowhide-edit', 'accessories', 'travel-duffles'];
+            $collectionCards = collect();
+
+            foreach ($categories as $catSlug => $catData) {
+                $inMen = in_array($catSlug, $menSlugs);
+                $inWomen = in_array($catSlug, $womenSlugs);
+                $catSubs = isset($subcategories) ? $subcategories->filter(fn($s) => ($s->category?->slug ?? '') === $catSlug) : collect();
+
+                if ($catSubs->isNotEmpty()) {
+                    foreach ($catSubs as $sub) {
+                        $collectionCards->push([
+                            'title' => $sub->name,
+                            'badge' => $catData['name'],
+                            'description' => $sub->description ?: ($catData['tagline'] ?? ''),
+                            'image' => !empty($sub->image) ? $sub->image : ($catData['image'] ?? 'images/brand/artisan-craft.jpg'),
+                            'url' => route('shop', ['category' => $catSlug, 'subcategory' => $sub->slug]),
+                            'men' => $inMen,
+                            'women' => $inWomen,
+                        ]);
+                    }
+                } else {
+                    $collectionCards->push([
+                        'title' => $catData['name'],
+                        'badge' => $inWomen && !$inMen ? 'Women' : ($inMen && !$inWomen ? 'Men' : 'Unisex'),
+                        'description' => $catData['tagline'] ?? 'Handcrafted full-grain leather.',
+                        'image' => $catData['image'] ?? 'images/brand/artisan-craft.jpg',
+                        'url' => route('category', $catSlug),
+                        'men' => $inMen,
+                        'women' => $inWomen,
+                    ]);
+                }
+            }
+        @endphp
+
+        <!-- Slider Track with 3D Tilt Effect on Every Card -->
         <div class="relative">
             <div 
                 x-ref="slider"
-                class="flex items-stretch gap-4 sm:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory hide-scrollbar pb-3 pt-3 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+                class="flex items-stretch gap-4 sm:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory hide-scrollbar pb-3 pt-2 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
             >
-                @foreach($categories as $cat)
+                @foreach($collectionCards as $card)
                     <a 
-                        href="{{ route('category', $cat['slug']) }}" 
+                        href="{{ $card['url'] }}" 
+                        x-show="activeTab === 'all' || (activeTab === 'men' && {{ $card['men'] ? 'true' : 'false' }}) || (activeTab === 'women' && {{ $card['women'] ? 'true' : 'false' }})"
                         x-data="{
                             rotX: 0,
                             rotY: 0,
@@ -537,54 +545,50 @@
                         @mousemove="onMove($event)"
                         @mouseleave="onLeave()"
                         :style="isHovering 
-                            ? `transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-8px) scale(1.025); transition: transform 0.12s ease-out, box-shadow 0.25s ease; border: none !important; outline: none !important;` 
-                            : 'transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; border: none !important; outline: none !important;'"
-                        class="snap-start flex-shrink-0 w-[210px] sm:w-[230px] md:w-[240px] lg:w-[calc(25%-15px)] h-[250px] sm:h-[270px] lg:h-[280px] rounded-2xl overflow-hidden relative shadow-lg hover:shadow-2xl border-0 ring-0 outline-none group bg-espresso-950 flex flex-col justify-end will-change-transform"
+                            ? `transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-8px) scale(1.025); transition: transform 0.12s ease-out, box-shadow 0.25s ease; will-change: transform;` 
+                            : 'transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; will-change: transform;'"
+                        class="snap-start flex-shrink-0 w-[220px] sm:w-[240px] md:w-[260px] lg:w-[calc(25%-15px)] h-[280px] sm:h-[300px] lg:h-[310px] rounded-2xl overflow-hidden relative shadow-lg hover:shadow-2xl group bg-espresso-950 flex flex-col justify-between p-4 sm:p-5 text-white"
                     >
-                        <!-- Background Product Image with Smooth Hover Zoom -->
-                        @php
-                            $catWebp = preg_replace('/\.(jpg|jpeg|png)$/i', '.webp', $cat['image']);
-                        @endphp
-                        <picture>
-                            @if(file_exists(public_path($catWebp)))
-                                <source srcset="{{ asset($catWebp) }}" type="image/webp">
-                            @endif
-                            <img 
-                                src="{{ asset($cat['image']) }}" 
-                                alt="{{ $cat['name'] }}" 
-                                width="400"
-                                height="500"
-                                loading="lazy"
-                                decoding="async"
-                                class="absolute inset-0 w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-105"
-                            >
-                        </picture>
+                        <img 
+                            src="{{ asset(ltrim($card['image'], '/')) }}" 
+                            alt="{{ $card['title'] }}" 
+                            width="400"
+                            height="500"
+                            loading="lazy"
+                            decoding="async"
+                            onerror="this.onerror=null;this.src='{{ asset('images/brand/artisan-craft.jpg') }}';"
+                            class="absolute inset-0 w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-105"
+                        >
 
-                        <!-- Permanent Solid Deep Bottom Gradient for 100% Legibility -->
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 via-35% to-transparent z-10 pointer-events-none"></div>
+                        <div class="absolute inset-0 z-10 pointer-events-none" style="background: linear-gradient(to top, rgba(12, 7, 4, 0.92) 0%, rgba(12, 7, 4, 0.45) 45%, rgba(12, 7, 4, 0.12) 100%);"></div>
 
-                        <!-- Hover Highlight Contrast Scrim -->
-                        <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 pointer-events-none"></div>
+                        <div class="relative z-20 flex items-center justify-between w-full">
+                            <span class="px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.18em] font-semibold backdrop-blur-md shadow-sm" style="background: rgba(20, 12, 8, 0.80); color: #F0C978; border: 1px solid rgba(229, 194, 135, 0.45);">
+                                {{ $card['badge'] }}
+                            </span>
+                            <span class="w-7 h-7 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-sm ml-auto">
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-white"></i>
+                            </span>
+                        </div>
 
-                        <!-- Bottom Content Area -->
-                        <div class="relative z-20 p-4 sm:p-5 flex flex-col justify-end w-full">
-                            <h3 class="font-serif text-lg sm:text-xl font-bold text-white group-hover:text-[#E9DDBC] transition-colors duration-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] leading-tight mb-1">
-                                {{ $cat['name'] }}
+                        <div class="relative z-20">
+                            <h3 class="font-serif text-lg sm:text-xl font-medium text-white group-hover:text-gold-300 transition-colors duration-200 leading-tight mb-1">
+                                {{ $card['title'] }}
                             </h3>
-                            
-                            <p class="text-xs font-normal line-clamp-1 leading-snug drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]" style="color: #E9DDBC !important;">
-                                {{ $cat['tagline'] }}
-                            </p>
-
-                            <div class="mt-2.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/90 group-hover:text-white transition-colors">
-                                <span class="text-[#C5A16B] group-hover:underline">Explore</span>
-                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-[#C5A16B] transition-transform group-hover:translate-x-1"></i>
+                            @if(!empty($card['description']))
+                                <p class="text-xs text-ivory-200/85 font-light line-clamp-1 leading-snug">
+                                    {{ $card['description'] }}
+                                </p>
+                            @endif
+                            <div class="mt-2.5 pt-2.5 border-t border-white/15 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-300 group-hover:text-white transition-colors">
+                                <span>Discover Edition</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-gold-400 transition-transform group-hover:translate-x-1"></i>
                             </div>
                         </div>
                     </a>
                 @endforeach
 
-                <!-- 6th Slide: View Full Atelier Card -->
+                <!-- Atelier Archive Card: Complete Collection -->
                 <a 
                     href="{{ route('shop') }}" 
                     x-data="{
@@ -592,6 +596,7 @@
                         rotY: 0,
                         isHovering: false,
                         onMove(e) {
+                            if (window.matchMedia('(hover: none)').matches) return;
                             const rect = $el.getBoundingClientRect();
                             const x = e.clientX - rect.left;
                             const y = e.clientY - rect.top;
@@ -610,24 +615,27 @@
                     @mousemove="onMove($event)"
                     @mouseleave="onLeave()"
                     :style="isHovering 
-                        ? `transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-8px) scale(1.025); transition: transform 0.12s ease-out, box-shadow 0.25s ease; border: none !important; outline: none !important;` 
-                        : 'transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; border: none !important; outline: none !important;'"
-                    class="snap-start flex-shrink-0 w-[210px] sm:w-[230px] md:w-[240px] lg:w-[calc(25%-15px)] h-[250px] sm:h-[270px] lg:h-[280px] rounded-2xl overflow-hidden relative shadow-lg hover:shadow-2xl border-0 ring-0 outline-none group bg-gradient-to-br from-espresso-950 via-[#1c120c] to-black flex flex-col justify-between p-5 text-white will-change-transform"
+                        ? `transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-8px) scale(1.025); transition: transform 0.12s ease-out, box-shadow 0.25s ease; will-change: transform;` 
+                        : 'transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; will-change: transform;'"
+                    class="snap-start flex-shrink-0 w-[220px] sm:w-[240px] md:w-[260px] lg:w-[calc(25%-15px)] h-[280px] sm:h-[300px] lg:h-[310px] rounded-2xl overflow-hidden relative shadow-md hover:shadow-2xl border border-gold/30 group bg-gradient-to-br from-espresso-950 via-[#1c120c] to-black flex flex-col justify-between p-4 sm:p-5 text-white"
                 >
+                    <div class="absolute -top-16 -right-16 w-36 h-36 bg-gold/15 rounded-full blur-2xl pointer-events-none"></div>
+                    <div class="absolute -bottom-16 -left-16 w-36 h-36 bg-amber-700/20 rounded-full blur-2xl pointer-events-none"></div>
+
                     <div class="relative z-10">
-                        <div class="w-9 h-9 rounded-lg bg-gold/15 border border-gold/30 flex items-center justify-center text-gold mb-3 group-hover:scale-110 transition-transform">
-                            <i data-lucide="layers" class="w-4 h-4"></i>
+                        <div class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-center text-gold mb-2.5 group-hover:scale-110 transition-transform">
+                            <i data-lucide="compass" class="w-4 h-4"></i>
                         </div>
-                        <span class="text-gold-300 text-[10px] uppercase tracking-widest font-mono">Complete Archive</span>
+                        <span class="text-gold-300 text-[10px] uppercase tracking-widest font-mono">Curated Archive</span>
                         <h3 class="font-serif text-lg sm:text-xl font-bold text-white mt-1 mb-1 group-hover:text-gold transition-colors">
-                            Discover All
+                            The Full Atelier
                         </h3>
-                        <p class="text-xs leading-relaxed font-light line-clamp-2" style="color: #E9DDBC !important;">
-                            Explore all handcrafted leather creations in our full catalog.
+                        <p class="text-xs leading-relaxed text-ivory-300 font-light line-clamp-2">
+                            Browse every handcrafted full-grain creation with Cash on Delivery across Pakistan.
                         </p>
                     </div>
 
-                    <div class="relative z-10 pt-3 border-t border-white/10 flex items-center justify-between">
+                    <div class="relative z-10 pt-2.5 border-t border-white/10 flex items-center justify-between">
                         <span class="text-xs uppercase tracking-widest font-bold text-gold group-hover:text-white transition-colors">
                             Browse All
                         </span>

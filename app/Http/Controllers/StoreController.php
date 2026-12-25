@@ -120,8 +120,9 @@ class StoreController extends Controller
 
         $newArrivals = $products->where('is_new', true)->take(4)->values();
         $testimonials = \App\Models\Review::where('status', 'published')->latest()->take(6)->get();
+        $subcategories = \App\Models\Subcategory::with('category')->withCount('products')->orderBy('name')->get();
 
-        return view('user.home', compact('bestsellers', 'newArrivals', 'categories', 'testimonials'));
+        return view('user.home', compact('bestsellers', 'newArrivals', 'categories', 'subcategories', 'testimonials'));
     }
 
     /**

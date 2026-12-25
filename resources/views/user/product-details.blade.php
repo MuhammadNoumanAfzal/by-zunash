@@ -177,6 +177,7 @@
         // Customization & Name Engraving
         customizationType: 'normal',
         engravedName: '',
+        selectedFoil: 'gold',
         hasEngraving: {{ !empty($product['has_engraving']) ? 'true' : 'false' }},
         engravingPrice: {{ (float)($product['engraving_price'] ?? 0) }},
         engravingNote: '{{ addslashes($product['engraving_note'] ?? 'Advance payment only. Personalised, so not returnable for change of mind.') }}',
@@ -363,28 +364,31 @@
     @keydown.escape.window="lightboxOpen = false; sizeGuideOpen = false"
     @keydown.arrow-right.window="if (lightboxOpen) nextImage()"
     @keydown.arrow-left.window="if (lightboxOpen) prevImage()"
-    class="bg-white min-h-screen py-6 sm:py-8 lg:py-10"
+    class="bg-[#F7F5F0] dark:bg-[#161210] text-stone-900 dark:text-[#FAF7F2] min-h-screen py-6 sm:py-8 lg:py-10 transition-colors duration-200"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Breadcrumb Navigation -->
-        <nav class="flex items-center gap-2 text-xs text-muted mb-6 uppercase tracking-widest font-serif">
-            <a href="{{ route('home') }}" class="hover:text-gold-600 transition-colors">Home</a>
-            <span class="text-ivory-400">/</span>
-            <a href="{{ route('category', $product['category']) }}" class="hover:text-gold-600 transition-colors">{{ $product['category_name'] }}</a>
-            <span class="text-ivory-400">/</span>
-            <span class="text-espresso-950 font-semibold truncate">{{ $product['name'] }}</span>
+        <nav class="flex items-center gap-2 text-[11px] text-stone-500 dark:text-stone-400 mb-6 uppercase tracking-[0.16em]">
+            <a href="{{ route('home') }}" class="hover:text-[#C5A16B] transition-colors">Home</a>
+            <span class="text-stone-300 dark:text-white/20">/</span>
+            <a href="{{ route('shop') }}" class="hover:text-[#C5A16B] transition-colors">Collections</a>
+            <span class="text-stone-300 dark:text-white/20">/</span>
+            <a href="{{ route('category', $product['category']) }}" class="hover:text-[#C5A16B] transition-colors">{{ $product['category_name'] }}</a>
+            <span class="text-stone-300 dark:text-white/20">/</span>
+            <span class="text-stone-900 dark:text-white font-semibold truncate">{{ $product['name'] }}</span>
         </nav>
 
-        <!-- Product Presentation Grid: Balanced 6/6 split with compact image -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <!-- Modern Luxury Split Layout (7-Col Sticky Gallery / 5-Col Flagship Buy Column) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
             
-            <!-- Gallery Section (Left 6 Cols) - Sticky & Compact -->
-            <div class="lg:col-span-6 space-y-4 lg:sticky lg:top-24 lg:self-start">
+            <!-- Left 7 Cols: Sticky Editorial Gallery -->
+            <div class="lg:col-span-7 space-y-4 lg:sticky lg:top-24 lg:self-start">
                 
-                <!-- Main Product Photo Viewport (Touch Swipeable on Mobile) -->
+                <!-- Main Product Photo Viewport (Compact & Crisp) -->
                 <div 
-                    class="relative aspect-[4/3.8] max-h-[460px] sm:max-h-[500px] w-full rounded-2xl overflow-hidden bg-ivory-100 border border-ivory-300/80 shadow-luxury group select-none cursor-crosshair transition-all"
+                    class="relative aspect-square w-full rounded-2xl overflow-hidden bg-white dark:bg-[#1E1714] border border-stone-200/80 dark:border-[#C5A16B]/25 shadow-sm group select-none cursor-crosshair transition-all"
+                    style="max-height: 460px;"
                     @mouseenter="isZoomed = true"
                     @mouseleave="isZoomed = false"
                     @mousemove="handleMouseMove($event)"
@@ -394,42 +398,42 @@
                 >
                     <img 
                         :src="activeImage" 
-                        alt="{{ $product['name'] }}" 
+                        alt="{{ $product['name'] }} - By Zunash Pakistan" 
                         class="w-full h-full object-cover object-center transition-transform duration-150 ease-out will-change-transform"
-                        :style="isZoomed ? `transform-origin: ${zoomX}% ${zoomY}%; transform: scale(2.2);` : 'transform-origin: center center; transform: scale(1);'"
+                        :style="isZoomed ? `transform-origin: ${zoomX}% ${zoomY}%; transform: scale(2.1);` : 'transform-origin: center center; transform: scale(1);'"
                     >
 
-                    <!-- Product Badge -->
-                    @if(!empty($product['badge']))
-                        <div class="absolute top-4 left-4 z-10 pointer-events-none">
-                            <x-user.components.product-badge :badge="$product['badge']" />
-                        </div>
-                    @endif
+                    <!-- Minimalist Top-Left Hallmark -->
+                    <div class="absolute top-4 left-4 z-10 pointer-events-none">
+                        <span class="px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.2em] font-semibold bg-[#1A120D]/85 text-[#E5C287] border border-[#C5A16B]/30 backdrop-blur-md">
+                            {{ !empty($product['badge']) ? $product['badge'] : '100% Full-Grain Leather' }}
+                        </span>
+                    </div>
 
-                    <!-- Expand / Fullscreen Lightbox Button -->
+                    <!-- Expand Lightbox Button -->
                     <button 
                         type="button"
                         @click.stop="lightboxOpen = true"
-                        class="absolute top-4 right-4 z-10 p-2.5 rounded-full bg-white/90 backdrop-blur-md text-espresso-900 border border-ivory-300 shadow-sm hover:bg-white hover:text-gold-600 transition-all transform hover:scale-110 focus:outline-none"
-                        title="View Fullscreen"
-                        aria-label="Expand image"
+                        class="absolute top-4 right-4 z-10 p-2.5 rounded-full bg-white/90 dark:bg-[#1E1714]/90 backdrop-blur-md text-stone-800 dark:text-[#FAF7F2] border border-stone-200/80 dark:border-white/10 shadow-sm hover:border-[#C5A16B] hover:text-[#C5A16B] transition-all focus:outline-none cursor-pointer"
+                        title="Fullscreen View"
+                        aria-label="Open fullscreen view"
                     >
                         <i data-lucide="maximize-2" class="w-4 h-4"></i>
                     </button>
 
-                    <!-- Interactive Zoom Guide Indicator Pill -->
-                    <div class="absolute bottom-4 right-4 z-10 pointer-events-none flex items-center gap-2 px-3 py-1.5 rounded-full bg-espresso-950/75 backdrop-blur-md border border-white/15 text-white text-[11px] font-medium tracking-wide shadow-md">
-                        <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-gold"></i>
-                        <span x-text="isZoomed ? 'Inspecting Grain (2.2x)' : 'Hover to Inspect Grain'"></span>
+                    <!-- Subtle Zoom Indicator -->
+                    <div class="absolute bottom-4 right-4 z-10 pointer-events-none hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white text-[11px] tracking-wide">
+                        <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-[#E5C287]"></i>
+                        <span x-text="isZoomed ? 'Zoom Active (2.1x)' : 'Hover to Inspect Grain'"></span>
                     </div>
 
-                    <!-- Slide Position Indicator -->
-                    <div class="absolute bottom-4 left-4 z-10 pointer-events-none px-3 py-1 rounded-full bg-white/90 backdrop-blur-md border border-ivory-300 text-espresso-950 text-xs font-serif font-bold tracking-wider shadow-sm">
+                    <!-- Slide Counter -->
+                    <div class="absolute bottom-4 left-4 z-10 pointer-events-none px-3 py-1 rounded-full bg-white/90 dark:bg-[#1E1714]/90 backdrop-blur-md border border-stone-200/80 dark:border-white/10 text-stone-900 dark:text-stone-200 text-xs font-semibold tracking-wider">
                         <span x-text="(activeImageIndex + 1) + ' / ' + gallery.length"></span>
                     </div>
                 </div>
 
-                <!-- Mobile Swiper Pagination Dots -->
+                <!-- Mobile Pagination Dots -->
                 @if(!empty($product['gallery']) && count($product['gallery']) > 1)
                     <div class="flex sm:hidden items-center justify-center gap-1.5 pt-1">
                         @foreach($product['gallery'] as $idx => $img)
@@ -437,202 +441,189 @@
                                 type="button" 
                                 @click="setActiveImage('{{ $img }}', {{ $idx }})"
                                 class="h-1.5 rounded-full transition-all duration-300"
-                                :class="activeImageIndex === {{ $idx }} ? 'w-6 bg-gold' : 'w-1.5 bg-ivory-300'"
-                                aria-label="Go to slide {{ $idx + 1 }}"
+                                :class="activeImageIndex === {{ $idx }} ? 'w-6 bg-[#C5A16B]' : 'w-1.5 bg-stone-300 dark:bg-white/20'"
+                                aria-label="Image {{ $idx + 1 }}"
                             ></button>
                         @endforeach
                     </div>
                 @endif
 
-                <!-- Sleek Minimalist Thumbnails Strip (No ugly badge numbers) -->
+                <!-- Minimalist Thumbnails Strip -->
                 @if(!empty($product['gallery']) && count($product['gallery']) > 1)
                     <div class="flex items-center gap-3 overflow-x-auto pb-1 pt-1 scrollbar-none">
                         @foreach($product['gallery'] as $idx => $img)
                             <button 
                                 type="button" 
                                 @click="setActiveImage('{{ $img }}', {{ $idx }})" 
-                                class="relative w-20 sm:w-22 h-20 sm:h-22 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all duration-200 focus:outline-none group/thumb bg-ivory-100"
-                                :class="activeImage === '{{ $img }}' ? 'border-gold shadow-md ring-2 ring-gold/30 scale-[1.03]' : 'border-ivory-300 opacity-60 hover:opacity-100 hover:border-gold/50'"
+                                class="relative w-20 h-20 rounded-2xl overflow-hidden border-2 flex-shrink-0 transition-all duration-200 focus:outline-none group/thumb bg-white dark:bg-[#1E1714] cursor-pointer"
+                                :class="activeImage === '{{ $img }}' ? 'border-[#C5A16B] shadow-md ring-2 ring-[#C5A16B]/25' : 'border-stone-200 dark:border-white/10 opacity-70 hover:opacity-100'"
                             >
-                                <img src="{{ $img }}" alt="{{ $product['name'] }} Angle {{ $idx + 1 }}" class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-300">
+                                <img src="{{ $img }}" alt="{{ $product['name'] }} {{ $idx + 1 }}" class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-300">
                             </button>
                         @endforeach
                     </div>
                 @endif
+
+                <!-- Doorstep Inspection & Authenticity Guarantee (Under Gallery on Desktop) -->
+                <div class="hidden lg:grid grid-cols-3 gap-3 pt-2">
+                    <div class="p-3.5 rounded-2xl bg-white dark:bg-[#1E1714] border border-stone-200/80 dark:border-white/10 flex items-start gap-2.5">
+                        <i data-lucide="truck" class="w-4 h-4 text-[#C5A16B] shrink-0 mt-0.5"></i>
+                        <div class="text-xs">
+                            <span class="font-semibold text-stone-900 dark:text-white block">24–48h Dispatch</span>
+                            <span class="text-[11px] text-stone-500 dark:text-stone-400">Across Pakistan</span>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-white dark:bg-[#1E1714] border border-stone-200/80 dark:border-white/10 flex items-start gap-2.5">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-[#C5A16B] shrink-0 mt-0.5"></i>
+                        <div class="text-xs">
+                            <span class="font-semibold text-stone-900 dark:text-white block">Open Parcel Check</span>
+                            <span class="text-[11px] text-stone-500 dark:text-stone-400">Inspect Before Paying</span>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-white dark:bg-[#1E1714] border border-stone-200/80 dark:border-white/10 flex items-start gap-2.5">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 text-[#C5A16B] shrink-0 mt-0.5"></i>
+                        <div class="text-xs">
+                            <span class="font-semibold text-stone-900 dark:text-white block">7-Day Exchange</span>
+                            <span class="text-[11px] text-stone-500 dark:text-stone-400">Hassle-Free Policy</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- Product Action Details (Right 6 Cols) -->
-            <div class="lg:col-span-6 space-y-6">
+            <!-- Right 5 Cols: Clean Modern Flagship Buy Column -->
+            <div class="lg:col-span-5 space-y-5">
                 
-                <!-- Category & SKU Header -->
-                <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="text-xs uppercase tracking-widest text-gold-600 font-serif font-bold">
-                            {{ $product['category_name'] }} • Pure Full-Grain
+                <!-- Category Eyebrow + SKU -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] uppercase tracking-[0.22em] text-[#947137] dark:text-[#E5C287] font-semibold">
+                            {{ $product['category_name'] }}
                         </span>
-                        <span class="text-[11px] font-mono text-muted uppercase tracking-wider bg-ivory-100 dark:bg-[#251E1A] dark:text-gray-300 px-2 py-0.5 rounded border border-ivory-200 dark:border-white/10">
-                            SKU: {{ $product['sku'] ?? ('BZ-' . str_pad($product['id'], 4, '0', STR_PAD_LEFT)) }}
+                        <span class="text-[11px] text-stone-400 dark:text-stone-500 uppercase tracking-wider">
+                            {{ $product['sku'] ?? ('BZ-' . str_pad($product['id'], 4, '0', STR_PAD_LEFT)) }}
                         </span>
                     </div>
 
-                    <!-- Product Name -->
-                    <h1 class="font-serif text-2xl sm:text-3xl lg:text-[34px] font-bold text-espresso-950 leading-tight">
+                    <!-- Product Title -->
+                    <h1 class="font-serif text-3xl sm:text-4xl font-normal text-stone-900 dark:text-white leading-[1.12] tracking-tight">
                         {{ $product['name'] }}
                     </h1>
+
+                    <!-- Rating + Stock Status Inline -->
+                    <div class="flex flex-wrap items-center gap-3 pt-0.5 text-xs">
+                        @php $ratingVal = $product['rating'] ?? 5.0; $reviewsCount = $product['reviews_count'] ?? 0; @endphp
+                        <div class="flex items-center gap-1 text-[#C5A16B]">
+                            @for($i = 0; $i < 5; $i++)
+                                <i data-lucide="star" class="w-3.5 h-3.5 {{ $i < round($ratingVal) ? 'fill-[#C5A16B] text-[#C5A16B]' : 'text-stone-300 dark:text-stone-600' }}"></i>
+                            @endfor
+                            <span class="font-semibold text-stone-900 dark:text-stone-200 ml-1">{{ number_format($ratingVal, 1) }}</span>
+                        </div>
+                        <a href="{{ route('reviews') }}" class="text-stone-500 dark:text-stone-400 hover:text-[#C5A16B] underline underline-offset-2 transition-colors">
+                            {{ $reviewsCount }} {{ Str::plural('Review', $reviewsCount) }}
+                        </a>
+                        <span class="text-stone-300 dark:text-white/20">|</span>
+                        @if($isOutOfStock)
+                            <span class="inline-flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-400">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                                Out of Stock
+                            </span>
+                        @elseif($isOnDemand)
+                            <span class="inline-flex items-center gap-1.5 font-medium text-amber-800 dark:text-amber-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                Made to Order ({{ $product['lead_time'] ?? '7–10 Days' }})
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                In Stock — Ships in 24h across Pakistan
+                            </span>
+                        @endif
+                    </div>
                 </div>
 
-                <!-- Rating, Client Reviews & Stock Status -->
-                <div class="flex flex-wrap items-center gap-3 pt-1">
-                    @if(($product['reviews_count'] ?? 0) > 0)
-                        <div class="flex items-center gap-1.5 text-gold">
-                            @for($i = 0; $i < 5; $i++)
-                                <i data-lucide="star" class="w-4 h-4 {{ $i < round($product['rating'] ?? 5) ? 'fill-gold text-gold' : 'text-ivory-300' }}"></i>
-                            @endfor
-                            <span class="text-xs font-bold text-espresso-900 ml-1">{{ $product['rating'] }}</span>
-                        </div>
-                        <span class="text-ivory-400">•</span>
-                        <a href="{{ route('reviews') }}" class="text-xs text-muted hover:text-gold-700 underline underline-offset-2 transition-colors">({{ $product['reviews_count'] }} {{ Str::plural('client review', $product['reviews_count']) }})</a>
-                    @else
-                        <div class="flex items-center gap-1 text-ivory-300">
-                            @for($i = 0; $i < 5; $i++)
-                                <i data-lucide="star" class="w-3.5 h-3.5"></i>
-                            @endfor
-                        </div>
-                        <a href="{{ route('reviews') }}" class="text-xs text-muted hover:text-gold-700 transition-colors">No reviews yet — <span class="text-gold-700 underline">Leave a review</span></a>
-                    @endif
-                    <span class="text-ivory-400">•</span>
-                    <!-- Stock Status Badge -->
-                    @if($isOutOfStock)
-                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-800 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-300">
-                            <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
-                            Out of Stock — Restock In Progress
-                        </span>
-                    @elseif($isOnDemand)
-                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-300">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse"></span>
-                            On Demand — Handcrafted Upon Order ({{ $product['lead_time'] ?? '7–10 Working Days' }})
-                        </span>
-                    @else
-                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/70">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-                            In Stock — Dispatched in 24 Hours
-                        </span>
-                    @endif
-                </div>
-
-                <!-- Price & Savings Card -->
-                <div class="p-4 sm:p-5 rounded-2xl bg-ivory-50/70 border border-ivory-300">
+                <!-- Modern Borderless Editorial Price Block -->
+                <div class="py-4 border-y border-stone-200 dark:border-white/10 space-y-1.5">
                     <div class="flex items-baseline flex-wrap gap-3">
-                        <span class="font-serif text-3xl sm:text-4xl font-bold text-espresso-950">
+                        <span class="font-serif text-3xl sm:text-[34px] font-semibold text-stone-950 dark:text-white tracking-tight" x-text="'PKR ' + currentProductPrice.toLocaleString()">
                             PKR {{ number_format($product['price']) }}
                         </span>
                         @if(!empty($product['original_price']) && $product['original_price'] > $product['price'])
-                            <span class="text-base text-muted-light line-through font-sans">
+                            <span class="text-base text-stone-400 line-through">
                                 PKR {{ number_format($product['original_price']) }}
                             </span>
                             @php
                                 $savings = $product['original_price'] - $product['price'];
                                 $pct = round(($savings / $product['original_price']) * 100);
                             @endphp
-                            <span class="text-xs px-2.5 py-1 bg-gold/20 text-chocolate-900 rounded-full font-bold uppercase tracking-wider">
-                                Save PKR {{ number_format($savings) }} ({{ $pct }}% OFF)
+                            <span class="text-[11px] px-2.5 py-0.5 bg-[#24160F] text-[#E5C287] rounded-full font-semibold uppercase tracking-wider">
+                                Save {{ $pct }}%
                             </span>
                         @endif
                     </div>
-                    @if($isOutOfStock)
-                        <p class="text-xs text-rose-800 mt-2 flex items-center gap-1.5">
-                            <i data-lucide="clock" class="w-3.5 h-3.5 text-rose-600"></i>
-                            <span>Temporarily sold out. Leave your inquiry below for priority restock notification.</span>
-                        </p>
-                    @elseif($isOnDemand)
-                        <p class="text-xs text-amber-900 mt-2 flex items-center gap-1.5">
-                            <i data-lucide="gem" class="w-3.5 h-3.5 text-amber-600"></i>
-                            <span>Bespoke artisan production. Handcrafted upon client commission ({{ $product['lead_time'] ?? '7–10 working days' }}).</span>
-                        </p>
-                    @else
-                        <p class="text-xs text-muted mt-2 flex items-center gap-1.5">
-                            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold-600"></i>
-                            <span>Includes all duties & packaging. Cash on Delivery supported across Pakistan.</span>
-                        </p>
-                    @endif
+                    <p class="text-xs text-stone-500 dark:text-stone-400">
+                        Nationwide Cash on Delivery • Open Parcel Inspection Available
+                    </p>
                 </div>
 
                 <!-- Short Narrative Summary -->
-                <div class="text-sm text-espresso-800 leading-relaxed font-light prose prose-sm max-w-none">
+                <div class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed font-normal max-w-none">
                     {!! $product['short_description'] !!}
                 </div>
 
-                <!-- VARIATION 1: Belt Size Selector (Interactive with Size Guide) -->
+                <!-- VARIATION 1: Belt Size Selector -->
                 @if($isBelt)
-                    <div class="pt-2 border-t border-ivory-200">
-                        <div class="flex items-center justify-between mb-2.5">
-                            <label class="text-xs uppercase tracking-wider font-bold text-espresso-900">
-                                Belt Size: <span class="text-gold-700 font-bold" x-text="selectedSize + ' INCHES'"></span>
+                    <div class="pt-2 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs uppercase tracking-[0.14em] font-semibold text-stone-900 dark:text-white">
+                                Belt Size: <span class="text-[#947137] dark:text-[#E5C287]" x-text="selectedSize + '″'"></span>
                             </label>
                             <button 
                                 type="button" 
                                 @click="sizeGuideOpen = true"
-                                class="inline-flex items-center gap-1 text-xs text-gold-700 hover:text-espresso-950 font-semibold underline underline-offset-4 transition-colors"
+                                class="inline-flex items-center gap-1 text-xs text-[#947137] dark:text-[#E5C287] hover:underline font-medium cursor-pointer"
                             >
                                 <i data-lucide="ruler" class="w-3.5 h-3.5"></i>
                                 <span>Size Guide</span>
                             </button>
                         </div>
 
-                        <!-- Size Pills Grid -->
                         <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
                             @foreach($beltSizes as $sz)
                                 <button 
                                     type="button" 
                                     @click="selectedSize = '{{ $sz }}'"
-                                    class="py-2.5 px-3 rounded-xl border text-xs font-semibold tracking-wider transition-all duration-200 focus:outline-none flex flex-col items-center justify-center gap-0.5"
+                                    class="py-2.5 px-2 rounded-xl border text-xs font-semibold transition-all duration-200 focus:outline-none flex flex-col items-center justify-center gap-0.5 cursor-pointer"
                                     :class="selectedSize === '{{ $sz }}' 
-                                        ? 'bg-espresso-950 text-ivory border-espresso-950 shadow-md ring-2 ring-gold/40 scale-[1.02]' 
-                                        : 'bg-white text-espresso-900 border-ivory-300 hover:border-gold hover:bg-ivory-50'"
+                                        ? 'bg-[#24160F] text-white border-[#C5A16B] shadow-sm' 
+                                        : 'bg-white dark:bg-[#1E1714] text-stone-900 dark:text-[#FAF7F2] border-stone-200 dark:border-white/10 hover:border-[#C5A16B]'"
                                 >
                                     <span>{{ $sz }}″</span>
-                                    <span class="text-[9px] opacity-75 font-normal uppercase tracking-tight">Waist {{ (int)$sz - 2 }}″</span>
+                                    <span class="text-[9.5px] opacity-70">W {{ (int)$sz - 2 }}″</span>
                                 </button>
                             @endforeach
-                        </div>
-                        <p class="text-[11px] text-muted mt-2 italic">
-                            Fitting Rule: Select 2 inches larger than your tailored trouser waist size.
-                        </p>
-                    </div>
-                @else
-                    <!-- Non-belt Silhouette / Dimension Pill -->
-                    <div class="pt-2 border-t border-ivory-200">
-                        <div class="flex items-center justify-between text-xs text-espresso-900 mb-1">
-                            <span class="uppercase tracking-wider font-bold">Standard Silhouette:</span>
-                            <span class="text-muted font-mono">{{ $product['specifications']['Dimensions'] ?? 'Tailored Proportion' }}</span>
-                        </div>
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ivory-100 border border-ivory-300 text-xs text-espresso-900 font-medium">
-                            <i data-lucide="check" class="w-3.5 h-3.5 text-gold-600"></i>
-                            <span>One Size • Universal Master Cut</span>
                         </div>
                     </div>
                 @endif
 
-                <!-- VARIATION 2: Color / Leather Tone Selection -->
+                <!-- VARIATION 2: Leather Shade Swatches -->
                 @if(!empty($product['colors']))
-                    <div class="pt-2 border-t border-ivory-200">
-                        <label class="block text-xs uppercase tracking-wider font-bold text-espresso-900 mb-2.5">
-                            Leather Tone: <span class="text-gold-700 font-semibold" x-text="selectedColor"></span>
+                    <div class="pt-2 space-y-2.5">
+                        <label class="block text-xs uppercase tracking-[0.14em] font-semibold text-stone-900 dark:text-white">
+                            Leather Shade: <span class="text-[#947137] dark:text-[#E5C287] font-medium" x-text="selectedColor"></span>
                         </label>
                         <div class="flex items-center gap-3">
                             @foreach($product['colors'] as $c)
                                 <button 
                                     type="button" 
                                     @click="selectedColor = '{{ $c['name'] }}'"
-                                    class="group/swatch relative p-1 rounded-full border-2 transition-all duration-200 focus:outline-none flex items-center justify-center"
-                                    :class="selectedColor === '{{ $c['name'] }}' ? 'border-gold shadow-md ring-2 ring-gold/30 scale-110' : 'border-transparent hover:border-ivory-300'"
+                                    class="group/swatch relative p-1 rounded-full border-2 transition-all duration-200 focus:outline-none flex items-center justify-center cursor-pointer"
+                                    :class="selectedColor === '{{ $c['name'] }}' ? 'border-[#C5A16B] shadow-sm scale-110' : 'border-transparent hover:border-stone-300 dark:hover:border-white/20'"
                                     title="{{ $c['name'] }}"
                                 >
                                     <span 
-                                        class="block w-8 h-8 rounded-full border border-black/25 shadow-inner transition-transform relative flex items-center justify-center" 
+                                        class="block w-8 h-8 rounded-full border border-black/20 shadow-inner relative flex items-center justify-center" 
                                         style="background-color: {{ $c['hex'] }};"
                                     >
-                                        <!-- Active Selected Checkmark -->
                                         <template x-if="selectedColor === '{{ $c['name'] }}'">
                                             <i data-lucide="check" class="w-3.5 h-3.5 text-white drop-shadow-md"></i>
                                         </template>
@@ -643,74 +634,122 @@
                     </div>
                 @endif
 
-                <!-- VARIATION 3: Customization (Normal vs Name Engraving - Advance Payment Only) -->
+                <!-- VARIATION 3: Bespoke Monogramming & Name Engraving -->
                 @if(!empty($product['has_engraving']))
-                    <div class="pt-2 border-t border-ivory-200">
-                        <label class="block text-xs uppercase tracking-wider font-bold text-espresso-900 mb-2">
-                            Customization
+                    <div class="pt-4 border-t border-stone-200 dark:border-white/10">
+                        <label class="text-xs uppercase tracking-[0.14em] font-semibold text-stone-900 dark:text-white flex items-center gap-2 mb-2.5">
+                            <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-[#C5A16B]"></i>
+                            <span>Bespoke Monogramming / Name Engraving</span>
                         </label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <button 
                                 type="button" 
                                 @click="customizationType = 'normal'"
-                                class="py-2.5 px-3 rounded-xl border text-xs font-semibold tracking-wider transition-all duration-200 flex items-center justify-center text-center"
+                                class="py-3 px-4 rounded-xl border text-xs font-semibold tracking-wide transition-all duration-200 flex items-center justify-center gap-2 text-center cursor-pointer"
                                 :class="customizationType === 'normal' 
-                                    ? 'bg-espresso-950 text-white border-espresso-950 shadow-sm ring-1 ring-gold/40' 
-                                    : 'bg-white text-espresso-900 border-ivory-300 hover:border-gold hover:bg-ivory-50'"
+                                    ? 'bg-[#24160F] text-white border-[#C5A16B] shadow-sm ring-1 ring-[#C5A16B]/40' 
+                                    : 'bg-white dark:bg-[#1E1714] text-stone-800 dark:text-white border-stone-200 dark:border-white/15 hover:border-[#C5A16B]'"
                             >
-                                Normal
+                                <i data-lucide="check-circle" class="w-3.5 h-3.5" :class="customizationType === 'normal' ? 'text-[#E5C287]' : 'text-stone-400'"></i>
+                                <span>Classic Finish</span>
                             </button>
                             <button 
                                 type="button" 
                                 @click="customizationType = 'engraving'"
-                                class="py-2.5 px-3 rounded-xl border text-xs font-semibold tracking-wider transition-all duration-200 flex items-center justify-center text-center"
+                                class="py-3 px-4 rounded-xl border text-xs font-semibold tracking-wide transition-all duration-200 flex items-center justify-center gap-2 text-center cursor-pointer"
                                 :class="customizationType === 'engraving' 
-                                    ? 'bg-espresso-950 text-white border-espresso-950 shadow-sm ring-1 ring-gold/40' 
-                                    : 'bg-white text-espresso-900 border-ivory-300 hover:border-gold hover:bg-ivory-50'"
+                                    ? 'bg-[#24160F] text-white border-[#C5A16B] shadow-sm ring-1 ring-[#C5A16B]/40' 
+                                    : 'bg-white dark:bg-[#1E1714] text-stone-800 dark:text-white border-stone-200 dark:border-white/15 hover:border-[#C5A16B]'"
                             >
-                                Name Engraving (Advance Payment Only)
+                                <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-[#C5A16B]"></i>
+                                <span>Name Engraving {{ (float)($product['engraving_price'] ?? 0) > 0 ? '(+PKR ' . number_format((float)$product['engraving_price']) . ')' : '(Complimentary)' }}</span>
                             </button>
                         </div>
 
-                        <!-- Live Engraving Input & Preview (Gold Deboss on Leather) -->
-                        <div x-show="customizationType === 'engraving'" x-cloak x-transition class="mt-3 p-4 rounded-2xl bg-[#1C1410] text-ivory border border-gold/40 shadow-inner space-y-3">
+                        <!-- Live Engraving Input & Leather Plate Deboss Preview -->
+                        <div x-show="customizationType === 'engraving'" x-cloak x-transition class="mt-3 p-4 rounded-2xl bg-gradient-to-b from-[#1C1410] to-[#120B08] text-white border border-[#C5A16B]/50 shadow-xl space-y-3.5">
                             <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-gold flex items-center gap-1.5">
-                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                                    <span>Hot-Foil Gold / Debossed Name</span>
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#E5C287] flex items-center gap-1.5">
+                                    <i data-lucide="award" class="w-3.5 h-3.5 text-[#E5C287]"></i>
+                                    <span>Hot-Foil / Blind Debossing</span>
                                 </span>
-                                <span class="text-xs font-serif font-bold text-ivory">
+                                <span class="text-xs font-serif font-bold text-white">
                                     <template x-if="engravingPrice > 0">
                                         <span>+ PKR <span x-text="engravingPrice.toLocaleString()"></span></span>
                                     </template>
                                     <template x-if="engravingPrice == 0">
-                                        <span class="text-emerald-400 font-bold uppercase text-[10px] tracking-wider">Complimentary</span>
+                                        <span class="text-emerald-400 font-semibold uppercase text-[10px] tracking-wider">Complimentary</span>
                                     </template>
                                 </span>
                             </div>
 
+                            <!-- Foil Type Selection -->
                             <div>
-                                <label class="block text-[11px] text-ivory-300 mb-1">Enter Name or Initials (Max 15 Characters):</label>
+                                <label class="block text-[10px] font-mono uppercase tracking-wider text-stone-300 mb-1.5 font-bold">Select Foil Finish:</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button 
+                                        type="button" 
+                                        @click="selectedFoil = 'gold'"
+                                        class="py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-all flex items-center justify-center gap-1 cursor-pointer"
+                                        :class="selectedFoil === 'gold' 
+                                            ? 'bg-amber-950/80 border-[#E5C287] text-[#F3E5AB] ring-1 ring-[#E5C287]' 
+                                            : 'bg-black/40 border-white/10 text-stone-400 hover:text-white'"
+                                    >
+                                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-200"></span>
+                                        <span>Gold Foil</span>
+                                    </button>
+                                    <button 
+                                        type="button" 
+                                        @click="selectedFoil = 'silver'"
+                                        class="py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-all flex items-center justify-center gap-1 cursor-pointer"
+                                        :class="selectedFoil === 'silver' 
+                                            ? 'bg-stone-900 border-stone-300 text-white ring-1 ring-stone-300' 
+                                            : 'bg-black/40 border-white/10 text-stone-400 hover:text-white'"
+                                    >
+                                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-slate-200 to-gray-400"></span>
+                                        <span>Silver Foil</span>
+                                    </button>
+                                    <button 
+                                        type="button" 
+                                        @click="selectedFoil = 'blind'"
+                                        class="py-1.5 px-2 rounded-lg text-[11px] font-bold border transition-all flex items-center justify-center gap-1 cursor-pointer"
+                                        :class="selectedFoil === 'blind' 
+                                            ? 'bg-[#2A1B12] border-amber-800 text-stone-200 ring-1 ring-amber-800' 
+                                            : 'bg-black/40 border-white/10 text-stone-400 hover:text-white'"
+                                    >
+                                        <span class="w-2.5 h-2.5 rounded-full bg-[#3B2618] border border-stone-600"></span>
+                                        <span>Blind Deboss</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] text-stone-300 mb-1 font-mono">Enter Name or Initials (Max 15 Characters):</label>
                                 <input 
                                     type="text" 
                                     maxlength="15" 
                                     x-model="engravedName" 
                                     placeholder="e.g. ZUNASH / M. ALI"
-                                    class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-gold/40 text-ivory placeholder-ivory-400/50 text-sm tracking-widest font-mono uppercase focus:outline-none focus:ring-2 focus:ring-gold"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-[#C5A16B]/50 text-white placeholder-stone-500 text-sm tracking-[0.2em] font-serif font-bold uppercase focus:outline-none focus:ring-2 focus:ring-[#C5A16B]"
                                 >
                             </div>
 
                             <!-- Live Debossed Leather Plate Preview -->
-                            <div class="p-3 rounded-xl bg-[#120B08] border border-amber-900/50 flex flex-col items-center justify-center">
-                                <span class="text-[9px] uppercase tracking-widest text-gold-400/70 mb-1">Deboss Preview on Hide</span>
-                                <div class="font-serif text-lg tracking-[0.25em] font-bold text-[#E5C158] uppercase drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)] select-none">
+                            <div class="p-4 rounded-xl bg-gradient-to-br from-[#24160F] to-[#0D0805] border border-[#C5A16B]/40 flex flex-col items-center justify-center shadow-inner relative overflow-hidden">
+                                <span class="text-[9px] uppercase tracking-widest text-[#C5A16B]/80 mb-1 font-mono">Live Deboss Preview on Full-Grain Hide</span>
+                                <div class="font-serif text-xl tracking-[0.25em] font-bold uppercase py-1.5 select-none transition-all duration-300"
+                                    :class="{
+                                        'text-transparent bg-clip-text bg-gradient-to-r from-[#FBE587] via-[#DDB05B] to-[#FDF0A6] drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]': selectedFoil === 'gold',
+                                        'text-transparent bg-clip-text bg-gradient-to-r from-[#FFFFFF] via-[#CBD5E1] to-[#E2E8F0] drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]': selectedFoil === 'silver',
+                                        'text-[#5C4030] drop-shadow-[0_-1px_1px_rgba(0,0,0,0.9)]': selectedFoil === 'blind'
+                                    }">
                                     <span x-text="engravedName.trim() ? engravedName.trim().toUpperCase() : 'YOUR NAME'"></span>
                                 </div>
                             </div>
 
-                            <!-- Notice Note -->
-                            <p class="text-[11px] text-amber-200/90 leading-relaxed italic bg-black/20 p-2.5 rounded-lg border border-amber-500/20">
-                                <i data-lucide="info" class="w-3.5 h-3.5 inline mr-1 text-gold"></i>
+                            <!-- Advance Payment Notice for Pakistani Shoppers -->
+                            <p class="text-[10.5px] text-amber-200/90 leading-relaxed font-sans bg-black/40 p-2.5 rounded-lg border border-amber-500/20">
+                                <i data-lucide="info" class="w-3.5 h-3.5 inline mr-1 text-[#C5A16B]"></i>
                                 <span x-text="engravingNote"></span>
                             </p>
                         </div>
@@ -719,343 +758,222 @@
 
                 <!-- Prepaid Faster Dispatch Banner (BT10 Voucher) -->
                 <div class="p-3.5 rounded-2xl bg-[#FFF9F2] dark:bg-[#201815] border border-amber-300/70 dark:border-amber-700/40 flex items-center gap-3 shadow-2xs">
-                    <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center shrink-0 text-xl shadow-inner">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center shrink-0 text-lg">
                         📦
                     </div>
                     <div class="text-xs leading-snug">
                         <span class="font-bold text-espresso-950 dark:text-white block">Prepaid = faster dispatch</span>
                         <span class="text-espresso-800 dark:text-ivory-300">
-                            Pay by bank transfer and save 10% with code <span class="inline-block px-1.5 py-0.5 rounded bg-rose-700 text-white font-bold text-[11px] tracking-wider">BT10</span> at checkout.
+                            Pay via Bank Transfer / Raast and save 10% with code <span class="inline-block px-1.5 py-0.5 rounded bg-rose-700 text-white font-bold text-[11px] tracking-wider">BT10</span> at checkout.
                         </span>
                     </div>
                 </div>
 
                 <!-- Quantity & High-Converting CTAs -->
-                <div class="space-y-3 pt-2 border-t border-ivory-200">
+                <div class="space-y-3 pt-3 border-t border-stone-200 dark:border-white/10">
                     @if($isOutOfStock)
-                        <!-- Out of Stock Controls -->
-                        <div class="flex items-center gap-3">
-                            <div class="flex items-center border border-ivory-200 rounded-xl overflow-hidden bg-ivory-100 h-12 flex-shrink-0 opacity-60 cursor-not-allowed">
-                                <span class="w-10 h-full flex items-center justify-center text-zinc-400">
-                                    <i data-lucide="minus" class="w-3.5 h-3.5"></i>
-                                </span>
-                                <span class="w-11 text-center font-bold text-sm text-zinc-400">0</span>
-                                <span class="w-10 h-full flex items-center justify-center text-zinc-400">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                </span>
-                            </div>
-                            <button 
-                                type="button" 
-                                disabled 
-                                class="flex-1 h-12 px-5 bg-zinc-200 text-zinc-500 text-xs uppercase tracking-widest font-semibold rounded-xl cursor-not-allowed flex items-center justify-center gap-2 border border-zinc-300 select-none"
-                            >
-                                <i data-lucide="slash" class="w-4 h-4"></i>
-                                <span>Sold Out / Out of Stock</span>
-                            </button>
-                        </div>
+                        <button 
+                            type="button" 
+                            disabled 
+                            class="w-full h-12 px-5 bg-stone-200 dark:bg-white/10 text-stone-500 dark:text-stone-400 text-xs uppercase tracking-widest font-semibold rounded-xl cursor-not-allowed flex items-center justify-center gap-2 border border-stone-300 dark:border-white/10 select-none"
+                        >
+                            <i data-lucide="slash" class="w-4 h-4"></i>
+                            <span>Temporarily Sold Out</span>
+                        </button>
                         <a 
                             href="{{ route('contact', ['subject' => 'Restock Inquiry: ' . $product['name']]) }}" 
-                            class="w-full h-12 px-6 bg-espresso-950 hover:bg-gold-600 text-ivory hover:text-espresso-950 text-xs uppercase tracking-widest font-bold rounded-xl shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2.5"
+                            class="w-full h-12 px-6 bg-[#24160F] hover:bg-black text-white text-xs uppercase tracking-widest font-bold rounded-xl shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2.5 border border-[#C5A16B]/40"
                         >
-                            <i data-lucide="bell" class="w-4 h-4 text-gold"></i>
+                            <i data-lucide="bell" class="w-4 h-4 text-[#C5A16B]"></i>
                             <span>Notify Me When Back in Stock</span>
                         </a>
                     @else
-                        <!-- Quantity Stepper -->
-                        <div>
-                            <label class="block text-xs uppercase tracking-wider font-bold text-espresso-900 mb-1.5">
-                                Quantity
-                            </label>
-                            <div class="flex items-center border border-ivory-300 rounded-xl overflow-hidden bg-white h-11 w-32 shadow-2xs">
-                                <button 
-                                    type="button" 
-                                    @click="if(quantity > 1) quantity--" 
-                                    class="w-10 h-full flex items-center justify-center text-espresso-900 hover:bg-ivory-100 transition-colors focus:outline-none"
-                                    aria-label="Decrease quantity"
-                                >
-                                    <i data-lucide="minus" class="w-3.5 h-3.5"></i>
-                                </button>
-                                <span class="flex-1 text-center font-bold text-sm text-espresso-900" x-text="quantity"></span>
-                                <button 
-                                    type="button" 
-                                    @click="quantity++" 
-                                    class="w-10 h-full flex items-center justify-center text-espresso-900 hover:bg-ivory-100 transition-colors focus:outline-none"
-                                    aria-label="Increase quantity"
-                                >
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </div>
+                        <!-- Compact Aligned Luxury Buy Controls -->
+                        <div id="main-buy-actions" class="space-y-2.5 pt-1">
+                            <!-- Row 1: Quantity Stepper + ADD TO BAG + Wishlist (All Inline) -->
+                            <div class="flex items-center gap-2.5">
+                                <div class="flex items-center border border-stone-300 dark:border-white/15 rounded-xl overflow-hidden bg-white dark:bg-[#1E1714] h-12 w-28 shrink-0">
+                                    <button 
+                                        type="button" 
+                                        @click="if(quantity > 1) quantity--" 
+                                        class="w-9 h-full flex items-center justify-center text-stone-900 dark:text-white hover:bg-stone-100 dark:hover:bg-white/10 transition-colors focus:outline-none cursor-pointer"
+                                        aria-label="Decrease quantity"
+                                    >
+                                        <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <span class="flex-1 text-center font-semibold text-sm text-stone-900 dark:text-white" x-text="quantity"></span>
+                                    <button 
+                                        type="button" 
+                                        @click="quantity++" 
+                                        class="w-9 h-full flex items-center justify-center text-stone-900 dark:text-white hover:bg-stone-100 dark:hover:bg-white/10 transition-colors focus:outline-none cursor-pointer"
+                                        aria-label="Increase quantity"
+                                    >
+                                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
 
-                        <!-- 3 Distinct CTAs as requested in mobile screenshots -->
-                        <div id="main-buy-actions" class="space-y-2 pt-1">
-                            <!-- CTA 1: ADD TO CART (Outline Style) -->
-                            <div class="flex items-center gap-2">
                                 <button 
                                     type="button" 
                                     @click="addToCart()" 
-                                    class="flex-1 h-12 px-5 bg-white hover:bg-ivory-50 text-espresso-950 text-xs uppercase tracking-widest font-bold rounded-xl border-2 border-espresso-950 transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-2xs"
+                                    class="flex-1 h-12 px-5 bg-[#24160F] hover:bg-black text-white text-xs uppercase tracking-[0.16em] font-bold rounded-xl border border-[#C5A16B]/50 transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-md group cursor-pointer"
                                 >
-                                    <span>ADD TO CART</span>
+                                    <i data-lucide="shopping-bag" class="w-4 h-4 text-[#E5C287]"></i>
+                                    <span>Add to Bag</span>
                                 </button>
-                                <!-- Wishlist Button -->
+                                
                                 <button 
                                     type="button" 
                                     @click="$store.wishlist.toggle(product)" 
-                                    class="w-12 h-12 rounded-xl border-2 border-ivory-300 flex items-center justify-center text-espresso-900 hover:border-gold hover:bg-ivory-50 transition-all focus:outline-none shrink-0"
-                                    :class="$store.wishlist.has(product.id) ? 'border-chocolate-700 bg-ivory-100' : ''"
-                                    aria-label="Toggle wishlist"
+                                    class="w-12 h-12 rounded-xl border border-stone-300 dark:border-white/15 bg-white dark:bg-[#1E1714] flex items-center justify-center text-stone-900 dark:text-white hover:border-[#C5A16B] transition-all focus:outline-none shrink-0 cursor-pointer"
+                                    :class="$store.wishlist.has(product.id) ? 'border-[#C5A16B] bg-stone-100 dark:bg-white/10' : ''"
+                                    aria-label="Save to wishlist"
+                                    title="Save to wishlist"
                                 >
                                     <i 
                                         data-lucide="heart" 
-                                        class="w-5 h-5 transition-all" 
-                                        :class="$store.wishlist.has(product.id) ? 'fill-chocolate-700 text-chocolate-700 scale-110' : 'text-espresso-800 hover:text-gold-600'"
+                                        class="w-4.5 h-4.5 transition-all" 
+                                        :class="$store.wishlist.has(product.id) ? 'fill-[#C5A16B] text-[#C5A16B] scale-110' : 'text-stone-700 dark:text-stone-300 hover:text-[#C5A16B]'"
                                     ></i>
                                 </button>
                             </div>
 
-                            <!-- CTA 2: BUY IT NOW (Solid Luxury Charcoal) -->
-                            <button 
-                                type="button" 
-                                @click="buyNow('prepaid')" 
-                                @click="buyNow()" 
-                                class="w-full h-12 px-6 bg-[#1a1412] hover:bg-black text-white text-xs uppercase tracking-widest font-bold rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-md"
-                            >
-                                <span>BUY IT NOW</span>
-                            </button>
+                            <!-- Row 2: Buy with Cash on Delivery + WhatsApp Concierge Side-by-Side -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <button 
+                                    type="button" 
+                                    @click="buyNow('cod')" 
+                                    class="h-11 px-4 bg-gradient-to-r from-[#C5A16B] via-[#D4AF37] to-[#C5A16B] hover:brightness-105 text-[#180205] text-xs uppercase tracking-[0.12em] font-bold rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                                >
+                                    <span>Order with COD</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4 text-[#180205]"></i>
+                                </button>
 
-                            <!-- CTA 3: Buy with Cash on Delivery (Solid Black with Shopping Cart Icon) -->
-                            <button 
-                                type="button" 
-                                @click="buyNow('cod')" 
-                                class="w-full h-12 px-6 bg-black hover:bg-neutral-900 text-white text-xs uppercase tracking-widest font-bold rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2.5 shadow-lg border border-white/10"
-                            >
-                                <i data-lucide="shopping-cart" class="w-4 h-4 text-white"></i>
-                                <span>Buy with Cash on Delivery</span>
-                            </button>
-
-                            <!-- WhatsApp Quick Order -->
-                            <a 
-                                href="https://wa.me/923214700545?text={{ urlencode('Hello By Zunash Concierge! I want to order ' . $product['name'] . ' (PKR ' . number_format($product['price']) . '). Link: ' . url()->current() . ' — My delivery city is: ') }}" 
-                                target="_blank"
-                                rel="noopener"
-                                class="w-full h-11 px-4 bg-[#25D366] hover:bg-[#20BD5A] text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
-                            >
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
-                                <span>Quick Order via WhatsApp</span>
-                            </a>
+                                <a 
+                                    href="https://wa.me/923214700545?text={{ urlencode('Hello By Zunash Concierge! I want to order ' . $product['name'] . ' (PKR ' . number_format($product['price']) . '). Link: ' . url()->current() . ' — My delivery city is: ') }}" 
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="h-11 px-4 bg-white dark:bg-[#1E1714] hover:bg-stone-50 dark:hover:bg-white/5 text-stone-800 dark:text-stone-200 text-xs font-medium rounded-xl border border-stone-200 dark:border-white/10 transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
+                                >
+                                    <svg class="w-4 h-4 fill-[#25D366] shrink-0" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                                    <span>WhatsApp Concierge</span>
+                                </a>
+                            </div>
                         </div>
                     @endif
                 </div>
 
-                <!-- ADD-ONS CROSS-SELL MODULE ("ADD THESE & GET EXTRA 15% OFF") -->
-                @if($addonsData->count() > 0)
-                    <div class="p-4 rounded-2xl bg-white dark:bg-[#1E1714] border border-ivory-300 dark:border-white/10 shadow-sm space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h4 class="text-xs uppercase tracking-wider font-extrabold text-espresso-950 dark:text-white">
-                                ADD THESE & GET EXTRA {{ (int)($product['addon_discount_percent'] ?? 15) }}% OFF
-                            </h4>
-                        </div>
-                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black text-white">
-                            Limited Time Offer
-                        </span>
-
-                        <!-- Addons List with Checkboxes -->
-                        <div class="space-y-2 pt-1">
-                            <template x-for="(addon, index) in addons" :key="addon.id">
-                                <label class="flex items-center gap-3 p-2.5 rounded-xl border transition-all cursor-pointer select-none"
-                                       :class="addon.selected ? 'border-espresso-950 bg-ivory-50/70 dark:bg-white/5 shadow-2xs' : 'border-ivory-200 dark:border-white/10 hover:border-ivory-400 bg-white dark:bg-transparent'">
-                                    <!-- Checkbox -->
-                                    <input 
-                                        type="checkbox" 
-                                        x-model="addon.selected"
-                                        class="w-4 h-4 rounded text-espresso-950 focus:ring-gold border-ivory-400 accent-espresso-950 cursor-pointer"
-                                    >
-
-                                    <!-- Thumbnail -->
-                                    <div class="w-12 h-12 rounded-lg bg-ivory-100 dark:bg-white/5 overflow-hidden shrink-0 border border-ivory-200 dark:border-white/10">
-                                        <img :src="addon.image" :alt="addon.name" class="w-full h-full object-cover">
-                                    </div>
-
-                                    <!-- Info -->
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-semibold text-espresso-950 dark:text-white truncate" x-text="addon.name"></p>
-                                        <div class="flex items-baseline gap-2 mt-0.5">
-                                            <span class="text-xs font-bold text-rose-700 dark:text-rose-400">
-                                                Rs.<span x-text="addon.price.toLocaleString()"></span>
-                                            </span>
-                                            <span class="text-[11px] text-zinc-400 line-through">
-                                                Rs.<span x-text="addon.original_price.toLocaleString()"></span>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </label>
-                            </template>
-                        </div>
-
-                        <!-- Claim Offer Dynamic Button -->
-                        <button 
-                            type="button" 
-                            @click="claimAddonOffer()"
-                            :disabled="selectedAddons.length === 0"
-                            class="w-full py-3 px-4 rounded-xl text-xs uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-2 shadow-sm"
-                            :class="selectedAddons.length > 0 
-                                ? 'bg-[#5A524D] hover:bg-[#433B36] text-white cursor-pointer active:scale-[0.98]' 
-                                : 'bg-zinc-200 dark:bg-white/10 text-zinc-400 cursor-not-allowed'"
-                        >
-                            <span>Claim Offer</span>
-                            <template x-if="selectedAddons.length > 0">
-                                <span class="inline-flex items-center gap-1.5 ml-1">
-                                    <span>• Rs.<span x-text="addonsTotalPrice.toLocaleString()"></span></span>
-                                    <span class="line-through text-zinc-300 text-[10px]">Rs.<span x-text="addonsTotalOriginalPrice.toLocaleString()"></span></span>
-                                </span>
-                            </template>
-                        </button>
+                <!-- Compact Inline Pakistani Payment & SSL Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-200/80 dark:border-white/10 text-[11px] text-stone-500 dark:text-stone-400">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-200 font-medium">Cash on Delivery</span>
+                        <span class="px-2 py-0.5 rounded bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-200 font-medium">Bank / Raast</span>
+                        <span class="px-2 py-0.5 rounded bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-200 font-medium">JazzCash / EasyPaisa</span>
                     </div>
-                @endif
+                    <span class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>SSL</span>
+                    </span>
+                </div>
 
-                <!-- GIFT SET / BUNDLE UPGRADE ("Buying it as a gift? Get the [Set] instead") -->
+                <!-- GIFT SET / BUNDLE UPGRADE -->
                 @if(!empty($companionGiftSet))
-                    <div class="p-4 rounded-2xl bg-[#FBF7F0] dark:bg-[#1D1613] border border-amber-900/20 dark:border-gold/30 shadow-2xs space-y-3">
+                    <div class="p-4 rounded-2xl bg-white dark:bg-[#1E1714] border border-[#C5A16B]/30 shadow-xs space-y-3">
                         <div class="flex items-start gap-3">
-                            <div class="w-16 h-16 rounded-xl overflow-hidden bg-white shrink-0 border border-amber-900/10 shadow-inner">
+                            <div class="w-16 h-16 rounded-xl overflow-hidden bg-stone-100 dark:bg-black/30 shrink-0 border border-stone-200 dark:border-white/10 shadow-inner">
                                 <img src="{{ asset($companionGiftSet['image']) }}" alt="{{ $companionGiftSet['title'] }}" class="w-full h-full object-cover">
                             </div>
                             <div class="flex-1 min-w-0">
-                                <span class="text-[11px] text-amber-900/80 dark:text-gold-400 font-serif italic block">Buying it as a gift?</span>
-                                <h4 class="font-serif text-base font-bold text-espresso-950 dark:text-white leading-snug">
+                                <span class="text-[11px] text-[#C5A16B] font-mono uppercase tracking-wider block">Buying it as a gift?</span>
+                                <h4 class="font-serif text-base font-bold text-stone-900 dark:text-white leading-snug">
                                     {{ $companionGiftSet['title'] }}
                                 </h4>
                             </div>
                         </div>
 
-                        <div class="space-y-1.5 pt-2 border-t border-amber-900/10 dark:border-white/10 text-xs">
-                            <div class="flex items-center justify-between text-espresso-800/80 dark:text-ivory-300">
+                        <div class="space-y-1.5 pt-2 border-t border-stone-200 dark:border-white/10 text-xs">
+                            <div class="flex items-center justify-between text-stone-600 dark:text-stone-400">
                                 <span>{{ $companionGiftSet['subtitle'] ?: 'Separately' }}</span>
-                                <span class="line-through text-zinc-400 font-mono">
-                                    Rs.{{ number_format($companionGiftSet['original_price']) }}
+                                <span class="line-through text-stone-400 font-mono">
+                                    PKR {{ number_format($companionGiftSet['original_price']) }}
                                 </span>
                             </div>
-                            <div class="flex items-center justify-between font-bold text-espresso-950 dark:text-white">
+                            <div class="flex items-center justify-between font-bold text-stone-900 dark:text-white">
                                 <span>Together, gift-boxed</span>
-                                <span class="font-mono text-sm text-gold-700 dark:text-gold-400">Rs.{{ number_format($companionGiftSet['deal_price']) }}</span>
+                                <span class="font-mono text-sm text-[#8A1A28] dark:text-[#E5C158]">PKR {{ number_format($companionGiftSet['deal_price']) }}</span>
                             </div>
                         </div>
 
                         <button 
                             type="button" 
-                            @click="addGiftSet({{ json_encode($companionGiftSet) }})"
-                            class="w-full py-3.5 px-4 bg-black hover:bg-neutral-900 text-white text-xs uppercase tracking-wider font-bold rounded-xl transition-all active:scale-[0.98] shadow-md flex items-center justify-center text-center"
+                            @click="addGiftSet()"
+                            class="w-full py-3 px-4 bg-[#24160F] hover:bg-black text-white text-xs uppercase tracking-wider font-bold rounded-xl transition-all active:scale-[0.98] shadow-md flex items-center justify-center text-center border border-[#C5A16B]/40 cursor-pointer"
                         >
-                            <span>ADD THE SET AND KEEP RS.{{ number_format($companionGiftSet['savings']) }}</span>
+                            <span>ADD GIFT SET &amp; SAVE PKR {{ number_format($companionGiftSet['savings']) }}</span>
                         </button>
                     </div>
-                @endif
-
-                <!-- Doorstep Inspection & Authenticity Guarantee (Bold & High Contrast for Pakistani Shoppers) -->
-                <div class="p-4 rounded-2xl bg-[#F7F2EB] dark:bg-[#201815] border-2 border-tan-400/60 dark:border-gold/40 text-xs space-y-1.5 shadow-2xs">
-                    <div class="flex items-center gap-2 font-bold text-sm text-espresso-950 dark:text-white">
-                        <i data-lucide="shield-check" class="w-4 h-4 text-tan-700 dark:text-gold shrink-0"></i>
-                        <span>100% Full-Grain Hide • Open Parcel Inspection</span>
-                    </div>
-                    <p class="text-xs text-espresso-900 dark:text-stone-100 font-medium leading-relaxed">
-                        Every piece is genuine drum-dyed full-grain leather. You can open and inspect the courier parcel at your doorstep before handing cash. If not 100% delighted, return it on the spot with zero hassle.
-                    </p>
-                </div>
-
-                <!-- Reassurance / Trust Highlights Card -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-4 rounded-xl bg-ivory-50/80 border border-ivory-300 text-xs text-espresso-900">
-                    <div class="flex items-start gap-2.5">
-                        <i data-lucide="truck" class="w-4 h-4 text-gold-600 flex-shrink-0 mt-0.5"></i>
-                        <div>
-                            <span class="font-bold block">Priority Courier</span>
-                            <span class="text-[11px] text-muted">24–48h Nationwide</span>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-2.5">
-                        <i data-lucide="banknote" class="w-4 h-4 text-gold-600 flex-shrink-0 mt-0.5"></i>
-                        <div>
-                            <span class="font-bold block">Cash on Delivery</span>
-                            <span class="text-[11px] text-muted">Doorstep Inspection</span>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-2.5">
-                        <i data-lucide="rotate-ccw" class="w-4 h-4 text-gold-600 flex-shrink-0 mt-0.5"></i>
-                        <div>
-                            <span class="font-bold block">7-Day Exchange</span>
-                            <span class="text-[11px] text-muted">Hassle-Free Policy</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Curated Pair Deal / Bundle & Save Integration -->
-                @if(!empty($companionDeals) && count($companionDeals) > 0)
-                    @foreach($companionDeals as $compDeal)
-                        <div class="p-4 rounded-2xl bg-gradient-to-br from-espresso-950 via-[#1C1410] to-black text-ivory border border-gold/40 shadow-lg">
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gold text-espresso-950">
-                                    {{ $compDeal->badge ?: 'Curated Bundle Deal' }}
-                                </span>
-                                @if($compDeal->savings_amount > 0)
-                                    <span class="text-[11px] font-bold text-gold-300">
-                                        Save PKR {{ number_format($compDeal->savings_amount) }}
-                                    </span>
-                                @endif
-                            </div>
-
-                            <h4 class="font-serif text-sm font-bold text-white mb-0.5">
-                                {{ $compDeal->title }}
-                            </h4>
-                            <p class="text-[11px] text-ivory-300 font-light line-clamp-1 mb-2.5">
-                                {{ $compDeal->tagline ?: 'Complementary leather pairing at special bundle rate.' }}
-                            </p>
-
-                            <!-- Mini Items Thumbnails -->
-                            <div class="flex items-center gap-2 mb-3 bg-white/5 p-2 rounded-xl border border-white/10">
-                                @foreach($compDeal->products as $cp)
-                                    <div class="flex items-center gap-1.5 min-w-0">
-                                        <div class="w-8 h-8 rounded-lg overflow-hidden bg-ivory-100 shrink-0 border border-white/20">
-                                            <img src="{{ asset($cp->image) }}" alt="{{ $cp->name }}" class="w-full h-full object-cover">
-                                        </div>
-                                        <span class="text-[10px] text-ivory-200 truncate max-w-[100px]">{{ $cp->name }}</span>
-                                    </div>
-                                    @if(!$loop->last)
-                                        <span class="text-gold font-bold text-xs">+</span>
-                                    @endif
-                                @endforeach
-                            </div>
-
-                            <!-- Bundle Pricing & 1-Click Action -->
-                            <div class="flex items-center justify-between pt-2 border-t border-white/10">
-                                <div>
-                                    <span class="text-[9px] uppercase tracking-wider text-gold-400 block">Bundle Deal Price</span>
-                                    <div class="flex items-baseline gap-1.5">
-                                        <span class="font-serif text-base font-bold text-white">
-                                            PKR {{ number_format($compDeal->deal_price) }}
-                                        </span>
-                                        @if($compDeal->effective_original_price > $compDeal->deal_price)
-                                            <span class="text-xs text-white/50 line-through">
-                                                PKR {{ number_format($compDeal->effective_original_price) }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <a 
-                                    href="{{ route('deals') }}#{{ $compDeal->slug }}" 
-                                    class="px-3.5 py-1.5 rounded-full bg-gold hover:bg-gold-light text-espresso-950 text-[11px] uppercase font-bold tracking-wider transition-all shadow-xs flex items-center gap-1"
-                                >
-                                    <span>View Bundle Deal</span>
-                                    <i data-lucide="arrow-right" class="w-3 h-3"></i>
-                                </a>
-                            </div>
-                        </div>
-                    @endforeach
                 @endif
 
             </div>
 
         </div>
+
+        <!-- FULL-WIDTH PAIR WITH / BUNDLE SAVINGS SECTION -->
+        @if($addonsData->count() > 0)
+            <div class="mt-10 p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#1E1714] border border-stone-200 dark:border-white/10 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <h4 class="font-serif text-lg font-medium text-stone-900 dark:text-white">
+                            Pair With &bull; {{ (int)($product['addon_discount_percent'] ?? 15) }}% Bundle Savings
+                        </h4>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#C5A16B]/20 text-[#8A1A28] dark:text-[#E5C158]">
+                            Limited Offer
+                        </span>
+                    </div>
+
+                    <button 
+                        type="button" 
+                        @click="claimAddonOffer()"
+                        :disabled="selectedAddons.length === 0"
+                        class="px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider font-semibold transition-all inline-flex items-center justify-center gap-2 shrink-0"
+                        :class="selectedAddons.length > 0 
+                            ? 'bg-[#24160F] hover:bg-black text-white cursor-pointer shadow-sm' 
+                            : 'bg-stone-100 dark:bg-white/10 text-stone-400 cursor-not-allowed'"
+                    >
+                        <span x-text="selectedAddons.length > 0 ? 'Add Selected Items' : 'Select an item to add'"></span>
+                        <template x-if="selectedAddons.length > 0">
+                            <span>&middot; PKR <span x-text="addonsTotalPrice.toLocaleString()"></span></span>
+                        </template>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    <template x-for="(addon, index) in addons" :key="addon.id">
+                        <label class="flex items-center gap-3.5 p-3 rounded-xl border transition-all cursor-pointer select-none"
+                               :class="addon.selected ? 'border-[#C5A16B] bg-[#FAF6F0] dark:bg-white/5 shadow-xs' : 'border-stone-200 dark:border-white/10 hover:border-[#C5A16B]/50 bg-white dark:bg-transparent'">
+                            <input 
+                                type="checkbox" 
+                                x-model="addon.selected"
+                                class="w-4 h-4 rounded text-[#24160F] focus:ring-[#C5A16B] border-stone-300 accent-[#24160F] cursor-pointer shrink-0"
+                            >
+                            <div class="w-14 h-14 rounded-lg bg-stone-100 dark:bg-white/5 overflow-hidden shrink-0 border border-stone-200 dark:border-white/10">
+                                <img :src="addon.image" :alt="addon.name" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-stone-900 dark:text-white truncate" x-text="addon.name"></p>
+                                <div class="flex items-baseline gap-2 mt-0.5">
+                                    <span class="text-sm font-semibold text-[#8A1A28] dark:text-[#E5C158]">
+                                        PKR <span x-text="addon.price.toLocaleString()"></span>
+                                    </span>
+                                    <span class="text-xs text-stone-400 line-through">
+                                        PKR <span x-text="addon.original_price.toLocaleString()"></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </label>
+                    </template>
+                </div>
+            </div>
+        @endif
 
         <!-- Specifications, Narrative & Care Tabs -->
         <div class="mt-14 pt-10 border-t border-ivory-200">
