@@ -227,6 +227,55 @@
 
     <!-- Stylesheet & Scripts via Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <!-- Standard Storefront Typography Scale (Clean, Readable, Luxury Standard) -->
+    <style>
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+        main p, footer p {
+            font-size: 1rem;
+            line-height: 1.72;
+        }
+        main p.text-xs,
+        main p.text-\[10px\],
+        main p.text-\[11px\],
+        main p.text-\[12px\],
+        main p.text-\[13px\],
+        footer p.text-xs,
+        footer p.text-\[11px\],
+        footer p.text-\[12px\] {
+            font-size: 0.9375rem !important; /* 15px */
+            line-height: 1.7 !important;
+        }
+        main p.text-sm,
+        footer p.text-sm {
+            font-size: 1rem !important; /* 16px */
+            line-height: 1.75 !important;
+        }
+        main li, footer li, footer a {
+            font-size: 0.9375rem; /* 15px */
+            line-height: 1.65;
+        }
+        main .text-\[10px\],
+        main .text-\[11px\] {
+            font-size: 0.8rem !important; /* 12.8px */
+        }
+        main .text-xs {
+            font-size: 0.875rem !important; /* 14px */
+            line-height: 1.55 !important;
+        }
+        main .text-sm {
+            font-size: 0.96875rem !important; /* 15.5px */
+            line-height: 1.65 !important;
+        }
+        main input, main select, main textarea, main label {
+            font-size: 0.9375rem; /* 15px */
+        }
+    </style>
     
     @stack('styles')
 </head>
