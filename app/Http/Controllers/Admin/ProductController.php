@@ -493,6 +493,20 @@ class ProductController extends Controller
         if ($request->filled('colors_json')) {
             $decoded = json_decode($request->input('colors_json'), true);
             if (is_array($decoded) && !empty($decoded)) {
+                $colorImages = $request->file('color_images', []);
+                foreach ($decoded as $idx => &$colorItem) {
+                    if (isset($colorImages[$idx]) && $colorImages[$idx] && $colorImages[$idx]->isValid()) {
+                        $colorSlug = Str::slug(($request->input('name', 'prod')) . '-' . ($colorItem['name'] ?? $idx));
+                        $colorItem['image'] = \App\Services\ImageOptimizer::processUpload(
+                            $colorImages[$idx],
+                            'images/products',
+                            'var-' . $colorSlug,
+                            1000
+                        );
+                    }
+                    unset($colorItem['preview']);
+                }
+                unset($colorItem);
                 return $decoded;
             }
         }

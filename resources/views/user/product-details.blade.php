@@ -226,6 +226,15 @@
             this.activeImage = url;
             this.activeImageIndex = index;
         },
+        selectColor(name, imageUrl) {
+            this.selectedColor = name;
+            if (imageUrl) {
+                this.activeImage = imageUrl;
+                this.product.image = imageUrl;
+                const idx = this.gallery.indexOf(imageUrl);
+                if (idx >= 0) this.activeImageIndex = idx;
+            }
+        },
         nextImage() {
             this.activeImageIndex = (this.activeImageIndex + 1) % this.gallery.length;
             this.activeImage = this.gallery[this.activeImageIndex];
@@ -614,7 +623,7 @@
                             @foreach($product['colors'] as $c)
                                 <button 
                                     type="button" 
-                                    @click="selectedColor = '{{ $c['name'] }}'"
+                                    @click="selectColor('{{ addslashes($c['name']) }}', '{{ !empty($c['image']) ? asset(ltrim($c['image'], '/')) : '' }}')"
                                     class="group/swatch relative p-1 rounded-full border-2 transition-all duration-200 focus:outline-none flex items-center justify-center cursor-pointer"
                                     :class="selectedColor === '{{ $c['name'] }}' ? 'border-[#C5A16B] shadow-sm scale-110' : 'border-transparent hover:border-stone-300 dark:hover:border-white/20'"
                                     title="{{ $c['name'] }}"
