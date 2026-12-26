@@ -2246,12 +2246,31 @@
     </script>
 
     <style>
-        /* Final Sidebar Override: 100% Pure Forest Emerald (#0E4B3B) from Top to Bottom */
-        html.theme-creme aside { background: #0E4B3B !important; }
-        html.theme-creme aside * { background: transparent !important; background-image: none !important; box-shadow: none !important; }
-        html.theme-creme aside nav a:hover,
-        html.theme-creme aside nav button:hover { background: rgba(255, 255, 255, 0.12) !important; }
-        html.theme-creme aside .rounded-full { background: rgba(255, 255, 255, 0.16) !important; }
+        /* Final High-Specificity Sidebar Override: Beats Tailwind Play CDN runtime styles */
+        html body aside { background: #0E4B3B !important; }
+        html body aside nav a,
+        html body aside nav button,
+        html body aside > div,
+        html body aside > div > div,
+        html body aside > div > a {
+            background: transparent !important;
+            background-image: none !important;
+            box-shadow: none !important;
+            color: rgba(255, 255, 255, 0.92) !important;
+        }
+        html body aside nav a:hover,
+        html body aside nav button:hover {
+            background: rgba(255, 255, 255, 0.12) !important;
+            color: #FFFFFF !important;
+        }
+        html body aside > div:last-child > div {
+            background: rgba(0, 0, 0, 0.22) !important;
+            border-color: rgba(255, 255, 255, 0.15) !important;
+        }
+        html body aside .rounded-full {
+            background: rgba(255, 255, 255, 0.16) !important;
+            color: #FFFFFF !important;
+        }
     </style>
 
 </body>
