@@ -364,12 +364,12 @@
     @keydown.escape.window="lightboxOpen = false; sizeGuideOpen = false"
     @keydown.arrow-right.window="if (lightboxOpen) nextImage()"
     @keydown.arrow-left.window="if (lightboxOpen) prevImage()"
-    class="bg-[#F7F5F0] dark:bg-[#161210] text-stone-900 dark:text-[#FAF7F2] min-h-screen py-6 sm:py-8 lg:py-10 transition-colors duration-200"
+    class="bg-[#F7F5F0] dark:bg-[#161210] text-stone-900 dark:text-[#FAF7F2] min-h-screen py-5 sm:py-8 lg:py-10 overflow-x-hidden transition-colors duration-200"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Breadcrumb Navigation -->
-        <nav class="flex items-center gap-2 text-[11px] text-stone-500 dark:text-stone-400 mb-6 uppercase tracking-[0.16em]">
+        <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] text-stone-500 dark:text-stone-400 mb-4 sm:mb-6 uppercase tracking-[0.14em]">
             <a href="{{ route('home') }}" class="hover:text-[#C5A16B] transition-colors">Home</a>
             <span class="text-stone-300 dark:text-white/20">/</span>
             <a href="{{ route('shop') }}" class="hover:text-[#C5A16B] transition-colors">Collections</a>
@@ -387,8 +387,7 @@
                 
                 <!-- Main Product Photo Viewport (Compact & Crisp) -->
                 <div 
-                    class="relative aspect-square w-full rounded-2xl overflow-hidden bg-white dark:bg-[#1E1714] border border-stone-200/80 dark:border-[#C5A16B]/25 shadow-sm group select-none cursor-crosshair transition-all"
-                    style="max-height: 460px;"
+                    class="relative aspect-square w-full max-h-[360px] sm:max-h-[460px] rounded-2xl overflow-hidden bg-white dark:bg-[#1E1714] border border-stone-200/80 dark:border-[#C5A16B]/25 shadow-sm group select-none cursor-crosshair transition-all"
                     @mouseenter="isZoomed = true"
                     @mouseleave="isZoomed = false"
                     @mousemove="handleMouseMove($event)"
@@ -791,8 +790,8 @@
                         <!-- Compact Aligned Luxury Buy Controls -->
                         <div id="main-buy-actions" class="space-y-2.5 pt-1">
                             <!-- Row 1: Quantity Stepper + ADD TO BAG + Wishlist (All Inline) -->
-                            <div class="flex items-center gap-2.5">
-                                <div class="flex items-center border border-stone-300 dark:border-white/15 rounded-xl overflow-hidden bg-white dark:bg-[#1E1714] h-12 w-28 shrink-0">
+                            <div class="flex items-center gap-2">
+                                <div class="flex items-center border border-stone-300 dark:border-white/15 rounded-xl overflow-hidden bg-white dark:bg-[#1E1714] h-12 w-24 sm:w-28 shrink-0">
                                     <button 
                                         type="button" 
                                         @click="if(quantity > 1) quantity--" 

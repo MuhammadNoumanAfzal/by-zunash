@@ -99,7 +99,7 @@
     @touchstart.passive="handleTouchStart($event)"
     @touchend.passive="handleTouchEnd($event)"
     class="relative w-full overflow-hidden bg-espresso-950 text-ivory select-none"
-    style="min-height: 700px; height: clamp(700px, 96vh, 980px);"
+    style="min-height: 540px; height: clamp(540px, 88vh, 940px);"
 >
     <!-- ================= SLIDE 1: SIGNATURE HANDBAGS (LCP HERO ELEMENT) ================= -->
     <div 
@@ -171,7 +171,8 @@
 
     <!-- ================= SLIDE 2: REVERSIBLE BELTS ================= -->
     <div 
-        class="absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out"
+        x-cloak
+        class="absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out opacity-0 z-0 pointer-events-none"
         :class="currentSlide === 1 ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'"
     >
         <!-- Background Image -->
@@ -236,7 +237,8 @@
 
     <!-- ================= SLIDE 3: WALLETS & ACCESSORIES ================= -->
     <div 
-        class="absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out"
+        x-cloak
+        class="absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out opacity-0 z-0 pointer-events-none"
         :class="currentSlide === 2 ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'"
     >
         <!-- Background Image -->
