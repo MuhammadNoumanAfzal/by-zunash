@@ -108,7 +108,7 @@
     >
         <!-- Background Image -->
         <img 
-            src="{{ asset('images/hero/hero-pk-handbag.jpg') }}" 
+            src="{{ asset('images/hero/hero-pk-handbag.jpg') }}?v=20261226" 
             alt="By Zunash — Handcrafted Full-Grain Leather Handbags Pakistan" 
             width="1920"
             height="1080"
@@ -177,7 +177,7 @@
     >
         <!-- Background Image -->
         <img 
-            src="{{ asset('images/hero/hero-pk-belt.jpg') }}" 
+            src="{{ asset('images/hero/hero-pk-belt.jpg') }}?v=20261226" 
             alt="By Zunash — Reversible Full-Grain Calfskin Leather Belts" 
             width="1920"
             height="1080"

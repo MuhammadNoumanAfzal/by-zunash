@@ -49,7 +49,7 @@
         isHome: {{ request()->routeIs('home') ? 'true' : 'false' }}
     }" 
     @scroll.window="isScrolled = (window.pageYOffset > 25)"
-    class="transition-all duration-300 w-full inset-x-0 z-40 no-print print:hidden border-0"
+    class="transition-all duration-300 w-full inset-x-0 z-40 no-print print:hidden border-0 {{ request()->routeIs('home') ? 'fixed top-0 left-0 right-0 bg-gradient-to-b from-black/65 via-black/25 to-transparent text-white shadow-none' : 'sticky top-0 left-0 right-0 bg-white/95 dark:bg-[#161210]/95 text-espresso-900 dark:text-[#F7F4EE] shadow-sm' }}"
     style="border-bottom: none;"
     :class="{
         'fixed top-0 left-0 right-0': isHome,
@@ -94,7 +94,7 @@
                     <img 
                         src="{{ asset('images/logo-transparent.png') }}" 
                         alt="By Zunash Luxury Leather" 
-                        class="h-12 sm:h-13 lg:h-14 w-auto max-w-[200px] sm:max-w-[230px] object-contain transition-transform duration-300 group-hover:scale-[1.03] drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
+                        class="{{ request()->routeIs('home') ? 'block' : 'hidden dark:block' }} h-12 sm:h-13 lg:h-14 w-auto max-w-[200px] sm:max-w-[230px] object-contain transition-transform duration-300 group-hover:scale-[1.03] drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
                         :class="(isHome && !isScrolled) ? 'block' : 'hidden dark:block'"
                         loading="eager"
                     >
@@ -102,7 +102,7 @@
                     <img 
                         src="{{ asset('images/logo-dark-bg.png') }}" 
                         alt="By Zunash Luxury Leather" 
-                        class="h-12 sm:h-13 lg:h-14 w-auto max-w-[200px] sm:max-w-[230px] object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                        class="{{ request()->routeIs('home') ? 'hidden' : 'block dark:hidden' }} h-12 sm:h-13 lg:h-14 w-auto max-w-[200px] sm:max-w-[230px] object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                         :class="(isHome && !isScrolled) ? 'hidden' : 'block dark:hidden'"
                         loading="eager"
                     >
