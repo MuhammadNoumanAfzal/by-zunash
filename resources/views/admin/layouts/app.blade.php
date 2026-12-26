@@ -2255,11 +2255,26 @@
             box-shadow: none !important;
             color: rgba(255, 255, 255, 0.92) !important;
         }
+        #admin-sidebar nav a,
+        #admin-sidebar nav button {
+            border-radius: 10px !important;
+            transition: background 0.15s ease, color 0.15s ease !important;
+        }
+        #admin-sidebar nav .pl-11 a,
+        #admin-sidebar nav .pl-10 a,
+        #admin-sidebar nav .pl-9 a,
+        #admin-sidebar nav .pl-8 a {
+            padding: 7px 12px !important;
+            border-radius: 8px !important;
+        }
         #admin-sidebar nav a.font-bold,
-        #admin-sidebar nav button.font-bold,
+        #admin-sidebar nav button.font-bold {
+            background: rgba(255, 255, 255, 0.16) !important;
+            color: #FFFFFF !important;
+        }
         #admin-sidebar nav a:hover,
         #admin-sidebar nav button:hover {
-            background: rgba(255, 255, 255, 0.15) !important;
+            background: rgba(255, 255, 255, 0.11) !important;
             color: #FFFFFF !important;
         }
         #admin-sidebar > div:last-child > div {
