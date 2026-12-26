@@ -78,10 +78,15 @@
     <!-- ======================= 1.1 EXECUTIVE SALES, FULFILLMENT & PROFIT AUDIT ======================= -->
     <div 
         x-data="{ 
+            showAuditPanel: localStorage.getItem('zunash_audit_panel') === 'true',
             openAudit: localStorage.getItem('zunash_audit_open') === 'true',
             activeTab: localStorage.getItem('zunash_audit_tab') || 'all',
             showCustom: {{ $timeframe === 'custom' ? 'true' : 'false' }},
             openViewDropdown: false,
+            togglePanel() {
+                this.showAuditPanel = !this.showAuditPanel;
+                localStorage.setItem('zunash_audit_panel', this.showAuditPanel ? 'true' : 'false');
+            },
             saveAuditState() {
                 localStorage.setItem('zunash_audit_open', this.openAudit ? 'true' : 'false');
                 localStorage.setItem('zunash_audit_tab', this.activeTab);
@@ -102,8 +107,26 @@
                 this.openViewDropdown = false;
             }
         }"
-        class="rounded-2xl bg-white dark:bg-slate-800 border border-[#ECE6DE] dark:border-slate-700 p-3.5 sm:p-5 shadow-xs w-full min-w-0 space-y-4"
+        class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs w-full min-w-0 overflow-hidden"
     >
+        <!-- Compact 1-Line Master Toggle Bar -->
+        <div class="px-4 py-3 flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-900/40">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-[#108A68] shrink-0"></span>
+                <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">Sales &amp; Profit Audit</span>
+                <span class="hidden sm:inline text-xs text-slate-500">• {{ $dateLabel }}</span>
+            </div>
+            <button
+                type="button"
+                @click="togglePanel()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#108A68] hover:text-[#108A68] transition-colors cursor-pointer shrink-0"
+            >
+                <span x-text="showAuditPanel ? 'Hide Audit' : 'Show Audit'"></span>
+                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="showAuditPanel ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+        </div>
+
+        <div x-show="showAuditPanel" x-cloak class="p-3.5 sm:p-5 space-y-4 border-t border-slate-200 dark:border-slate-700">
         
         <!-- Header Controls: Timeframe Pills, Custom Date Range & CSV Download -->
         <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pb-3.5 border-b border-[#F0EAE1] dark:border-slate-700">
