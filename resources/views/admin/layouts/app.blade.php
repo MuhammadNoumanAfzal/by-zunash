@@ -2245,5 +2245,14 @@
         });
     </script>
 
+    <style>
+        /* Final Sidebar Override: 100% Pure Forest Emerald (#0E4B3B) from Top to Bottom */
+        html.theme-creme aside { background-color: #0E4B3B !important; }
+        html.theme-creme aside * { background-color: transparent !important; box-shadow: none !important; }
+        html.theme-creme aside nav a:hover,
+        html.theme-creme aside nav button:hover { background-color: rgba(255, 255, 255, 0.10) !important; }
+        html.theme-creme aside .rounded-full { background-color: rgba(255, 255, 255, 0.15) !important; }
+    </style>
+
 </body>
 </html>
