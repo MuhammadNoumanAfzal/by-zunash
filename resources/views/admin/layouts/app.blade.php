@@ -1044,6 +1044,7 @@
 
         <!-- ======================= LEFT SIDEBAR ======================= -->
         <aside 
+            id="admin-sidebar"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
             style="background-color: #0E4B3B !important; color: #FFFFFF !important;"
             class="fixed inset-y-0 left-0 z-50 w-64 border-r border-white/15 transition-transform duration-300 ease-in-out flex flex-col justify-between shadow-lg"
@@ -2246,29 +2247,27 @@
     </script>
 
     <style>
-        /* Final High-Specificity Sidebar Override: Beats Tailwind Play CDN runtime styles */
-        html body aside { background: #0E4B3B !important; }
-        html body aside nav a,
-        html body aside nav button,
-        html body aside > div,
-        html body aside > div > div,
-        html body aside > div > a {
+        /* ID-Level Sidebar Override (#admin-sidebar beats ALL Tailwind utility classes) */
+        #admin-sidebar { background: #0E4B3B !important; }
+        #admin-sidebar * {
             background: transparent !important;
             background-image: none !important;
             box-shadow: none !important;
             color: rgba(255, 255, 255, 0.92) !important;
         }
-        html body aside nav a:hover,
-        html body aside nav button:hover {
-            background: rgba(255, 255, 255, 0.12) !important;
+        #admin-sidebar nav a.font-bold,
+        #admin-sidebar nav button.font-bold,
+        #admin-sidebar nav a:hover,
+        #admin-sidebar nav button:hover {
+            background: rgba(255, 255, 255, 0.15) !important;
             color: #FFFFFF !important;
         }
-        html body aside > div:last-child > div {
-            background: rgba(0, 0, 0, 0.22) !important;
-            border-color: rgba(255, 255, 255, 0.15) !important;
+        #admin-sidebar > div:last-child > div {
+            background: rgba(0, 0, 0, 0.24) !important;
+            border-color: rgba(255, 255, 255, 0.14) !important;
         }
-        html body aside .rounded-full {
-            background: rgba(255, 255, 255, 0.16) !important;
+        #admin-sidebar .rounded-full {
+            background: rgba(255, 255, 255, 0.18) !important;
             color: #FFFFFF !important;
         }
     </style>
