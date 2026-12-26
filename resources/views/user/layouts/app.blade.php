@@ -275,6 +275,19 @@
         main input, main select, main textarea, main label {
             font-size: 0.9375rem; /* 15px */
         }
+        /* Consistent, Compact, Easy-to-Read Buttons Across Entire Site */
+        main a.uppercase[class*="px-"],
+        main button.uppercase[class*="px-"],
+        [role="dialog"] a.uppercase[class*="px-"],
+        [role="dialog"] button.uppercase[class*="px-"] {
+            text-transform: capitalize !important;
+            letter-spacing: 0.02em !important;
+            font-size: 0.875rem !important;
+            font-weight: 600 !important;
+            padding: 0.625rem 1.25rem !important;
+            border-radius: 0.5rem !important;
+            line-height: 1.25 !important;
+        }
     </style>
     
     @stack('styles')
