@@ -108,7 +108,7 @@
     >
         <!-- Background Image -->
         <img 
-            src="{{ asset('images/hero/hero-pk-handbag.jpg') }}?v=20261226" 
+            src="{{ asset('images/hero/hero-pk-handbag.jpg') }}?v=20261226-2" 
             alt="By Zunash — Handcrafted Full-Grain Leather Handbags Pakistan" 
             width="1920"
             height="1080"
