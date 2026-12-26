@@ -2285,6 +2285,38 @@
             background: rgba(255, 255, 255, 0.18) !important;
             color: #FFFFFF !important;
         }
+        /* Clean Dark Mode Surface & High-Contrast Readable Text */
+        html.dark body,
+        html.theme-slate body,
+        html.theme-blackish body {
+            background-color: #0F172A !important;
+            color: #F8FAFC !important;
+        }
+        html.dark main,
+        html.theme-slate main,
+        html.theme-blackish main,
+        html.dark header,
+        html.theme-slate header,
+        html.theme-blackish header {
+            background-color: #0F172A !important;
+            color: #F8FAFC !important;
+        }
+        html.dark .bg-white,
+        html.theme-slate .bg-white,
+        html.theme-blackish .bg-white {
+            background-color: #1E293B !important;
+            border-color: #334155 !important;
+            color: #F8FAFC !important;
+        }
+        html.dark h1, html.dark h2, html.dark h3, html.dark h4,
+        html.dark label, html.dark th, html.dark td,
+        html.theme-blackish h1, html.theme-blackish h2, html.theme-blackish h3, html.theme-blackish h4,
+        html.theme-blackish label, html.theme-blackish th, html.theme-blackish td {
+            color: #F8FAFC !important;
+        }
+        html.dark p, html.theme-blackish p {
+            color: #CBD5E1 !important;
+        }
     </style>
 
 </body>

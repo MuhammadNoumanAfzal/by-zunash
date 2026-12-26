@@ -29,37 +29,35 @@
     }
 }">
 
-    <!-- ======================= 1. COMPACT EXECUTIVE RIBBON ======================= -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1E283A] via-[#26344B] to-[#1E283A] text-white py-2.5 px-3.5 sm:px-5 shadow-xs border border-[#3A4B68] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 w-full min-w-0">
-        <!-- Subtle luxury ambient gold ornament -->
-        <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-gold/10 blur-2xl pointer-events-none"></div>
+    <!-- ======================= 1. COMPACT EXECUTIVE RIBBON (FOREST EMERALD) ======================= -->
+    <div class="relative overflow-hidden rounded-2xl text-white py-3 px-4 sm:px-5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 w-full min-w-0" style="background: linear-gradient(90deg, #0E4B3B 0%, #14634E 100%); border: 1px solid rgba(255,255,255,0.12);">
 
         <!-- Left: Brand Title & Live Status -->
-        <div class="flex items-center gap-2.5 sm:gap-3 relative z-10 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-[#26344B] text-gold font-cinzel font-bold text-xs flex items-center justify-center shrink-0 border border-gold/40 shadow-xs">
+        <div class="flex items-center gap-3 relative z-10 min-w-0">
+            <div class="w-9 h-9 rounded-xl text-white font-bold text-xs flex items-center justify-center shrink-0" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);">
                 BZ
             </div>
             <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <h1 class="font-cinzel text-sm sm:text-base font-bold text-white tracking-wide leading-none truncate">
+                    <h1 class="text-sm sm:text-base font-bold text-white tracking-wide leading-none truncate">
                         BY ZUNASH ATELIER
                     </h1>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-bold border border-emerald-500/40 shrink-0">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 text-[10px] font-semibold border border-emerald-300/30 shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
                         LIVE
                     </span>
                 </div>
-                <p class="text-[10px] text-slate-300 mt-0.5 line-clamp-1 sm:line-clamp-none">
-                    Executive Leathercraft Control Center • Real-time sales velocity & orders across Pakistan
+                <p class="text-xs text-white/80 mt-0.5 line-clamp-1 sm:line-clamp-none">
+                    Executive Leathercraft Control Center • Real-time sales &amp; orders across Pakistan
                 </p>
             </div>
         </div>
 
         <!-- Right: Compact Revenue & Action Button -->
         <div class="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto shrink-0 relative z-10 pt-1.5 sm:pt-0 border-t border-white/10 sm:border-0">
-            <div class="px-2.5 sm:px-3 py-1 rounded-xl bg-[#182130]/80 border border-[#3A4B68] text-left sm:text-right min-w-0">
-                <span class="text-[8px] font-bold tracking-wider uppercase text-gold-300 block truncate">TOTAL REVENUE (PKR)</span>
-                <div class="font-cinzel text-xs sm:text-base font-bold text-white leading-none mt-0.5 truncate">
+            <div class="px-3 py-1.5 rounded-xl text-left sm:text-right min-w-0" style="background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.14);">
+                <span class="text-[9px] font-semibold tracking-wider uppercase text-white/75 block truncate">TOTAL REVENUE (PKR)</span>
+                <div class="text-sm sm:text-base font-bold text-white leading-none mt-0.5 truncate tabular-nums">
                     Rs. {{ number_format($totalRevenue, 0) }}
                 </div>
             </div>
