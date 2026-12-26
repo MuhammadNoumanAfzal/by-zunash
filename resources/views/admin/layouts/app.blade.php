@@ -2180,5 +2180,53 @@
 
     @stack('scripts')
 
+    <!-- Global SweetAlert2 Confirm Interceptor (Replaces ALL native browser confirm() dialogs across Admin Panel) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('form[onsubmit]').forEach(function (form) {
+                const attr = form.getAttribute('onsubmit') || '';
+                const match = attr.match(/confirm\(\s*(['"`])([\s\S]*?)\1\s*\)/);
+                if (match) {
+                    form.removeAttribute('onsubmit');
+                    form.dataset.confirm = match[2].replace(/\\'/g, "'").replace(/\\"/g, '"');
+                }
+            });
+
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                if (!form || !form.dataset || !form.dataset.confirm || form.dataset.confirmed === 'true') {
+                    return;
+                }
+                e.preventDefault();
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: form.dataset.confirm,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#108A68',
+                        cancelButtonColor: '#64748B',
+                        confirmButtonText: 'Yes, proceed',
+                        cancelButtonText: 'Cancel',
+                        reverseButtons: true,
+                        customClass: {
+                            popup: 'rounded-2xl',
+                            confirmButton: 'rounded-xl px-4 py-2 text-xs font-semibold',
+                            cancelButton: 'rounded-xl px-4 py-2 text-xs font-semibold'
+                        }
+                    }).then(function (result) {
+                        if (result.isConfirmed) {
+                            form.dataset.confirmed = 'true';
+                            form.submit();
+                        }
+                    });
+                } else {
+                    form.dataset.confirmed = 'true';
+                    form.submit();
+                }
+            });
+        });
+    </script>
+
 </body>
 </html>
