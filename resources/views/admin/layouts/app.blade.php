@@ -142,7 +142,7 @@
         }
 
         /* Consistent 2-Color Admin Theme: Forest Emerald (#0E4B3B / #108A68) + Crisp Slate/White */
-        html.theme-creme, html.theme-creme body {
+        html.theme-creme, html.theme-creme body, html.theme-creme .min-h-screen {
             background-color: #F8FAFC !important;
             color: #0F172A !important;
         }
@@ -155,38 +155,55 @@
             border-color: rgba(255, 255, 255, 0.1) !important;
             color: #FFFFFF !important;
         }
+        html.theme-creme aside nav a,
+        html.theme-creme aside nav button {
+            background-color: transparent !important;
+            color: rgba(255, 255, 255, 0.88) !important;
+            box-shadow: none !important;
+            border-color: transparent !important;
+        }
+        html.theme-creme aside nav a:hover,
+        html.theme-creme aside nav button:hover {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+            color: #FFFFFF !important;
+        }
         html.theme-creme aside a,
         html.theme-creme aside button,
         html.theme-creme aside span,
         html.theme-creme aside p,
         html.theme-creme aside div {
-            color: rgba(255, 255, 255, 0.92) !important;
-        }
-        html.theme-creme aside a:hover,
-        html.theme-creme aside button:hover {
-            background-color: rgba(255, 255, 255, 0.12) !important;
-            color: #FFFFFF !important;
+            color: rgba(255, 255, 255, 0.9) !important;
         }
         html.theme-creme aside [class*="border-"] {
-            border-color: rgba(255, 255, 255, 0.14) !important;
-        }
-        html.theme-creme aside [class*="bg-[#FAF8F5]"],
-        html.theme-creme aside [class*="bg-white"],
-        html.theme-creme aside [class*="bg-ivory"],
-        html.theme-creme aside [class*="bg-tan-"],
-        html.theme-creme aside [class*="bg-amber-"],
-        html.theme-creme aside [class*="bg-[#F"] {
-            background-color: rgba(255, 255, 255, 0.16) !important;
-            color: #FFFFFF !important;
+            border-color: rgba(255, 255, 255, 0.12) !important;
         }
         html.theme-creme header {
             background-color: #FFFFFF !important;
             border-bottom: 1px solid #E2E8F0 !important;
         }
+        html.theme-creme main label {
+            color: #1E293B !important;
+        }
+        html.theme-creme main input[type="text"],
+        html.theme-creme main input[type="number"],
+        html.theme-creme main input[type="email"],
+        html.theme-creme main input[type="password"],
+        html.theme-creme main select,
+        html.theme-creme main textarea {
+            background-color: #FFFFFF !important;
+            border-color: #CBD5E1 !important;
+            color: #0F172A !important;
+        }
+        html.theme-creme main input:focus,
+        html.theme-creme main select:focus,
+        html.theme-creme main textarea:focus {
+            border-color: #108A68 !important;
+            box-shadow: 0 0 0 3px rgba(16, 138, 104, 0.14) !important;
+        }
         html.theme-creme main [class*="text-[#8F8379]"],
         html.theme-creme main [class*="text-[#6E6259]"],
         html.theme-creme main [class*="text-[#A89C91]"] {
-            color: #475569 !important;
+            color: #64748B !important;
         }
         html.theme-creme main [class*="border-[#ECE6DE]"],
         html.theme-creme main [class*="border-[#E0D7CB]"],
