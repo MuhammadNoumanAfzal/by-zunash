@@ -78,12 +78,12 @@
     <!-- ======================= 1.1 EXECUTIVE SALES, FULFILLMENT & PROFIT AUDIT ======================= -->
     <div 
         x-data="{ 
-            openAudit: localStorage.getItem('zunash_audit_collapsed') !== 'true',
+            openAudit: localStorage.getItem('zunash_audit_open') === 'true',
             activeTab: localStorage.getItem('zunash_audit_tab') || 'all',
             showCustom: {{ $timeframe === 'custom' ? 'true' : 'false' }},
             openViewDropdown: false,
             saveAuditState() {
-                localStorage.setItem('zunash_audit_collapsed', !this.openAudit ? 'true' : 'false');
+                localStorage.setItem('zunash_audit_open', this.openAudit ? 'true' : 'false');
                 localStorage.setItem('zunash_audit_tab', this.activeTab);
             },
             toggleAudit() {
