@@ -16,6 +16,7 @@ class Subcategory extends Model
         'name',
         'slug',
         'description',
+        'image',
     ];
 
     public function category(): BelongsTo

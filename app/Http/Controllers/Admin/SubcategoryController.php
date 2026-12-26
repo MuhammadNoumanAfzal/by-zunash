@@ -48,7 +48,18 @@ class SubcategoryController extends Controller
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:100',
             'description' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,avif|max:5120',
         ]);
+
+        $imagePath = null;
+        if ($request->hasFile('image')) {
+            $imagePath = \App\Services\ImageOptimizer::processUpload(
+                $request->file('image'),
+                'images/subcategories',
+                'sub-' . Str::slug($validated['name']),
+                800
+            );
+        }
 
         $slugBase = Str::slug($validated['name']);
         $slug = $slugBase;
@@ -63,6 +74,7 @@ class SubcategoryController extends Controller
             'name' => $validated['name'],
             'slug' => $slug,
             'description' => $validated['description'] ?? null,
+            'image' => $imagePath,
         ]);
 
         return redirect()->route('admin.subcategories.index')
@@ -75,7 +87,18 @@ class SubcategoryController extends Controller
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:100',
             'description' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,avif|max:5120',
         ]);
+
+        $imagePath = $subcategory->image;
+        if ($request->hasFile('image')) {
+            $imagePath = \App\Services\ImageOptimizer::processUpload(
+                $request->file('image'),
+                'images/subcategories',
+                'sub-' . Str::slug($validated['name']),
+                800
+            );
+        }
 
         $slug = $subcategory->slug;
         if (empty($slug) || $subcategory->name !== $validated['name']) {
@@ -93,6 +116,7 @@ class SubcategoryController extends Controller
             'name' => $validated['name'],
             'slug' => $slug,
             'description' => $validated['description'] ?? null,
+            'image' => $imagePath,
         ]);
 
         return redirect()->route('admin.subcategories.index')
