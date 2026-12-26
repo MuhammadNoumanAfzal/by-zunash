@@ -11,7 +11,7 @@ class CategoryController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Category::withCount('products');
+        $query = Category::withCount(['products', 'subcategories']);
 
         if ($request->filled('q')) {
             $search = trim($request->input('q'));
@@ -32,7 +32,7 @@ class CategoryController extends Controller
             default => $query->orderBy('sort_order')->latest(),
         };
 
-        $categories = $query->paginate(9)->withQueryString();
+        $categories = $query->paginate(15)->withQueryString();
         $totalCategories = Category::count();
 
         return view('admin.categories.index', compact('categories', 'totalCategories'));
@@ -43,11 +43,15 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'tagline' => 'nullable|string|max:255',
-            'image' => 'nullable|string|max:255',
-            'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,avif|max:5120',
+            'sort_order' => 'nullable|integer|min:1|max:999',
+            'image' => 'required_without:image_file|nullable|string|max:255',
+            'image_file' => 'required_without:image|nullable|image|mimes:jpeg,png,jpg,webp,gif,avif|max:5120',
+        ], [
+            'image_file.required_without' => 'Please upload a category banner image or provide an image URL.',
+            'image.required_without' => 'Please upload a category banner image or provide an image URL.',
         ]);
 
-        $imagePath = '/images/categories/cat-belts.jpg';
+        $imagePath = null;
 
         if ($request->hasFile('image_file')) {
             $imagePath = \App\Services\ImageOptimizer::processUpload(
@@ -57,7 +61,7 @@ class CategoryController extends Controller
                 800
             );
         } elseif (!empty($validated['image'])) {
-            $imagePath = $validated['image'];
+            $imagePath = trim($validated['image']);
         }
 
         $slugBase = Str::slug($validated['name']);
@@ -73,7 +77,7 @@ class CategoryController extends Controller
             'slug' => $slug,
             'tagline' => $validated['tagline'] ?? null,
             'image' => $imagePath,
-            'sort_order' => Category::count() + 1,
+            'sort_order' => $validated['sort_order'] ?? (Category::count() + 1),
         ]);
 
         return redirect()->route('admin.categories.index')
@@ -85,6 +89,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'tagline' => 'nullable|string|max:255',
+            'sort_order' => 'nullable|integer|min:1|max:999',
             'image' => 'nullable|string|max:255',
             'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,avif|max:5120',
         ]);
@@ -99,7 +104,7 @@ class CategoryController extends Controller
                 800
             );
         } elseif (!empty($validated['image'])) {
-            $imagePath = $validated['image'];
+            $imagePath = trim($validated['image']);
         }
 
         $slug = $category->slug;
@@ -118,6 +123,7 @@ class CategoryController extends Controller
             'slug' => $slug,
             'tagline' => $validated['tagline'] ?? null,
             'image' => $imagePath,
+            'sort_order' => $validated['sort_order'] ?? $category->sort_order,
         ]);
 
         return redirect()->route('admin.categories.index')

@@ -4,498 +4,344 @@
 
 @section('content')
 
-@php
-    $categorySuggestions = $categories->map(function ($c) {
-        return [
-            'id' => $c->id,
-            'name' => $c->name,
-            'tagline' => $c->tagline ?? '',
-            'slug' => $c->slug,
-            'count' => (int) $c->products_count,
-        ];
-    })->values();
-@endphp
-
 <div class="space-y-6" x-data="{
-    searchQuery: '{{ addslashes(request('q', '')) }}',
-    openDropdown: false,
-    items: {{ Js::from($categorySuggestions) }},
-    get filteredSuggestions() {
-        if (!this.searchQuery.trim()) return [];
-        const q = this.searchQuery.trim().toLowerCase();
-        return this.items.filter(i => i.name.toLowerCase().includes(q) || i.tagline.toLowerCase().includes(q) || i.slug.toLowerCase().includes(q)).slice(0, 6);
+    mode: 'create',
+    editId: null,
+    formAction: '{{ route('admin.categories.store') }}',
+    name: '{{ old('name') }}',
+    tagline: '{{ old('tagline') }}',
+    sortOrder: '{{ old('sort_order', ($totalCategories ?? 0) + 1) }}',
+    imageUrl: '{{ old('image') }}',
+    previewUrl: '',
+    startEdit(cat) {
+        this.mode = 'edit';
+        this.editId = cat.id;
+        this.formAction = '{{ url('admin/categories') }}/' + cat.id;
+        this.name = cat.name || '';
+        this.tagline = cat.tagline || '';
+        this.sortOrder = cat.sort_order || 1;
+        this.imageUrl = '';
+        this.previewUrl = cat.image_url || '';
+        if (this.$refs.fileInput) this.$refs.fileInput.value = '';
+        this.$refs.categoryFormCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
-    matches(name, tagline, slug) {
-        if (!this.searchQuery.trim()) return true;
-        const q = this.searchQuery.trim().toLowerCase();
-        return name.toLowerCase().includes(q) || tagline.toLowerCase().includes(q) || slug.toLowerCase().includes(q);
+    resetForm() {
+        this.mode = 'create';
+        this.editId = null;
+        this.formAction = '{{ route('admin.categories.store') }}';
+        this.name = '';
+        this.tagline = '';
+        this.sortOrder = '{{ ($totalCategories ?? 0) + 1 }}';
+        this.imageUrl = '';
+        this.previewUrl = '';
+        if (this.$refs.fileInput) this.$refs.fileInput.value = '';
     },
-    hasVisibleItems() {
-        if (!this.searchQuery.trim()) return true;
-        const q = this.searchQuery.trim().toLowerCase();
-        return this.items.some(i => i.name.toLowerCase().includes(q) || i.tagline.toLowerCase().includes(q) || i.slug.toLowerCase().includes(q));
-    },
-    selectWord(word) {
-        this.searchQuery = word;
-        this.openDropdown = false;
-    },
-    clearSearch() {
-        this.searchQuery = '';
-        this.openDropdown = false;
+    onFileChange(e) {
+        const file = e.target.files[0];
+        if (file) {
+            this.previewUrl = URL.createObjectURL(file);
+        }
     }
 }">
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
             <h1 class="font-cinzel text-2xl sm:text-3xl font-bold text-espresso-950 dark:text-white">
                 Collection Categories
             </h1>
             <p class="text-xs text-[#8F8379] dark:text-[#A09387] mt-0.5">
-                Organize handcrafted leather articles into signature By Zunash collections.
+                Create and manage your storefront categories. Banner image is required — no random placeholder images are auto-assigned.
             </p>
         </div>
-
-        <button 
-            type="button" 
-            onclick="document.getElementById('addCategoryModal').showModal()"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-espresso-900 hover:bg-tan-600 text-white font-semibold text-xs shadow-md active:scale-95 transition-all self-start sm:self-center border border-gold-400/20"
-        >
-            <i data-lucide="plus" class="w-4 h-4 text-gold-400"></i>
-            <span>Add New Category</span>
-        </button>
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-[#ECE6DE] dark:border-slate-700 text-xs font-semibold text-espresso-900 dark:text-white self-start sm:self-center shadow-2xs">
+            <i data-lucide="layers" class="w-4 h-4 text-tan-600 dark:text-gold-400"></i>
+            <span>{{ $totalCategories }} {{ Str::plural('Category', $totalCategories) }}</span>
+        </div>
     </div>
 
-    <!-- Search & Filter Controls with Keystroke Suggestions -->
-    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-[#ECE6DE] dark:border-slate-700 p-3.5 sm:p-4 shadow-card">
+    <!-- Clean Inline Create / Edit Category Form (No Popup Modal) -->
+    <div x-ref="categoryFormCard" class="bg-white dark:bg-slate-800 rounded-2xl border border-[#ECE6DE] dark:border-slate-700 shadow-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#F0EAE1] dark:border-slate-700 flex items-center justify-between bg-[#FAF8F5] dark:bg-slate-900/50">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-espresso-900 text-gold-400 flex items-center justify-center shadow-xs">
+                    <i data-lucide="folder-plus" class="w-4 h-4" x-show="mode === 'create'"></i>
+                    <i data-lucide="pencil" class="w-4 h-4" x-show="mode === 'edit'" x-cloak></i>
+                </div>
+                <div>
+                    <h2 class="font-cinzel text-sm font-bold text-espresso-950 dark:text-white" x-text="mode === 'create' ? 'Add New Category' : 'Edit Category'"></h2>
+                    <p class="text-[11px] text-[#8F8379] dark:text-[#A09387]" x-text="mode === 'create' ? 'Fill in the details and upload a banner image to publish.' : 'Update category details or replace its banner image.'"></p>
+                </div>
+            </div>
+            <button
+                type="button"
+                x-show="mode === 'edit'"
+                x-cloak
+                @click="resetForm()"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-600 dark:text-gray-300 bg-white dark:bg-slate-800 border border-[#E0D7CB] dark:border-slate-600 hover:bg-gray-50 transition-colors cursor-pointer"
+            >
+                Cancel Edit
+            </button>
+        </div>
+
+        <form :action="formAction" method="POST" enctype="multipart/form-data" class="p-5 sm:p-6 space-y-5">
+            @csrf
+            <template x-if="mode === 'edit'">
+                <input type="hidden" name="_method" value="PUT">
+            </template>
+
+            @if ($errors->any())
+                <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>{{ $error }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Left 7 Cols: Title, Tagline, Sort Order -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                        <div class="sm:col-span-3">
+                            <label class="block text-xs font-semibold text-espresso-900 dark:text-gray-200 mb-1.5">
+                                Category Title <span class="text-rose-600">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                name="name"
+                                x-model="name"
+                                required
+                                placeholder="e.g. Men, Women, Handbags"
+                                class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF8F5] dark:bg-slate-900 border border-[#E0D7CB] dark:border-slate-700 text-espresso-950 dark:text-white placeholder-[#A89C91] focus:outline-hidden focus:border-tan-500 transition-colors"
+                            >
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-espresso-900 dark:text-gray-200 mb-1.5">
+                                Display Order
+                            </label>
+                            <input
+                                type="number"
+                                name="sort_order"
+                                x-model="sortOrder"
+                                min="1"
+                                max="999"
+                                class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF8F5] dark:bg-slate-900 border border-[#E0D7CB] dark:border-slate-700 text-espresso-950 dark:text-white focus:outline-hidden focus:border-tan-500 transition-colors"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-espresso-900 dark:text-gray-200 mb-1.5">
+                            Tagline / Description
+                        </label>
+                        <input
+                            type="text"
+                            name="tagline"
+                            x-model="tagline"
+                            placeholder="Brief luxury description of this collection..."
+                            class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-[#FAF8F5] dark:bg-slate-900 border border-[#E0D7CB] dark:border-slate-700 text-espresso-950 dark:text-white placeholder-[#A89C91] focus:outline-hidden focus:border-tan-500 transition-colors"
+                        >
+                    </div>
+                </div>
+
+                <!-- Right 5 Cols: Required Banner Image Upload + Live Preview -->
+                <div class="lg:col-span-5 space-y-3">
+                    <label class="block text-xs font-semibold text-espresso-900 dark:text-gray-200">
+                        Banner Image <span class="text-rose-600" x-show="mode === 'create'">*</span>
+                        <span class="text-[11px] font-normal text-[#8F8379]" x-show="mode === 'edit'" x-cloak>(Optional when editing)</span>
+                    </label>
+
+                    <div class="flex items-center gap-3.5 p-3 rounded-xl bg-[#FAF8F5] dark:bg-slate-900 border border-dashed border-[#D6C9B8] dark:border-slate-700">
+                        <div class="w-16 h-16 rounded-xl bg-white dark:bg-slate-800 border border-[#E6DDD0] dark:border-slate-700 overflow-hidden shrink-0 flex items-center justify-center">
+                            <template x-if="previewUrl">
+                                <img :src="previewUrl" alt="Preview" class="w-full h-full object-cover">
+                            </template>
+                            <template x-if="!previewUrl">
+                                <i data-lucide="image" class="w-6 h-6 text-[#B5A99D]"></i>
+                            </template>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <input
+                                type="file"
+                                name="image_file"
+                                x-ref="fileInput"
+                                accept="image/*"
+                                :required="mode === 'create' && !imageUrl.trim()"
+                                @change="onFileChange($event)"
+                                class="block w-full text-xs text-espresso-900 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-espresso-900 file:text-white hover:file:bg-tan-600 file:cursor-pointer cursor-pointer"
+                            >
+                            <p class="text-[10.5px] text-[#8F8379] mt-1">JPG, PNG, WEBP up to 5MB.</p>
+                        </div>
+                    </div>
+
+                    <input
+                        type="text"
+                        name="image"
+                        x-model="imageUrl"
+                        placeholder="Or paste image path/URL (e.g. /images/categories/...)"
+                        class="w-full px-3.5 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-slate-900 border border-[#E0D7CB] dark:border-slate-700 text-espresso-950 dark:text-white placeholder-[#A89C91] focus:outline-hidden focus:border-tan-500 transition-colors"
+                    >
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-[#F0EAE1] dark:border-slate-700 flex items-center justify-end gap-2.5">
+                <button
+                    type="button"
+                    @click="resetForm()"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                >
+                    Reset
+                </button>
+                <button
+                    type="submit"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-espresso-900 hover:bg-tan-600 text-white font-semibold text-xs shadow-sm active:scale-95 transition-all cursor-pointer"
+                >
+                    <i data-lucide="check" class="w-4 h-4 text-gold-400"></i>
+                    <span x-text="mode === 'create' ? 'Create Category' : 'Update Category'"></span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Search & Sort Bar -->
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-[#ECE6DE] dark:border-slate-700 p-3.5 shadow-card">
         <form action="{{ route('admin.categories.index') }}" method="GET" class="flex flex-col sm:flex-row sm:items-center gap-3">
-            
-            <!-- Live Search Input -->
             <div class="relative flex-1">
                 <i data-lucide="search" class="w-4 h-4 text-[#A89C91] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input 
-                    type="text" 
-                    name="q" 
-                    value="{{ request('q') }}" 
-                    x-model="searchQuery"
-                    @input="openDropdown = true"
-                    @focus="if(searchQuery.trim()) openDropdown = true"
-                    @keydown.escape="openDropdown = false"
-                    placeholder="Search collection name, tagline, or slug..." 
-                    autocomplete="off"
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ request('q') }}"
+                    placeholder="Search category name, tagline, or slug..."
                     style="padding-left: 2.5rem !important;"
-                    class="w-full pl-10 pr-8 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-slate-900 border border-[#E0D7CB] dark:border-slate-700 text-espresso-900 dark:text-white placeholder-[#A89C91] focus:outline-hidden focus:border-tan-500 transition-colors"
+                    class="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-slate-900 border border-[#E0D7CB] dark:border-slate-700 text-espresso-900 dark:text-white placeholder-[#A89C91] focus:outline-hidden focus:border-tan-500"
                 >
-                @if(request('q'))
-                    <a href="{{ route('admin.categories.index', request()->except('q')) }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                    </a>
-                @endif
-                <!-- Clear Button -->
-                <button 
-                    type="button" 
-                    x-show="searchQuery.length > 0" 
-                    @click="clearSearch()"
-                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 cursor-pointer"
-                    title="Clear"
-                    x-cloak
-                >
-                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                </button>
-
-                <!-- Floating Live Word Suggestions Dropdown -->
-                <div 
-                    x-show="openDropdown && filteredSuggestions.length > 0" 
-                    x-cloak
-                    @click.outside="openDropdown = false"
-                    class="absolute left-0 right-0 top-full mt-1.5 bg-white dark:bg-slate-900 rounded-2xl border border-[#ECE6DE] dark:border-slate-700 shadow-2xl p-2 z-50 divide-y divide-[#F0EAE1] dark:divide-slate-800"
-                >
-                    <div class="px-3 py-1 text-[10px] uppercase font-bold tracking-wider text-tan-600 dark:text-gold-400 flex items-center justify-between">
-                        <span>Matching Collections</span>
-                        <span class="text-gray-400" x-text="filteredSuggestions.length + ' found'"></span>
-                    </div>
-                    <div class="py-1">
-                        <template x-for="item in filteredSuggestions" :key="item.id">
-                            <button 
-                                type="button" 
-                                @click="selectWord(item.name)"
-                                class="w-full text-left px-3 py-2 text-xs rounded-xl hover:bg-[#FAF8F5] dark:hover:bg-slate-800 text-espresso-950 dark:text-white font-semibold flex items-center justify-between transition-colors group cursor-pointer"
-                            >
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <i data-lucide="corner-down-right" class="w-3.5 h-3.5 text-tan-600 shrink-0 group-hover:translate-x-0.5 transition-transform"></i>
-                                    <span x-text="item.name" class="truncate"></span>
-                                </div>
-                                <span class="text-[10px] text-gray-400" x-text="item.count + ' articles'"></span>
-                            </button>
-                        </template>
-                    </div>
-                </div>
             </div>
-
-            <!-- Sort By -->
-            <div class="w-full sm:w-52 shrink-0">
-                <select 
-                    name="sort" 
-                    onchange="this.form.submit()"
-                    class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-slate-900 border border-[#E0D7CB] dark:border-slate-700 text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500 cursor-pointer"
-                >
-                    <option value="order" {{ request('sort', 'order') === 'order' ? 'selected' : '' }}>Custom Atelier Order</option>
-                    <option value="latest" {{ request('sort') === 'latest' ? 'selected' : '' }}>Newest Created</option>
-                    <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Oldest Created</option>
-                    <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>Name: A &rarr; Z</option>
-                    <option value="name_desc" {{ request('sort') === 'name_desc' ? 'selected' : '' }}>Name: Z &rarr; A</option>
-                    <option value="products_desc" {{ request('sort') === 'products_desc' ? 'selected' : '' }}>Most Articles</option>
+            <div class="flex items-center gap-2">
+                <select name="sort" onchange="this.form.submit()" class="px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-slate-900 border border-[#E0D7CB] dark:border-slate-700 text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500">
+                    <option value="order" {{ request('sort', 'order') === 'order' ? 'selected' : '' }}>Display Order</option>
+                    <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>Name (A–Z)</option>
+                    <option value="name_desc" {{ request('sort') === 'name_desc' ? 'selected' : '' }}>Name (Z–A)</option>
+                    <option value="products_desc" {{ request('sort') === 'products_desc' ? 'selected' : '' }}>Most Products</option>
+                    <option value="latest" {{ request('sort') === 'latest' ? 'selected' : '' }}>Newest First</option>
                 </select>
-            </div>
-
-            <!-- Submit & Reset Buttons -->
-            <div class="flex items-center gap-2 shrink-0">
-                <button 
-                    type="submit" 
-                    class="px-4 py-2 rounded-xl bg-espresso-900 hover:bg-tan-600 text-white text-xs font-semibold shadow-2xs transition-colors flex items-center gap-1.5"
-                >
-                    <i data-lucide="filter" class="w-3.5 h-3.5"></i>
-                    <span>Filter</span>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-espresso-900 hover:bg-tan-600 text-white text-xs font-semibold transition-colors cursor-pointer">
+                    Filter
                 </button>
-
-                @if(request()->hasAny(['q', 'sort']))
-                    <a 
-                        href="{{ route('admin.categories.index') }}" 
-                        class="px-3 py-2 rounded-xl text-xs font-medium text-gray-500 hover:text-espresso-900 dark:hover:text-white border border-[#E0D7CB] dark:border-[#382D27] hover:bg-gray-50 dark:hover:bg-[#241D1A] transition-colors"
-                        title="Clear all filters"
-                    >
-                        Reset
+                @if(request('q') || request('sort'))
+                    <a href="{{ route('admin.categories.index') }}" class="px-3 py-2 rounded-xl text-xs font-semibold text-gray-500 hover:text-espresso-900 dark:hover:text-white">
+                        Clear
                     </a>
                 @endif
             </div>
-
         </form>
     </div>
 
-    <!-- Category Grid Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        @forelse($categories as $category)
-            <div 
-                x-show="matches('{{ addslashes($category->name) }}', '{{ addslashes($category->tagline ?? '') }}', '{{ addslashes($category->slug) }}')"
-                class="bg-white dark:bg-slate-800 rounded-3xl border border-[#ECE6DE] dark:border-slate-700 shadow-card p-6 flex flex-col justify-between group hover:border-tan-500 dark:hover:border-gold transition-all duration-300"
-            >
-                <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="w-12 h-12 rounded-2xl bg-[#FAF6F2] dark:bg-slate-900 flex items-center justify-center border border-tan-200 dark:border-slate-700 overflow-hidden">
-                            @if($category->image)
-                                <img src="{{ $category->image }}" alt="{{ $category->name }}" class="w-full h-full object-cover">
-                            @else
-                                <i data-lucide="layers" class="w-6 h-6 text-tan-600"></i>
-                            @endif
-                        </div>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FAF6F2] dark:bg-slate-900 text-tan-700 dark:text-gold-300 border border-tan-200 dark:border-slate-700">
-                            {{ $category->products_count }} Articles
-                        </span>
-                    </div>
-
-                    <h2 class="font-bold text-xl text-espresso-950 dark:text-white group-hover:text-tan-600 transition-colors">
-                        {{ $category->name }}
-                    </h2>
-                    <div class="font-mono text-[10px] text-gray-400 mt-0.5">
-                        /category/{{ $category->slug }}
-                    </div>
-
-                    <p class="text-xs text-[#7A6E64] dark:text-slate-400 mt-2.5 line-clamp-2 leading-relaxed">
-                        {{ $category->tagline ?: 'Handcrafted leather collection tailored to luxury sartorial standards.' }}
-                    </p>
-                </div>
-
-                <div class="pt-4 mt-4 border-t border-[#F0EAE1] dark:border-slate-700 flex items-center justify-between">
-                    <a 
-                        href="{{ route('admin.products.index', ['category' => $category->slug]) }}" 
-                        class="text-xs font-semibold text-tan-600 dark:text-gold hover:underline flex items-center gap-1"
-                    >
-                        <span>Filter Products</span>
-                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                    </a>
-
-                    <div class="flex items-center gap-1">
-                        <!-- Edit Button -->
-                        <button 
-                            type="button" 
-                            onclick="openEditCategoryModal({{ json_encode($category) }})"
-                            class="p-1.5 text-gray-400 hover:text-tan-600 dark:hover:text-gold hover:bg-[#FAF8F5] dark:hover:bg-slate-700 rounded-lg transition-colors" 
-                            title="Edit Category"
-                        >
-                            <i data-lucide="edit-3" class="w-4 h-4"></i>
-                        </button>
-
-                        <!-- Delete Button -->
-                        <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" onsubmit="return confirm('Delete this category? Any associated products will remain unassigned.')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors" title="Delete Category">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </form>
-                    </div>
-                </div>
+    <!-- Proper Clean Categories Table -->
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-[#ECE6DE] dark:border-slate-700 shadow-card overflow-hidden">
+        @if($categories->count() > 0)
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-[#FAF8F5] dark:bg-slate-900/70 border-b border-[#ECE6DE] dark:border-slate-700 text-[11px] uppercase tracking-wider text-[#8F8379] dark:text-[#A09387] font-semibold">
+                            <th class="py-3.5 px-4">Banner</th>
+                            <th class="py-3.5 px-4">Category</th>
+                            <th class="py-3.5 px-4">Tagline</th>
+                            <th class="py-3.5 px-4 text-center">Subcategories</th>
+                            <th class="py-3.5 px-4 text-center">Products</th>
+                            <th class="py-3.5 px-4 text-center">Order</th>
+                            <th class="py-3.5 px-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#F0EAE1] dark:divide-slate-700/70 text-xs">
+                        @foreach($categories as $category)
+                            @php
+                                $catImg = !empty($category->image) ? asset(ltrim($category->image, '/')) : null;
+                                $catPayload = [
+                                    'id' => $category->id,
+                                    'name' => $category->name,
+                                    'tagline' => $category->tagline ?? '',
+                                    'sort_order' => $category->sort_order ?? 1,
+                                    'image_url' => $catImg ?? '',
+                                ];
+                            @endphp
+                            <tr class="hover:bg-[#FAF8F5]/70 dark:hover:bg-slate-900/40 transition-colors">
+                                <td class="py-3 px-4 w-20">
+                                    <div class="w-12 h-12 rounded-xl overflow-hidden border border-[#E6DDD0] dark:border-slate-700 bg-[#FAF8F5] dark:bg-slate-900 flex items-center justify-center shrink-0">
+                                        @if($catImg)
+                                            <img src="{{ $catImg }}" alt="{{ $category->name }}" class="w-full h-full object-cover">
+                                        @else
+                                            <i data-lucide="image-off" class="w-4 h-4 text-[#B5A99D]"></i>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <div class="font-semibold text-sm text-espresso-950 dark:text-white">{{ $category->name }}</div>
+                                    <div class="text-[11px] font-mono text-[#8F8379] dark:text-[#A09387]">/category/{{ $category->slug }}</div>
+                                </td>
+                                <td class="py-3 px-4 max-w-xs">
+                                    <p class="text-xs text-[#6E6259] dark:text-gray-300 line-clamp-2">{{ $category->tagline ?: '—' }}</p>
+                                </td>
+                                <td class="py-3 px-4 text-center">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF8F5] dark:bg-slate-900 border border-[#E6DDD0] dark:border-slate-700 text-espresso-900 dark:text-gray-200">
+                                        {{ $category->subcategories_count ?? 0 }}
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 text-center">
+                                    <a href="{{ route('admin.products.index', ['category' => $category->slug]) }}" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 hover:underline">
+                                        {{ $category->products_count ?? 0 }} {{ Str::plural('item', $category->products_count ?? 0) }}
+                                    </a>
+                                </td>
+                                <td class="py-3 px-4 text-center font-mono text-xs text-[#8F8379]">
+                                    #{{ $category->sort_order ?? 1 }}
+                                </td>
+                                <td class="py-3 px-4 text-right">
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        <button
+                                            type="button"
+                                            @click="startEdit({{ Js::from($catPayload) }})"
+                                            class="p-2 rounded-lg text-espresso-800 dark:text-gray-200 hover:bg-amber-50 dark:hover:bg-slate-700 hover:text-tan-700 transition-colors cursor-pointer"
+                                            title="Edit Category"
+                                        >
+                                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                                        </button>
+                                        <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST" onsubmit="return confirm('Delete category \'{{ addslashes($category->name) }}\'?')" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button
+                                                type="submit"
+                                                class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                                                title="Delete Category"
+                                            >
+                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
-        @empty
-            <div class="col-span-full py-16 text-center bg-white dark:bg-slate-800 rounded-3xl border border-[#ECE6DE] dark:border-slate-700 p-8 shadow-card space-y-2">
-                <div class="w-12 h-12 rounded-full bg-tan-50 dark:bg-[#201815] text-tan-600 mx-auto flex items-center justify-center mb-2">
-                    <i data-lucide="search-x" class="w-6 h-6"></i>
-                </div>
-                <h3 class="font-bold text-sm text-espresso-950 dark:text-white">No collections found</h3>
-                <p class="text-xs text-gray-400 max-w-sm mx-auto">No categories matched your search query. Try clearing your filters or adding a new category.</p>
-                @if(request()->hasAny(['q', 'sort']))
-                    <a href="{{ route('admin.categories.index') }}" class="inline-block mt-3 px-4 py-2 rounded-xl bg-espresso-900 text-white text-xs font-semibold">
-                        Clear All Filters
-                    </a>
-                @endif
-            </div>
-        @endforelse
 
-        <!-- Client-side No Match state for Categories -->
-        <div x-show="!hasVisibleItems() && items.length > 0" x-cloak class="col-span-full py-16 text-center bg-white dark:bg-[#1A1513] rounded-3xl border border-[#ECE6DE] dark:border-[#2C2420] p-8 shadow-card space-y-2">
-            <div class="w-12 h-12 rounded-full bg-tan-50 dark:bg-[#201815] text-tan-600 mx-auto flex items-center justify-center mb-2">
-                <i data-lucide="search-x" class="w-6 h-6"></i>
+            @if($categories->hasPages())
+                <div class="px-5 py-3.5 border-t border-[#F0EAE1] dark:border-slate-700">
+                    {{ $categories->links() }}
+                </div>
+            @endif
+        @else
+            <div class="p-12 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-[#FAF8F5] dark:bg-slate-900 border border-[#ECE6DE] dark:border-slate-700 flex items-center justify-center mx-auto mb-3 text-[#A89C91]">
+                    <i data-lucide="folder-open" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-semibold text-sm text-espresso-950 dark:text-white">No categories yet</h3>
+                <p class="text-xs text-[#8F8379] mt-1">Use the form above to add your first category with a banner image.</p>
             </div>
-            <h3 class="font-bold text-sm text-espresso-950 dark:text-white">
-                No collections match "<span x-text="searchQuery"></span>"
-            </h3>
-            <p class="text-xs text-gray-400 max-w-sm mx-auto">Try checking spelling or clear your search term.</p>
-            <button type="button" @click="clearSearch()" class="inline-block mt-3 px-4 py-2 rounded-xl bg-espresso-900 text-white text-xs font-semibold cursor-pointer">
-                Clear Search
-            </button>
-        </div>
+        @endif
     </div>
-
-    <!-- Pagination Links -->
-    @if($categories->hasPages())
-        <div class="p-4 bg-white dark:bg-[#1A1513] rounded-2xl border border-[#ECE6DE] dark:border-[#2C2420] shadow-card">
-            {{ $categories->links() }}
-        </div>
-    @endif
 
 </div>
-
-<!-- Add Category Modal Dialog -->
-<dialog id="addCategoryModal" class="rounded-3xl p-0 shadow-2xl">
-    <div class="p-6 sm:p-7">
-        <div class="flex items-center justify-between pb-3 border-b border-[#ECE6DE] dark:border-[#2C2420] mb-4">
-            <h3 class="font-cinzel text-xl font-bold text-tan-600 dark:text-gold-400">Add Collection Category</h3>
-            <button type="button" onclick="document.getElementById('addCategoryModal').close()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-        </div>
-
-        <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4" onsubmit="const btn = this.querySelector('button[type=submit]'); if(btn){ btn.disabled = true; btn.innerText = 'Creating...'; }">
-            @csrf
-            <div>
-                <label class="block text-xs font-semibold mb-1">Category Title <span class="text-rose-500">*</span></label>
-                <input type="text" name="name" required placeholder="e.g. Travel Duffles & Luggage" class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#3A2F29] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500">
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold mb-1">Tagline</label>
-                <input type="text" name="tagline" placeholder="Brief poetic description of the collection" class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#3A2F29] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500">
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold mb-1">Banner Image</label>
-                <div class="p-3 rounded-2xl bg-[#FAF8F5] dark:bg-[#201815] border border-dashed border-[#DFD6CB] dark:border-[#382D27] flex items-center gap-3.5">
-                    <div class="w-14 h-14 rounded-xl overflow-hidden bg-espresso-950/10 dark:bg-black/40 border border-[#E0D7CB] dark:border-[#382D27] shrink-0 flex items-center justify-center">
-                        <img id="add_category_preview" src="" alt="Preview" class="w-full h-full object-cover hidden">
-                        <i id="add_category_preview_icon" data-lucide="image" class="w-6 h-6 text-gray-400"></i>
-                    </div>
-
-                    <div class="flex-1 min-w-0">
-                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-espresso-900 hover:bg-tan-600 text-white font-semibold text-xs cursor-pointer transition-colors shadow-2xs">
-                            <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-gold-400"></i>
-                            <span>Upload from Computer</span>
-                            <input type="file" id="add_category_file" name="image_file" accept="image/*" class="hidden" onchange="previewAddCatImage(this)">
-                        </label>
-                        <p class="text-[10px] text-[#8F8379] mt-1 truncate" id="add_category_file_name">
-                            PNG, JPG, WEBP up to 5MB
-                        </p>
-                    </div>
-                </div>
-
-                <div class="mt-2">
-                    <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-0.5">Or use Image URL / Path</label>
-                    <input type="text" id="add_category_image" name="image" placeholder="/images/categories/cat-belts.jpg" oninput="previewAddCatUrl(this.value)" class="w-full px-3 py-1.5 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#3A2F29] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500 font-mono">
-                </div>
-            </div>
-
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#ECE6DE] dark:border-[#2C2420]">
-                <button type="button" onclick="document.getElementById('addCategoryModal').close()" class="px-4 py-2 rounded-xl text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                    Cancel
-                </button>
-                <button type="submit" class="px-5 py-2 rounded-xl bg-espresso-900 hover:bg-tan-600 text-white font-semibold text-xs shadow-md transition-colors border border-gold-400/20">
-                    Create Category
-                </button>
-            </div>
-        </form>
-    </div>
-</dialog>
-
-<!-- Edit Category Modal Dialog -->
-<dialog id="editCategoryModal" class="rounded-3xl p-0 shadow-2xl">
-    <div class="p-6 sm:p-7">
-        <div class="flex items-center justify-between pb-3 border-b border-[#ECE6DE] dark:border-[#2C2420] mb-4">
-            <h3 class="font-cinzel text-xl font-bold text-tan-600 dark:text-gold-400">Edit Collection Category</h3>
-            <button type="button" onclick="document.getElementById('editCategoryModal').close()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-        </div>
-
-        <form id="editCategoryForm" method="POST" enctype="multipart/form-data" class="space-y-4">
-            @csrf
-            @method('PUT')
-
-            <div>
-                <label class="block text-xs font-semibold mb-1">Category Title <span class="text-rose-500">*</span></label>
-                <input type="text" id="edit_category_name" name="name" required class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#3A2F29] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500">
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold mb-1">Tagline</label>
-                <input type="text" id="edit_category_tagline" name="tagline" class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#3A2F29] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500">
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold mb-1">Banner Image</label>
-                <div class="p-3 rounded-2xl bg-[#FAF8F5] dark:bg-[#201815] border border-dashed border-[#DFD6CB] dark:border-[#382D27] flex items-center gap-3.5">
-                    <div class="w-14 h-14 rounded-xl overflow-hidden bg-espresso-950/10 dark:bg-black/40 border border-[#E0D7CB] dark:border-[#382D27] shrink-0 flex items-center justify-center">
-                        <img id="edit_category_preview" src="" alt="Preview" class="w-full h-full object-cover hidden">
-                        <i id="edit_category_preview_icon" data-lucide="image" class="w-6 h-6 text-gray-400"></i>
-                    </div>
-
-                    <div class="flex-1 min-w-0">
-                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-espresso-900 hover:bg-tan-600 text-white font-semibold text-xs cursor-pointer transition-colors shadow-2xs">
-                            <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-gold-400"></i>
-                            <span>Upload from Computer</span>
-                            <input type="file" id="edit_category_file" name="image_file" accept="image/*" class="hidden" onchange="previewEditCatImage(this)">
-                        </label>
-                        <p class="text-[10px] text-[#8F8379] mt-1 truncate" id="edit_category_file_name">
-                            PNG, JPG, WEBP up to 5MB
-                        </p>
-                    </div>
-                </div>
-
-                <div class="mt-2">
-                    <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-0.5">Or use Image URL / Path</label>
-                    <input type="text" id="edit_category_image" name="image" placeholder="/images/categories/cat-belts.jpg" oninput="previewEditCatUrl(this.value)" class="w-full px-3 py-1.5 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#3A2F29] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500 font-mono">
-                </div>
-            </div>
-
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#ECE6DE] dark:border-[#2C2420]">
-                <button type="button" onclick="document.getElementById('editCategoryModal').close()" class="px-4 py-2 rounded-xl text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                    Cancel
-                </button>
-                <button type="submit" class="px-5 py-2 rounded-xl bg-tan-600 hover:bg-espresso-900 text-white font-semibold text-xs shadow-md transition-colors border border-gold-400/20">
-                    Save Changes
-                </button>
-            </div>
-        </form>
-    </div>
-</dialog>
-
-@push('scripts')
-<script>
-function previewAddCatImage(input) {
-    if (input.files && input.files[0]) {
-        const file = input.files[0];
-        document.getElementById('add_category_file_name').textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = document.getElementById('add_category_preview');
-            img.src = e.target.result;
-            img.classList.remove('hidden');
-            document.getElementById('add_category_preview_icon').classList.add('hidden');
-        };
-        reader.readAsDataURL(file);
-    }
-}
-
-function previewAddCatUrl(url) {
-    const img = document.getElementById('add_category_preview');
-    const icon = document.getElementById('add_category_preview_icon');
-    if (url && url.trim().length > 0) {
-        img.src = url;
-        img.classList.remove('hidden');
-        icon.classList.add('hidden');
-    } else {
-        img.classList.add('hidden');
-        icon.classList.remove('hidden');
-    }
-}
-
-function previewEditCatImage(input) {
-    if (input.files && input.files[0]) {
-        const file = input.files[0];
-        document.getElementById('edit_category_file_name').textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = document.getElementById('edit_category_preview');
-            img.src = e.target.result;
-            img.classList.remove('hidden');
-            document.getElementById('edit_category_preview_icon').classList.add('hidden');
-        };
-        reader.readAsDataURL(file);
-    }
-}
-
-function previewEditCatUrl(url) {
-    const img = document.getElementById('edit_category_preview');
-    const icon = document.getElementById('edit_category_preview_icon');
-    if (url && url.trim().length > 0) {
-        img.src = url;
-        img.classList.remove('hidden');
-        icon.classList.add('hidden');
-    } else {
-        img.classList.add('hidden');
-        icon.classList.remove('hidden');
-    }
-}
-
-function openEditCategoryModal(category) {
-    document.getElementById('editCategoryForm').action = '/admin/categories/' + category.id;
-    document.getElementById('edit_category_name').value = category.name || '';
-    document.getElementById('edit_category_tagline').value = category.tagline || '';
-    document.getElementById('edit_category_image').value = category.image || '';
-    document.getElementById('edit_category_file').value = '';
-    document.getElementById('edit_category_file_name').textContent = 'PNG, JPG, WEBP up to 5MB';
-
-    const img = document.getElementById('edit_category_preview');
-    const icon = document.getElementById('edit_category_preview_icon');
-    if (category.image) {
-        img.src = category.image;
-        img.classList.remove('hidden');
-        icon.classList.add('hidden');
-    } else {
-        img.classList.add('hidden');
-        icon.classList.remove('hidden');
-    }
-
-    document.getElementById('editCategoryModal').showModal();
-    if (window.lucide) lucide.createIcons();
-}
-
-// Automatically open Add Category if URL hash is #add-category
-function checkCategoryHash() {
-    if (window.location.hash === '#add-category' || window.location.hash === '#addCategoryModal') {
-        window.scrollTo(0, 0);
-        const modal = document.getElementById('addCategoryModal');
-        if (modal) {
-            modal.showModal();
-            modal.addEventListener('close', () => {
-                if (window.location.hash === '#add-category' || window.location.hash === '#addCategoryModal') {
-                    history.replaceState(null, '', window.location.pathname);
-                }
-            }, { once: true });
-        }
-        if (window.lucide) lucide.createIcons();
-    }
-}
-document.addEventListener('DOMContentLoaded', checkCategoryHash);
-window.addEventListener('hashchange', checkCategoryHash);
-</script>
-@endpush
-
 @endsection
