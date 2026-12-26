@@ -88,7 +88,7 @@
             </div>
 
             <!-- Brand Logo (User's Real By Zunash Logo — Cleanly Adapted for Dark Hero & Light/Dark Navbar) -->
-            <div class="flex-shrink-0 flex items-center py-2">
+            <div class="flex-shrink-0 flex items-center pt-3 pb-2">
                 <a href="{{ route('home') }}" class="group inline-flex items-center transition-all duration-300 hover:opacity-95 focus:outline-none" aria-label="By Zunash Luxury Leather Home">
                     <!-- Radiant Gold Logo: Shown on Dark Transparent Hero OR in Dark Mode -->
                     <img 
