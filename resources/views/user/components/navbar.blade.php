@@ -87,23 +87,14 @@
                 </button>
             </div>
 
-            <!-- Brand Logo (User's Real By Zunash Logo — Cleanly Adapted for Dark Hero & Light/Dark Navbar) -->
-            <div class="flex-shrink-0 flex items-center pt-3 pb-2">
+            <!-- Brand Logo (User's Real By Zunash Logo — Always Visible on Hero & Scrolled Navbar) -->
+            <div class="flex-shrink-0 flex items-center py-2">
                 <a href="{{ route('home') }}" class="group inline-flex items-center transition-all duration-300 hover:opacity-95 focus:outline-none" aria-label="By Zunash Luxury Leather Home">
-                    <!-- Radiant Gold Logo: Shown on Dark Transparent Hero OR in Dark Mode -->
                     <img 
                         src="{{ asset('images/logo-transparent.png') }}" 
                         alt="By Zunash Luxury Leather" 
-                        class="{{ request()->routeIs('home') ? 'block' : 'hidden dark:block' }} h-12 sm:h-13 lg:h-14 w-auto max-w-[200px] sm:max-w-[230px] object-contain transition-transform duration-300 group-hover:scale-[1.03] drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
-                        :class="(isHome && !isScrolled) ? 'block' : 'hidden dark:block'"
-                        loading="eager"
-                    >
-                    <!-- Deep Bronze-Gold Logo: Shown on White Scrolled Navbar in Light Mode -->
-                    <img 
-                        src="{{ asset('images/logo-dark-bg.png') }}" 
-                        alt="By Zunash Luxury Leather" 
-                        class="{{ request()->routeIs('home') ? 'hidden' : 'block dark:hidden' }} h-12 sm:h-13 lg:h-14 w-auto max-w-[200px] sm:max-w-[230px] object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-                        :class="(isHome && !isScrolled) ? 'hidden' : 'block dark:hidden'"
+                        class="block h-11 sm:h-12 lg:h-13 w-auto max-w-[195px] sm:max-w-[220px] object-contain transition-all duration-300 group-hover:scale-[1.03]"
+                        :style="(isHome && !isScrolled) ? 'filter: drop-shadow(0 2px 10px rgba(0,0,0,0.65));' : 'filter: brightness(0.82) contrast(1.18);'"
                         loading="eager"
                     >
                 </a>
@@ -358,6 +349,7 @@
                     @click="$store.theme.toggle()" 
                     class="w-9 h-9 rounded-full hidden md:flex items-center justify-center transition-colors focus:outline-none cursor-pointer"
                     :class="(isHome && !isScrolled) ? 'text-white/95 hover:text-[#F0C978] hover:bg-white/10' : 'text-espresso-900 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold hover:bg-ivory-100 dark:hover:bg-white/10'"
+                    :style="(isHome && !isScrolled) ? 'color: #FFFFFF;' : ($store.theme.current === 'dark' ? 'color: #FAF7F2;' : 'color: #1C1410;')"
                     aria-label="Toggle light or dark theme"
                     :aria-label="$store.theme.current === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Atelier Theme'"
                     :title="$store.theme.current === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Atelier Theme'"
