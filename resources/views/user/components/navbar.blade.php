@@ -109,7 +109,7 @@
                 </a>
             </div>
 
-            <!-- Desktop Navigation Links (Clean MEN & WOMEN Mega-Dropdowns like Mehaaj) -->
+            <!-- Desktop Navigation Links (100% Dynamic from Database Categories & Subcategories) -->
             @php
                 $navCategories = \App\Models\Category::with([
                     'subcategories' => function($q) {
@@ -118,43 +118,10 @@
                     'products' => function($q) {
                         $q->orderByDesc('is_bestseller')->latest()->take(1);
                     }
-                ])->withCount('products')->orderBy('sort_order')->orderBy('id')->get();
-
-                $menSlugs = ['leather-belts', 'belts', 'wallets', 'travel-duffles', 'accessories'];
-                $womenSlugs = ['handbags', 'cowhide-edit', 'accessories', 'travel-duffles'];
-
-                $menCats = $navCategories->filter(fn($c) => in_array($c->slug, $menSlugs))->values();
-                $womenCats = $navCategories->filter(fn($c) => in_array($c->slug, $womenSlugs))->values();
-
-                if ($menCats->isEmpty()) { $menCats = $navCategories->take(3); }
-                if ($womenCats->isEmpty()) { $womenCats = $navCategories->slice(2, 3); }
-
-                $menFeatured = $menCats->flatMap->products->first();
-                $womenFeatured = $womenCats->flatMap->products->first();
-
-                $navGroups = [
-                    [
-                        'label' => 'Men',
-                        'url' => route('category', $menCats->first()?->slug ?? 'leather-belts'),
-                        'active' => in_array(request()->segment(2), $menSlugs) || in_array(request('category'), $menSlugs),
-                        'cats' => $menCats,
-                        'featured' => $menFeatured,
-                        'count' => $menCats->sum('products_count'),
-                        'tagline' => 'Full-grain belts, slim wallets & travel essentials handcrafted in Lahore.',
-                    ],
-                    [
-                        'label' => 'Women',
-                        'url' => route('category', $womenCats->first()?->slug ?? 'handbags'),
-                        'active' => in_array(request()->segment(2), $womenSlugs) || in_array(request('category'), $womenSlugs),
-                        'cats' => $womenCats,
-                        'featured' => $womenFeatured,
-                        'count' => $womenCats->sum('products_count'),
-                        'tagline' => 'Structured leather handbags, totes & signature cowhide editions.',
-                    ],
-                ];
+                ])->withCount('products')->orderBy('sort_order')->orderBy('id')->take(5)->get();
             @endphp
             <nav class="hidden lg:flex items-center gap-6 xl:gap-7 whitespace-nowrap">
-                @foreach($navGroups as $grp)
+                @foreach($navCategories as $navCat)
                     <div
                         x-data="{ open: false }"
                         @mouseenter="open = true"
@@ -162,117 +129,121 @@
                         class="relative"
                     >
                         <a
-                            href="{{ $grp['url'] }}"
+                            href="{{ route('category', $navCat->slug) }}"
                             class="text-sm xl:text-[15px] uppercase tracking-[0.14em] font-medium py-5 inline-flex items-center gap-1 transition-colors duration-200"
                             :class="(isHome && !isScrolled)
-                                ? '{{ $grp['active'] ? 'text-[#F0C978] font-semibold drop-shadow-sm' : 'text-white/95 hover:text-[#F0C978] drop-shadow-sm' }}'
-                                : '{{ $grp['active'] ? 'text-gold-600 dark:text-gold-400 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-espresso-950 dark:hover:text-[#F0C978]' }}'"
+                                ? '{{ request()->is('category/' . $navCat->slug) || request('category') === $navCat->slug ? 'text-[#F0C978] font-semibold drop-shadow-sm' : 'text-white/95 hover:text-[#F0C978] drop-shadow-sm' }}'
+                                : '{{ request()->is('category/' . $navCat->slug) || request('category') === $navCat->slug ? 'text-gold-600 dark:text-gold-400 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-espresso-950 dark:hover:text-[#F0C978]' }}'"
                         >
-                            <span>{{ $grp['label'] }}</span>
-                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                            <span>{{ $navCat->name }}</span>
+                            @if($navCat->subcategories->isNotEmpty())
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+                            @endif
                         </a>
 
-                        @php
-                            $featuredProd = $grp['featured'];
-                            $featuredImg = $featuredProd && !empty($featuredProd->image)
-                                ? asset(ltrim($featuredProd->image, '/'))
-                                : asset('images/brand/artisan-craft.jpg');
-                            $featuredTitle = $featuredProd ? $featuredProd->name : ($grp['label'] . "'s Signature Edit");
-                            $featuredSub = $featuredProd && !empty($featuredProd->short_description)
-                                ? strip_tags($featuredProd->short_description)
-                                : $grp['tagline'];
-                            $featuredUrl = $featuredProd ? route('product.details', $featuredProd->slug) : $grp['url'];
-                        @endphp
-                        <div
-                            x-show="open"
-                            x-cloak
-                            x-transition:enter="transition ease-out duration-200"
-                            x-transition:enter-start="opacity-0 translate-y-2 scale-95"
-                            x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-                            x-transition:leave="transition ease-in duration-150"
-                            x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-                            x-transition:leave-end="opacity-0 translate-y-1 scale-95"
-                            class="absolute left-0 top-full rounded-2xl shadow-2xl border overflow-hidden z-50 whitespace-normal"
-                            style="width: 680px; max-width: 92vw; background: #FCF9F4; border-color: #E5DDD0; color: #1A0408;"
-                        >
-                            <div style="display: grid; grid-template-columns: 1.35fr 1fr;">
-                                <!-- Left Column: Explore Categories -->
-                                <div class="p-6" style="min-width: 0;">
-                                    <div class="text-[11px] uppercase tracking-[0.18em] font-semibold mb-4" style="color: #8C7A6B;">
-                                        Explore {{ $grp['label'] }}'s Collection
+                        @if($navCat->subcategories->isNotEmpty())
+                            @php
+                                $featuredProd = $navCat->products->first();
+                                $featuredImg = $featuredProd && !empty($featuredProd->image)
+                                    ? asset(ltrim($featuredProd->image, '/'))
+                                    : ($navCat->image ? asset(ltrim($navCat->image, '/')) : asset('images/brand/artisan-craft.jpg'));
+                                $featuredTitle = $featuredProd ? $featuredProd->name : ($navCat->name . ' Signature Edit');
+                                $featuredSub = $featuredProd && !empty($featuredProd->short_description)
+                                    ? strip_tags($featuredProd->short_description)
+                                    : ($navCat->tagline ?: 'Handcrafted in Lahore from 100% pure full-grain leather.');
+                                $featuredUrl = $featuredProd ? route('product.details', $featuredProd->slug) : route('category', $navCat->slug);
+                            @endphp
+                            <div
+                                x-show="open"
+                                x-cloak
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+                                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                x-transition:leave="transition ease-in duration-150"
+                                x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                                x-transition:leave-end="opacity-0 translate-y-1 scale-95"
+                                class="absolute left-0 top-full rounded-2xl shadow-2xl border overflow-hidden z-50 whitespace-normal"
+                                style="width: 680px; max-width: 92vw; background: #FCF9F4; border-color: #E5DDD0; color: #1A0408;"
+                            >
+                                <div style="display: grid; grid-template-columns: 1.35fr 1fr;">
+                                    <!-- Left Column: Explore Subcategories -->
+                                    <div class="p-6" style="min-width: 0;">
+                                        <div class="text-[11px] uppercase tracking-[0.18em] font-semibold mb-4" style="color: #8C7A6B;">
+                                            Explore {{ $navCat->name }}
+                                        </div>
+                                        <div class="divide-y" style="border-color: #ECE5DA;">
+                                            @foreach($navCat->subcategories as $sub)
+                                                @php
+                                                    $subThumb = !empty($sub->image) ? asset(ltrim($sub->image, '/')) : ($navCat->image ? asset(ltrim($navCat->image, '/')) : asset('images/brand/artisan-craft.jpg'));
+                                                @endphp
+                                                <a
+                                                    href="{{ route('shop', ['category' => $navCat->slug, 'subcategory' => $sub->slug]) }}"
+                                                    class="group/item flex items-center gap-3.5 py-3 px-2 -mx-2 rounded-xl hover:bg-[#F3ECE1]/70 transition-all duration-200"
+                                                    style="color: #1A0408;"
+                                                >
+                                                    <div class="rounded-xl overflow-hidden shrink-0 border border-stone-200 bg-stone-100" style="width: 50px; height: 50px;">
+                                                        <img
+                                                            src="{{ $subThumb }}"
+                                                            alt="{{ $sub->name }}"
+                                                            class="w-full h-full object-cover transition-transform duration-500 group-hover/item:scale-110"
+                                                        >
+                                                    </div>
+                                                    <div class="min-w-0 flex-1">
+                                                        <div class="font-semibold leading-snug truncate" style="font-size: 15px; color: #1A0408;">
+                                                            {{ $sub->name }}
+                                                        </div>
+                                                        <div class="text-xs truncate mt-0.5" style="color: #6E6259;">
+                                                            {{ $sub->description ? \Illuminate\Support\Str::limit($sub->description, 32) : $navCat->name . ' Edition' }} ({{ $sub->products_count }} {{ \Illuminate\Support\Str::plural('item', $sub->products_count) }})
+                                                        </div>
+                                                    </div>
+                                                    <i data-lucide="arrow-right" class="w-4 h-4 shrink-0 transition-transform duration-200 group-hover/item:translate-x-1" style="color: #8C6D46;"></i>
+                                                </a>
+                                            @endforeach
+                                        </div>
                                     </div>
-                                    <div class="divide-y" style="border-color: #ECE5DA;">
-                                        @foreach($grp['cats'] as $catItem)
-                                            @php
-                                                $catThumb = !empty($catItem->image) ? asset(ltrim($catItem->image, '/')) : asset('images/brand/artisan-craft.jpg');
-                                            @endphp
-                                            <a
-                                                href="{{ route('category', $catItem->slug) }}"
-                                                class="group/item flex items-center gap-3.5 py-3 px-2 -mx-2 rounded-xl hover:bg-[#F3ECE1]/70 transition-all duration-200"
-                                                style="color: #1A0408;"
-                                            >
-                                                <div class="rounded-xl overflow-hidden shrink-0 border border-stone-200 bg-stone-100" style="width: 50px; height: 50px;">
+
+                                    <!-- Right Column: Atelier Favorite -->
+                                    <div class="p-6 border-l flex flex-col justify-between" style="min-width: 0; border-color: #ECE5DA; background: #FAF6EE;">
+                                        <div>
+                                            <div class="text-[11px] uppercase tracking-[0.18em] font-semibold mb-4" style="color: #8C7A6B;">
+                                                Atelier Favorite
+                                            </div>
+                                            <a href="{{ $featuredUrl }}" class="group/feat block">
+                                                <div class="rounded-xl overflow-hidden bg-stone-200 mb-3.5 border border-stone-200/80" style="width: 100%; height: 185px;">
                                                     <img
-                                                        src="{{ $catThumb }}"
-                                                        alt="{{ $catItem->name }}"
-                                                        class="w-full h-full object-cover transition-transform duration-500 group-hover/item:scale-110"
+                                                        src="{{ $featuredImg }}"
+                                                        alt="{{ $featuredTitle }}"
+                                                        class="w-full h-full object-cover transition-transform duration-500 group-hover/feat:scale-105"
                                                     >
                                                 </div>
-                                                <div class="min-w-0 flex-1">
-                                                    <div class="font-semibold leading-snug truncate" style="font-size: 15px; color: #1A0408;">
-                                                        {{ $catItem->name }}
-                                                    </div>
-                                                    <div class="text-xs truncate mt-0.5" style="color: #6E6259;">
-                                                        {{ $catItem->tagline ? \Illuminate\Support\Str::limit($catItem->tagline, 34) : 'Handcrafted Full-Grain Leather' }} ({{ $catItem->products_count }} {{ \Illuminate\Support\Str::plural('item', $catItem->products_count) }})
-                                                    </div>
+                                                <div class="font-semibold leading-snug mb-1" style="font-size: 15px; color: #1A0408;">
+                                                    {{ $featuredTitle }}
                                                 </div>
-                                                <i data-lucide="arrow-right" class="w-4 h-4 shrink-0 transition-transform duration-200 group-hover/item:translate-x-1" style="color: #8C6D46;"></i>
+                                                <p class="text-xs leading-relaxed line-clamp-2 mb-3" style="color: #6E6259;">
+                                                    {{ $featuredSub }}
+                                                </p>
+                                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold" style="color: #7A542E;">
+                                                    <span>Shop the Collection</span>
+                                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover/feat:translate-x-1"></i>
+                                                </span>
                                             </a>
-                                        @endforeach
-                                    </div>
-                                </div>
-
-                                <!-- Right Column: Atelier Favorite -->
-                                <div class="p-6 border-l flex flex-col justify-between" style="min-width: 0; border-color: #ECE5DA; background: #FAF6EE;">
-                                    <div>
-                                        <div class="text-[11px] uppercase tracking-[0.18em] font-semibold mb-4" style="color: #8C7A6B;">
-                                            Atelier Favorite
                                         </div>
-                                        <a href="{{ $featuredUrl }}" class="group/feat block">
-                                            <div class="rounded-xl overflow-hidden bg-stone-200 mb-3.5 border border-stone-200/80" style="width: 100%; height: 185px;">
-                                                <img
-                                                    src="{{ $featuredImg }}"
-                                                    alt="{{ $featuredTitle }}"
-                                                    class="w-full h-full object-cover transition-transform duration-500 group-hover/feat:scale-105"
-                                                >
-                                            </div>
-                                            <div class="font-semibold leading-snug mb-1" style="font-size: 15px; color: #1A0408;">
-                                                {{ $featuredTitle }}
-                                            </div>
-                                            <p class="text-xs leading-relaxed line-clamp-2 mb-3" style="color: #6E6259;">
-                                                {{ $featuredSub }}
-                                            </p>
-                                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold" style="color: #7A542E;">
-                                                <span>Shop the Collection</span>
-                                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform group-hover/feat:translate-x-1"></i>
-                                            </span>
-                                        </a>
                                     </div>
                                 </div>
-                            </div>
 
-                            <!-- Bottom Full-Width Warm Sand Footer -->
-                            <div class="px-6 py-3.5 border-t text-center" style="border-color: #ECE5DA; background: #F3ECE1;">
-                                <a
-                                    href="{{ $grp['url'] }}"
-                                    class="inline-flex items-center justify-center gap-2 text-xs font-semibold tracking-wide group/all"
-                                    style="color: #5C3A21;"
-                                >
-                                    <span>Explore All {{ $grp['label'] }}'s Handcrafted Creations ({{ $grp['count'] }} {{ \Illuminate\Support\Str::plural('Item', $grp['count']) }})</span>
-                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/all:translate-x-1"></i>
-                                </a>
+                                <!-- Bottom Full-Width Warm Sand Footer -->
+                                <div class="px-6 py-3.5 border-t text-center" style="border-color: #ECE5DA; background: #F3ECE1;">
+                                    <a
+                                        href="{{ route('category', $navCat->slug) }}"
+                                        class="inline-flex items-center justify-center gap-2 text-xs font-semibold tracking-wide group/all"
+                                        style="color: #5C3A21;"
+                                    >
+                                        <span>Explore All {{ $navCat->name }} Handcrafted Creations ({{ $navCat->products_count }} {{ \Illuminate\Support\Str::plural('Item', $navCat->products_count) }})</span>
+                                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 transition-transform duration-200 group-hover/all:translate-x-1"></i>
+                                    </a>
+                                </div>
                             </div>
-                        </div>
+                        @endif
                     </div>
                 @endforeach
 

@@ -408,38 +408,32 @@
                     Signature Collections
                 </h2>
 
-                <div class="inline-flex items-center gap-1 p-1 rounded-full bg-black/35 border border-white/15 backdrop-blur-md">
-                    <button
-                        type="button"
-                        @click="setTab('men')"
-                        class="px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.16em] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap"
-                        :style="activeTab === 'men'
-                            ? 'background: #E5C287; color: #180205;'
-                            : 'color: rgba(255,255,255,0.82);'"
-                    >
-                        Men
-                    </button>
-                    <button
-                        type="button"
-                        @click="setTab('women')"
-                        class="px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.16em] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap"
-                        :style="activeTab === 'women'
-                            ? 'background: #E5C287; color: #180205;'
-                            : 'color: rgba(255,255,255,0.82);'"
-                    >
-                        Women
-                    </button>
-                    <button
-                        type="button"
-                        @click="setTab('all')"
-                        class="px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.16em] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap"
-                        :style="activeTab === 'all'
-                            ? 'background: #E5C287; color: #180205;'
-                            : 'color: rgba(255,255,255,0.82);'"
-                    >
-                        All
-                    </button>
-                </div>
+                @if(!empty($categories))
+                    <div class="inline-flex items-center gap-1 p-1 rounded-full bg-black/35 border border-white/15 backdrop-blur-md">
+                        @foreach($categories as $catSlug => $catItem)
+                            <button
+                                type="button"
+                                @click="setTab('{{ $catSlug }}')"
+                                class="px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.16em] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap"
+                                :style="activeTab === '{{ $catSlug }}'
+                                    ? 'background: #E5C287; color: #180205;'
+                                    : 'color: rgba(255,255,255,0.82);'"
+                            >
+                                {{ $catItem['name'] }}
+                            </button>
+                        @endforeach
+                        <button
+                            type="button"
+                            @click="setTab('all')"
+                            class="px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.16em] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap"
+                            :style="activeTab === 'all'
+                                ? 'background: #E5C287; color: #180205;'
+                                : 'color: rgba(255,255,255,0.82);'"
+                        >
+                            All
+                        </button>
+                    </div>
+                @endif
             </div>
 
             <!-- Header Actions: View All Catalog & Navigation Arrows -->
@@ -476,13 +470,9 @@
         </div>
 
         @php
-            $menSlugs = ['leather-belts', 'belts', 'wallets', 'travel-duffles', 'accessories'];
-            $womenSlugs = ['handbags', 'cowhide-edit', 'accessories', 'travel-duffles'];
             $collectionCards = collect();
 
             foreach ($categories as $catSlug => $catData) {
-                $inMen = in_array($catSlug, $menSlugs);
-                $inWomen = in_array($catSlug, $womenSlugs);
                 $catSubs = isset($subcategories) ? $subcategories->filter(fn($s) => ($s->category?->slug ?? '') === $catSlug) : collect();
 
                 if ($catSubs->isNotEmpty()) {
@@ -493,19 +483,17 @@
                             'description' => $sub->description ?: ($catData['tagline'] ?? ''),
                             'image' => !empty($sub->image) ? $sub->image : ($catData['image'] ?? 'images/brand/artisan-craft.jpg'),
                             'url' => route('shop', ['category' => $catSlug, 'subcategory' => $sub->slug]),
-                            'men' => $inMen,
-                            'women' => $inWomen,
+                            'cat_slug' => $catSlug,
                         ]);
                     }
                 } else {
                     $collectionCards->push([
                         'title' => $catData['name'],
-                        'badge' => $inWomen && !$inMen ? 'Women' : ($inMen && !$inWomen ? 'Men' : 'Unisex'),
+                        'badge' => $catData['name'],
                         'description' => $catData['tagline'] ?? 'Handcrafted full-grain leather.',
                         'image' => $catData['image'] ?? 'images/brand/artisan-craft.jpg',
                         'url' => route('category', $catSlug),
-                        'men' => $inMen,
-                        'women' => $inWomen,
+                        'cat_slug' => $catSlug,
                     ]);
                 }
             }
@@ -520,7 +508,7 @@
                 @foreach($collectionCards as $card)
                     <a 
                         href="{{ $card['url'] }}" 
-                        x-show="activeTab === 'all' || (activeTab === 'men' && {{ $card['men'] ? 'true' : 'false' }}) || (activeTab === 'women' && {{ $card['women'] ? 'true' : 'false' }})"
+                        x-show="activeTab === 'all' || activeTab === '{{ $card['cat_slug'] }}'"
                         x-data="{
                             rotX: 0,
                             rotY: 0,
