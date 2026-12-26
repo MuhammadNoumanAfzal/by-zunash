@@ -458,11 +458,14 @@
          SECTION 5: THE VISUAL ATELIER GALLERY (100% REAL DB PRODUCTS — ZERO DUMMY)
          ========================================================================= -->
     @php
-        $galleryProducts = \App\Models\Product::with('category')
-            ->where('is_active', true)
-            ->latest()
-            ->take(3)
-            ->get();
+        try {
+            $galleryProducts = \App\Models\Product::with('category')
+                ->latest()
+                ->take(3)
+                ->get();
+        } catch (\Throwable $e) {
+            $galleryProducts = collect();
+        }
     @endphp
     @if($galleryProducts->count() > 0)
     <div class="bg-[#120B08] py-12 sm:py-16 text-ivory border-t border-white/10">
