@@ -455,8 +455,16 @@
 
 
     <!-- =========================================================================
-         SECTION 5: THE VISUAL ATELIER GALLERY (Deep Midnight Dark Section)
+         SECTION 5: THE VISUAL ATELIER GALLERY (100% REAL DB PRODUCTS — ZERO DUMMY)
          ========================================================================= -->
+    @php
+        $galleryProducts = \App\Models\Product::with('category')
+            ->where('is_active', true)
+            ->latest()
+            ->take(3)
+            ->get();
+    @endphp
+    @if($galleryProducts->count() > 0)
     <div class="bg-[#120B08] py-12 sm:py-16 text-ivory border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
@@ -476,58 +484,36 @@
                 </a>
             </div>
 
-            <!-- 3 Editorial Photos Grid (Compact Aspect Ratio) -->
+            <!-- Real DB Products Grid -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                
-                <!-- Photo 1: Belts on stone -->
-                <div class="group relative rounded-xl overflow-hidden aspect-[4/4.2] bg-espresso-900 border border-white/10 shadow-luxury">
-                    <img 
-                        src="{{ asset('images/hero/slide-belt.jpg') }}" 
-                        alt="By Zunash Hand-Burnished Leather Belts" 
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    >
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
-                    <div class="absolute bottom-4 left-4 right-4">
-                        <span class="text-[9px] uppercase tracking-widest text-gold font-bold">Bespoke Belts</span>
-                        <h4 class="font-serif text-base font-bold text-white mt-0.5">The Royal Reversible Suite</h4>
-                        <p class="text-[11px] text-ivory-300 font-light mt-0.5">Swivel antique brass buckle with dual-tone full-grain calfskin.</p>
-                    </div>
-                </div>
-
-                <!-- Photo 2: Bags on stone -->
-                <div class="group relative rounded-xl overflow-hidden aspect-[4/4.2] bg-espresso-900 border border-white/10 shadow-luxury">
-                    <img 
-                        src="{{ asset('images/hero/slide-bag.jpg') }}" 
-                        alt="By Zunash Handcrafted Structured Bags" 
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    >
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
-                    <div class="absolute bottom-4 left-4 right-4">
-                        <span class="text-[9px] uppercase tracking-widest text-gold font-bold">Heirloom Handbags</span>
-                        <h4 class="font-serif text-base font-bold text-white mt-0.5">Architectural Carryalls</h4>
-                        <p class="text-[11px] text-ivory-300 font-light mt-0.5">Rolled leather handles, reinforced brass base studs, and suede lining.</p>
-                    </div>
-                </div>
-
-                <!-- Photo 3: Wallets on stone -->
-                <div class="group relative rounded-xl overflow-hidden aspect-[4/4.2] bg-espresso-900 border border-white/10 shadow-luxury">
-                    <img 
-                        src="{{ asset('images/hero/slide-wallet.jpg') }}" 
-                        alt="By Zunash Bifold Wallets & Cardholders" 
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    >
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
-                    <div class="absolute bottom-4 left-4 right-4">
-                        <span class="text-[9px] uppercase tracking-widest text-gold font-bold">Everyday Essentials</span>
-                        <h4 class="font-serif text-base font-bold text-white mt-0.5">Calibrated PKR Bifolds</h4>
-                        <p class="text-[11px] text-ivory-300 font-light mt-0.5">Precision slots designed for Pakistani currency and RFID protection.</p>
-                    </div>
-                </div>
-
+                @foreach($galleryProducts as $gp)
+                    @php
+                        $gpImg = !empty($gp->image) ? asset(ltrim($gp->image, '/')) : '';
+                    @endphp
+                    <a href="{{ route('product.details', $gp->slug) }}" class="group relative rounded-xl overflow-hidden aspect-[4/4.2] bg-espresso-900 border border-white/10 shadow-luxury block">
+                        @if($gpImg)
+                            <img 
+                                src="{{ $gpImg }}" 
+                                alt="{{ $gp->name }}" 
+                                loading="lazy"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            >
+                        @endif
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 right-4">
+                            @if($gp->category)
+                                <span class="text-[10px] uppercase tracking-widest text-gold font-bold">{{ $gp->category->name }}</span>
+                            @endif
+                            <h4 class="font-serif text-base font-bold text-white mt-0.5 line-clamp-1">{{ $gp->name }}</h4>
+                            <p class="text-xs text-ivory-300 font-medium mt-0.5">PKR {{ number_format($gp->price) }}</p>
+                        </div>
+                    </a>
+                @endforeach
             </div>
 
         </div>
     </div>
+    @endif
 
 
     <!-- =========================================================================
