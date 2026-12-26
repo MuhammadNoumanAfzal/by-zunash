@@ -507,9 +507,9 @@
                         @mousemove="onMove($event)"
                         @mouseleave="onLeave()"
                         :style="isHovering 
-                            ? `transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-8px) scale(1.025); transition: transform 0.12s ease-out, box-shadow 0.25s ease; will-change: transform;` 
-                            : 'transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; will-change: transform;'"
-                        class="snap-start flex-shrink-0 w-[230px] sm:w-[255px] md:w-[270px] lg:w-[calc(25%-15px)] h-[310px] sm:h-[330px] rounded-2xl overflow-hidden relative shadow-lg hover:shadow-2xl group bg-espresso-950 flex flex-col justify-between p-5 text-white"
+                            ? `height: 360px; transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-8px) scale(1.025); transition: transform 0.12s ease-out, box-shadow 0.25s ease; will-change: transform;` 
+                            : 'height: 360px; transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; will-change: transform;'"
+                        class="snap-start flex-shrink-0 w-[250px] sm:w-[270px] md:w-[285px] lg:w-[calc(25%-15px)] rounded-2xl overflow-hidden relative shadow-lg hover:shadow-2xl group bg-espresso-950 flex flex-col justify-between p-5 text-white"
                     >
                         <img 
                             src="{{ asset(ltrim($subImg, '/')) }}" 
@@ -530,9 +530,6 @@
                                     {{ $sub->category->name }}
                                 </span>
                             @endif
-                            <span class="w-7 h-7 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-sm ml-auto">
-                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-white"></i>
-                            </span>
                         </div>
 
                         <div class="relative z-20">
@@ -579,16 +576,16 @@
                     @mousemove="onMove($event)"
                     @mouseleave="onLeave()"
                     :style="isHovering 
-                        ? `transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-8px) scale(1.025); transition: transform 0.12s ease-out, box-shadow 0.25s ease; will-change: transform;` 
-                        : 'transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; will-change: transform;'"
-                    class="snap-start flex-shrink-0 w-[230px] sm:w-[255px] md:w-[270px] lg:w-[calc(25%-15px)] h-[310px] sm:h-[330px] rounded-2xl overflow-hidden relative shadow-md hover:shadow-2xl border border-gold/30 group bg-gradient-to-br from-espresso-950 via-[#1c120c] to-black flex flex-col justify-between p-5 text-white"
+                        ? `height: 360px; transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-8px) scale(1.025); transition: transform 0.12s ease-out, box-shadow 0.25s ease; will-change: transform;` 
+                        : 'height: 360px; transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; will-change: transform;'"
+                    class="snap-start flex-shrink-0 w-[250px] sm:w-[270px] md:w-[285px] lg:w-[calc(25%-15px)] rounded-2xl overflow-hidden relative shadow-md hover:shadow-2xl border border-gold/30 group bg-gradient-to-br from-espresso-950 via-[#1c120c] to-black flex flex-col justify-between p-5 text-white"
                 >
                     <div class="absolute -top-16 -right-16 w-36 h-36 bg-gold/15 rounded-full blur-2xl pointer-events-none"></div>
                     <div class="absolute -bottom-16 -left-16 w-36 h-36 bg-amber-700/20 rounded-full blur-2xl pointer-events-none"></div>
 
                     <div class="relative z-10">
                         <div class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-center text-gold mb-2.5 group-hover:scale-110 transition-transform">
-                            <i data-lucide="compass" class="w-4 h-4"></i>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
                         </div>
                         <span class="text-gold-300 text-[10px] uppercase tracking-widest font-mono">Curated Archive</span>
                         <h3 class="font-serif text-lg sm:text-xl font-bold text-white mt-1 mb-1 group-hover:text-gold transition-colors">
