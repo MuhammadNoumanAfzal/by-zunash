@@ -338,7 +338,7 @@
         canScrollNext: true,
         autoPlayTimer: null,
         isHovered: false,
-        activeTab: 'all',
+        activeTab: '{{ collect($categories)->keys()->first() ?? "all" }}',
         init() {
             this.scrollContainer = this.$refs.slider;
             this.updateScrollState();
@@ -469,46 +469,20 @@
             </div>
         </div>
 
-        @php
-            $collectionCards = collect();
-
-            foreach ($categories as $catSlug => $catData) {
-                $catSubs = isset($subcategories) ? $subcategories->filter(fn($s) => ($s->category?->slug ?? '') === $catSlug) : collect();
-
-                if ($catSubs->isNotEmpty()) {
-                    foreach ($catSubs as $sub) {
-                        $collectionCards->push([
-                            'title' => $sub->name,
-                            'badge' => $catData['name'],
-                            'description' => $sub->description ?: ($catData['tagline'] ?? ''),
-                            'image' => !empty($sub->image) ? $sub->image : ($catData['image'] ?? 'images/brand/artisan-craft.jpg'),
-                            'url' => route('shop', ['category' => $catSlug, 'subcategory' => $sub->slug]),
-                            'cat_slug' => $catSlug,
-                        ]);
-                    }
-                } else {
-                    $collectionCards->push([
-                        'title' => $catData['name'],
-                        'badge' => $catData['name'],
-                        'description' => $catData['tagline'] ?? 'Handcrafted full-grain leather.',
-                        'image' => $catData['image'] ?? 'images/brand/artisan-craft.jpg',
-                        'url' => route('category', $catSlug),
-                        'cat_slug' => $catSlug,
-                    ]);
-                }
-            }
-        @endphp
-
-        <!-- Slider Track with 3D Tilt Effect on Every Card -->
+        <!-- Slider Track with 3D Tilt Effect on Every Card (Subcategories Only — Exact Mehaaj Look) -->
         <div class="relative">
             <div 
                 x-ref="slider"
-                class="flex items-stretch gap-4 sm:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory hide-scrollbar pb-3 pt-2 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+                class="flex items-stretch gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory hide-scrollbar pb-3 pt-2 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
             >
-                @foreach($collectionCards as $card)
+                @foreach($subcategories ?? [] as $sub)
+                    @php
+                        $subImg = !empty($sub->image) ? $sub->image : ($sub->category?->image ?: 'images/brand/artisan-craft.jpg');
+                        $subCatSlug = $sub->category?->slug ?? 'all';
+                    @endphp
                     <a 
-                        href="{{ $card['url'] }}" 
-                        x-show="activeTab === 'all' || activeTab === '{{ $card['cat_slug'] }}'"
+                        href="{{ route('shop', ['category' => $subCatSlug, 'subcategory' => $sub->slug]) }}" 
+                        x-show="activeTab === 'all' || activeTab === '{{ $subCatSlug }}'"
                         x-data="{
                             rotX: 0,
                             rotY: 0,
@@ -535,11 +509,11 @@
                         :style="isHovering 
                             ? `transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-8px) scale(1.025); transition: transform 0.12s ease-out, box-shadow 0.25s ease; will-change: transform;` 
                             : 'transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; will-change: transform;'"
-                        class="snap-start flex-shrink-0 w-[220px] sm:w-[240px] md:w-[260px] lg:w-[calc(25%-15px)] h-[280px] sm:h-[300px] lg:h-[310px] rounded-2xl overflow-hidden relative shadow-lg hover:shadow-2xl group bg-espresso-950 flex flex-col justify-between p-4 sm:p-5 text-white"
+                        class="snap-start flex-shrink-0 w-[230px] sm:w-[255px] md:w-[270px] lg:w-[calc(25%-15px)] h-[310px] sm:h-[330px] rounded-2xl overflow-hidden relative shadow-lg hover:shadow-2xl group bg-espresso-950 flex flex-col justify-between p-5 text-white"
                     >
                         <img 
-                            src="{{ asset(ltrim($card['image'], '/')) }}" 
-                            alt="{{ $card['title'] }}" 
+                            src="{{ asset(ltrim($subImg, '/')) }}" 
+                            alt="{{ $sub->name }}" 
                             width="400"
                             height="500"
                             loading="lazy"
@@ -548,27 +522,29 @@
                             class="absolute inset-0 w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-105"
                         >
 
-                        <div class="absolute inset-0 z-10 pointer-events-none" style="background: linear-gradient(to top, rgba(12, 7, 4, 0.92) 0%, rgba(12, 7, 4, 0.45) 45%, rgba(12, 7, 4, 0.12) 100%);"></div>
+                        <div class="absolute inset-0 z-10 pointer-events-none" style="background: linear-gradient(to top, rgba(12, 7, 4, 0.92) 0%, rgba(12, 7, 4, 0.42) 45%, rgba(12, 7, 4, 0.08) 100%);"></div>
 
                         <div class="relative z-20 flex items-center justify-between w-full">
-                            <span class="px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.18em] font-semibold backdrop-blur-md shadow-sm" style="background: rgba(20, 12, 8, 0.80); color: #F0C978; border: 1px solid rgba(229, 194, 135, 0.45);">
-                                {{ $card['badge'] }}
-                            </span>
+                            @if($sub->category)
+                                <span class="px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.18em] font-semibold backdrop-blur-md shadow-sm" style="background: rgba(20, 12, 8, 0.80); color: #F0C978; border: 1px solid rgba(229, 194, 135, 0.45);">
+                                    {{ $sub->category->name }}
+                                </span>
+                            @endif
                             <span class="w-7 h-7 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-sm ml-auto">
                                 <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-white"></i>
                             </span>
                         </div>
 
                         <div class="relative z-20">
-                            <h3 class="font-serif text-lg sm:text-xl font-medium text-white group-hover:text-gold-300 transition-colors duration-200 leading-tight mb-1">
-                                {{ $card['title'] }}
+                            <h3 class="font-serif text-xl font-medium text-white group-hover:text-gold-300 transition-colors duration-200 leading-tight mb-1">
+                                {{ $sub->name }}
                             </h3>
-                            @if(!empty($card['description']))
+                            @if($sub->description)
                                 <p class="text-xs text-ivory-200/85 font-light line-clamp-1 leading-snug">
-                                    {{ $card['description'] }}
+                                    {{ $sub->description }}
                                 </p>
                             @endif
-                            <div class="mt-2.5 pt-2.5 border-t border-white/15 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-300 group-hover:text-white transition-colors">
+                            <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-300 group-hover:text-white transition-colors">
                                 <span>Discover Edition</span>
                                 <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-gold-400 transition-transform group-hover:translate-x-1"></i>
                             </div>
@@ -605,7 +581,7 @@
                     :style="isHovering 
                         ? `transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-8px) scale(1.025); transition: transform 0.12s ease-out, box-shadow 0.25s ease; will-change: transform;` 
                         : 'transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; will-change: transform;'"
-                    class="snap-start flex-shrink-0 w-[220px] sm:w-[240px] md:w-[260px] lg:w-[calc(25%-15px)] h-[280px] sm:h-[300px] lg:h-[310px] rounded-2xl overflow-hidden relative shadow-md hover:shadow-2xl border border-gold/30 group bg-gradient-to-br from-espresso-950 via-[#1c120c] to-black flex flex-col justify-between p-4 sm:p-5 text-white"
+                    class="snap-start flex-shrink-0 w-[230px] sm:w-[255px] md:w-[270px] lg:w-[calc(25%-15px)] h-[310px] sm:h-[330px] rounded-2xl overflow-hidden relative shadow-md hover:shadow-2xl border border-gold/30 group bg-gradient-to-br from-espresso-950 via-[#1c120c] to-black flex flex-col justify-between p-5 text-white"
                 >
                     <div class="absolute -top-16 -right-16 w-36 h-36 bg-gold/15 rounded-full blur-2xl pointer-events-none"></div>
                     <div class="absolute -bottom-16 -left-16 w-36 h-36 bg-amber-700/20 rounded-full blur-2xl pointer-events-none"></div>
