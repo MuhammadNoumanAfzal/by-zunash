@@ -115,9 +115,14 @@
             fetchpriority="high"
             loading="eager"
             decoding="sync"
-            class="absolute inset-0 w-full h-full object-cover"
+            class="zunash-hero-img absolute inset-0 w-full h-full object-cover"
             style="object-position: center 15%;"
         >
+        <style>
+            @media (max-width: 767px) {
+                .zunash-hero-img { object-position: 78% 18% !important; }
+            }
+        </style>
         
         <!-- Rich Left-to-Right Editorial Scrim -->
         <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(14, 8, 5, 0.88) 0%, rgba(14, 8, 5, 0.62) 38%, rgba(14, 8, 5, 0.16) 62%, transparent 82%);"></div>
@@ -183,9 +188,14 @@
             height="1080"
             loading="lazy"
             decoding="async"
-            class="absolute inset-0 w-full h-full object-cover"
+            class="zunash-hero-img absolute inset-0 w-full h-full object-cover"
             style="object-position: center 15%;"
         >
+        <style>
+            @media (max-width: 767px) {
+                .zunash-hero-img { object-position: 78% 18% !important; }
+            }
+        </style>
         
         <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(14, 8, 5, 0.88) 0%, rgba(14, 8, 5, 0.62) 38%, rgba(14, 8, 5, 0.16) 62%, transparent 82%);"></div>
         <div class="absolute inset-0 sm:hidden pointer-events-none" style="background: linear-gradient(0deg, rgba(14, 8, 5, 0.80) 0%, rgba(14, 8, 5, 0.35) 55%, transparent 100%);"></div>
@@ -249,9 +259,14 @@
             height="1080"
             loading="lazy"
             decoding="async"
-            class="absolute inset-0 w-full h-full object-cover"
+            class="zunash-hero-img absolute inset-0 w-full h-full object-cover"
             style="object-position: center 15%;"
         >
+        <style>
+            @media (max-width: 767px) {
+                .zunash-hero-img { object-position: 78% 18% !important; }
+            }
+        </style>
         
         <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(14, 8, 5, 0.88) 0%, rgba(14, 8, 5, 0.62) 38%, rgba(14, 8, 5, 0.16) 62%, transparent 82%);"></div>
         <div class="absolute inset-0 sm:hidden pointer-events-none" style="background: linear-gradient(0deg, rgba(14, 8, 5, 0.80) 0%, rgba(14, 8, 5, 0.35) 55%, transparent 100%);"></div>
