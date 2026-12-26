@@ -544,7 +544,7 @@
                                     {{ $sub->description }}
                                 </p>
                             @endif
-                            <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-300 group-hover:text-white transition-colors">
+                            <div class="mt-3 pt-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-300 group-hover:text-white transition-colors">
                                 <span>Discover Edition</span>
                                 <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-gold-400 transition-transform group-hover:translate-x-1"></i>
                             </div>
@@ -581,7 +581,7 @@
                     :style="isHovering 
                         ? `height: 315px; transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px) scale(1.015); transition: transform 0.15s ease-out, box-shadow 0.25s ease; will-change: transform;` 
                         : 'height: 315px; transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; will-change: transform;'"
-                    class="snap-start flex-shrink-0 w-[250px] sm:w-[270px] md:w-[285px] lg:w-[calc(25%-15px)] rounded-2xl overflow-hidden relative shadow-md hover:shadow-2xl border border-gold/30 group bg-gradient-to-br from-espresso-950 via-[#1c120c] to-black flex flex-col justify-between p-5 text-white"
+                    class="snap-start flex-shrink-0 w-[250px] sm:w-[270px] md:w-[285px] lg:w-[calc(25%-15px)] rounded-2xl overflow-hidden relative shadow-md hover:shadow-2xl group bg-gradient-to-br from-espresso-950 via-[#1c120c] to-black flex flex-col justify-between p-5 text-white"
                 >
                     <div class="absolute -top-16 -right-16 w-36 h-36 bg-gold/15 rounded-full blur-2xl pointer-events-none"></div>
                     <div class="absolute -bottom-16 -left-16 w-36 h-36 bg-amber-700/20 rounded-full blur-2xl pointer-events-none"></div>
@@ -599,7 +599,7 @@
                         </p>
                     </div>
 
-                    <div class="relative z-10 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                    <div class="relative z-10 pt-2 flex items-center justify-between">
                         <span class="text-xs uppercase tracking-widest font-bold text-gold group-hover:text-white transition-colors">
                             Browse All
                         </span>
