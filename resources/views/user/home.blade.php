@@ -116,7 +116,7 @@
             loading="eager"
             decoding="sync"
             class="absolute inset-0 w-full h-full object-cover"
-            style="object-position: center 70%;"
+            style="object-position: center 15%;"
         >
         
         <!-- Rich Left-to-Right Editorial Scrim -->
@@ -184,7 +184,7 @@
             loading="lazy"
             decoding="async"
             class="absolute inset-0 w-full h-full object-cover"
-            style="object-position: center 75%;"
+            style="object-position: center 15%;"
         >
         
         <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(14, 8, 5, 0.88) 0%, rgba(14, 8, 5, 0.62) 38%, rgba(14, 8, 5, 0.16) 62%, transparent 82%);"></div>
@@ -250,7 +250,7 @@
             loading="lazy"
             decoding="async"
             class="absolute inset-0 w-full h-full object-cover"
-            style="object-position: center 75%;"
+            style="object-position: center 15%;"
         >
         
         <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(90deg, rgba(14, 8, 5, 0.88) 0%, rgba(14, 8, 5, 0.62) 38%, rgba(14, 8, 5, 0.16) 62%, transparent 82%);"></div>
