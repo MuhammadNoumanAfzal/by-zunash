@@ -498,8 +498,18 @@
         </button>
     </div>
 
-    <!-- ================= FLOATING WHATSAPP CONCIERGE BUTTON ================= -->
+    <!-- ================= FLOATING WHATSAPP CONCIERGE BUTTON (Hidden on Hero, Shown After Scroll) ================= -->
     <a 
+        x-data="{ showWa: {{ request()->routeIs('home') ? 'false' : 'true' }} }"
+        @scroll.window="showWa = {{ request()->routeIs('home') ? 'window.scrollY > 520' : 'true' }}"
+        x-show="showWa"
+        x-cloak
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0 translate-y-4"
+        x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100 translate-y-0"
+        x-transition:leave-end="opacity-0 translate-y-4"
         href="https://wa.me/923214700545?text={{ urlencode('Assalam-o-Alaikum By Zunash Concierge! I would like assistance with an inquiry or order.') }}" 
         target="_blank" 
         rel="noopener noreferrer" 
