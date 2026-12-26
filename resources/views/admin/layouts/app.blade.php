@@ -1869,93 +1869,22 @@
                         </template>
                     </button>
 
-                    <!-- 3-Theme Switcher: Luxury Creme / Soft Midnight Slate / Obsidian Blackish -->
-                    <div class="relative" x-data="{ openThemeMenu: false }">
-                        <button 
-                            type="button"
-                            @click="openThemeMenu = !openThemeMenu" 
-                            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border transition-all text-xs font-semibold cursor-pointer border-[#E0D7CB] dark:border-slate-700 hover:border-gold-500 bg-[#FCFAF5] dark:bg-slate-800 text-espresso-950 dark:text-white shadow-2xs"
-                            title="Switch Atelier Appearance (Creme / Slate Navy / Obsidian Blackish)"
-                        >
-                            <span x-show="theme === 'creme'" class="flex items-center gap-1 text-amber-600">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                                </svg>
-                                <span class="hidden md:inline text-[10px] font-bold">Creme</span>
-                            </span>
-
-                            <span x-show="theme === 'slate'" class="flex items-center gap-1 text-sky-400">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                                </svg>
-                                <span class="hidden md:inline text-[10px] font-bold">Slate Blue</span>
-                            </span>
-
-                            <span x-show="theme === 'blackish'" class="flex items-center gap-1 text-gold-400">
-                                <span class="w-2.5 h-2.5 rounded-full bg-black border border-gold-400/80"></span>
-                                <span class="hidden md:inline text-[10px] font-bold">Blackish</span>
-                            </span>
-
-                            <svg class="w-3 h-3 text-gray-400 transition-transform duration-200" :class="openThemeMenu ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-
-                        <!-- Theme Options Dropdown -->
-                        <div 
-                            x-show="openThemeMenu" 
-                            @click.away="openThemeMenu = false" 
-                            x-cloak 
-                            x-transition.opacity.duration.150ms
-                            class="absolute right-0 mt-1.5 w-52 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 shadow-xl py-1.5 z-50 text-xs"
-                        >
-                            <div class="px-3 py-1 text-[10px] font-bold text-gray-400 dark:text-slate-400 uppercase tracking-wider">
-                                Atelier Appearance
-                            </div>
-
-                            <!-- 1. Luxury Creme (Light) -->
-                            <button 
-                                type="button" 
-                                @click="setTheme('creme'); openThemeMenu = false;" 
-                                class="w-full text-left px-3 py-2 flex items-center justify-between hover:bg-gray-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-                                :class="theme === 'creme' ? 'text-amber-700 dark:text-gold-400 font-bold bg-amber-500/10' : 'text-gray-700 dark:text-slate-200'"
-                            >
-                                <span class="flex items-center gap-2">
-                                    <span class="w-3.5 h-3.5 rounded-full bg-[#F7F4ED] border border-[#E5DDD0]"></span>
-                                    <span>☀️ Luxury Creme <span class="text-[10px] text-gray-400">(Day)</span></span>
-                                </span>
-                                <span x-show="theme === 'creme'" class="text-amber-600 font-bold">✓</span>
-                            </button>
-
-                            <!-- 2. Midnight Slate (Soft Dark) -->
-                            <button 
-                                type="button" 
-                                @click="setTheme('slate'); openThemeMenu = false;" 
-                                class="w-full text-left px-3 py-2 flex items-center justify-between hover:bg-gray-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-                                :class="theme === 'slate' ? 'text-sky-400 font-bold bg-sky-500/10' : 'text-gray-700 dark:text-slate-200'"
-                            >
-                                <span class="flex items-center gap-2">
-                                    <span class="w-3.5 h-3.5 rounded-full bg-[#1E2738] border border-sky-400"></span>
-                                    <span>🌙 Midnight Slate <span class="text-[10px] text-gray-400">(Soft Blue)</span></span>
-                                </span>
-                                <span x-show="theme === 'slate'" class="text-sky-400 font-bold">✓</span>
-                            </button>
-
-                            <!-- 3. Obsidian Blackish (True Dark) -->
-                            <button 
-                                type="button" 
-                                @click="setTheme('blackish'); openThemeMenu = false;" 
-                                class="w-full text-left px-3 py-2 flex items-center justify-between hover:bg-gray-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-                                :class="theme === 'blackish' ? 'text-gold-400 font-bold bg-gold/10' : 'text-gray-700 dark:text-slate-200'"
-                            >
-                                <span class="flex items-center gap-2">
-                                    <span class="w-3.5 h-3.5 rounded-full bg-[#0B0F14] border border-gold-400"></span>
-                                    <span>🌑 Obsidian Blackish <span class="text-[10px] text-gray-400">(True Dark)</span></span>
-                                </span>
-                                <span x-show="theme === 'blackish'" class="text-gold-400 font-bold">✓</span>
-                            </button>
-                        </div>
-                    </div>
+                    <!-- Clean 1-Click Light / Dark Toggle -->
+                    <button
+                        type="button"
+                        @click="setTheme(theme === 'blackish' ? 'creme' : 'blackish')"
+                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all text-xs font-semibold cursor-pointer border-gray-200 dark:border-white/15 bg-white dark:bg-[#131920] text-gray-800 dark:text-white hover:border-[#108A68] shadow-2xs"
+                        :title="theme === 'blackish' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+                    >
+                        <span x-show="theme !== 'blackish'" class="flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                            <span class="hidden md:inline text-[11px] font-semibold">Light</span>
+                        </span>
+                        <span x-show="theme === 'blackish'" x-cloak class="flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                            <span class="hidden md:inline text-[11px] font-semibold">Dark</span>
+                        </span>
+                    </button>
 
                     <!-- Currency Identifier Pill (PKR / Rs.) -->
                     <div class="hidden sm:flex items-center text-[10px] font-bold rounded-full border border-gold/40 px-2.5 py-1 text-espresso-900 dark:text-gold bg-gold/10">
@@ -2285,11 +2214,11 @@
             background: rgba(255, 255, 255, 0.18) !important;
             color: #FFFFFF !important;
         }
-        /* Clean Dark Mode Surface & High-Contrast Readable Text */
+        /* Pure Black/Charcoal Dark Mode Surface & High-Contrast Readable Text */
         html.dark body,
         html.theme-slate body,
         html.theme-blackish body {
-            background-color: #0F172A !important;
+            background-color: #0B0F14 !important;
             color: #F8FAFC !important;
         }
         html.dark main,
@@ -2298,14 +2227,14 @@
         html.dark header,
         html.theme-slate header,
         html.theme-blackish header {
-            background-color: #0F172A !important;
+            background-color: #0B0F14 !important;
             color: #F8FAFC !important;
         }
         html.dark .bg-white,
         html.theme-slate .bg-white,
         html.theme-blackish .bg-white {
-            background-color: #1E293B !important;
-            border-color: #334155 !important;
+            background-color: #131920 !important;
+            border-color: #1F2933 !important;
             color: #F8FAFC !important;
         }
         html.dark h1, html.dark h2, html.dark h3, html.dark h4,
