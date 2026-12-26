@@ -287,15 +287,7 @@
                     Contact
                 </a>
 
-                <a 
-                    href="{{ route('track-order') }}" 
-                    class="text-sm xl:text-[15px] uppercase tracking-[0.14em] font-medium py-1.5 transition-colors duration-200"
-                    :class="(isHome && !isScrolled) 
-                        ? '{{ request()->routeIs('track-order') ? 'text-[#F0C978] font-semibold drop-shadow-sm' : 'text-white/95 hover:text-[#F0C978] drop-shadow-sm' }}' 
-                        : '{{ request()->routeIs('track-order') ? 'text-gold-600 dark:text-gold-400 font-semibold' : 'text-espresso-800 dark:text-ivory-200 hover:text-gold-600 dark:hover:text-gold' }}'"
-                >
-                    Track Order
-                </a>
+                {{-- Track Order hidden per user request --}}
             </nav>
 
             <!-- Right Action Icons (Clean Frosted Luxury Pill on Hero, Minimal on Scroll) -->
@@ -673,14 +665,7 @@
                     >
                         Client Care & Concierge
                     </a>
-                    <a 
-                        href="{{ route('track-order') }}" 
-                        @click="mobileMenuOpen = false"
-                        class="flex items-center gap-2 text-sm font-medium tracking-wide uppercase py-1 {{ request()->routeIs('track-order') ? 'text-gold-600 font-semibold' : 'text-espresso-900 dark:text-ivory-100 hover:text-gold-600' }}"
-                    >
-                        <i data-lucide="compass" class="w-4 h-4 text-tan-600"></i>
-                        <span>Track Consignment</span>
-                    </a>
+                    {{-- Track Consignment hidden per user request --}}
                 </nav>
             </div>
 
