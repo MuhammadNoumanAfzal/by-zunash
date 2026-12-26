@@ -239,6 +239,7 @@
         main p, footer p {
             font-size: 1rem;
             line-height: 1.72;
+            font-weight: 400 !important;
         }
         main p.text-xs,
         main p.text-\[10px\],

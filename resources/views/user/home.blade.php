@@ -736,107 +736,42 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             
-            <!-- Left Editorial Imagery (Interactive Overlapping Composition) -->
+            <!-- Left Clean Single Luxury Leather Photo -->
             <div class="lg:col-span-6 relative reveal-left">
-                <!-- Outer Decorative Frame Accent -->
-                <div class="absolute -top-5 -left-5 w-40 h-40 border-t-2 border-l-2 border-gold/60 rounded-tl-2xl pointer-events-none z-0"></div>
-                <div class="absolute -bottom-5 -right-5 w-40 h-40 border-b-2 border-r-2 border-gold/40 rounded-br-2xl pointer-events-none z-0 hidden sm:block"></div>
-
-                <!-- Primary Atelier Image -->
-                <div class="relative z-10 w-[88%] aspect-[4/3] sm:aspect-[16/11] rounded-2xl overflow-hidden shadow-2xl border-4 border-white group">
-                    <picture>
-                        <source srcset="{{ asset('images/brand/artisan-craft-v2.webp') }}" type="image/webp">
-                        <img 
-                            src="{{ asset('images/brand/artisan-craft-v2.jpg') }}" 
-                            alt="By Zunash Master Leather Artisan Workshop in Lahore" 
-                            width="600"
-                            height="440"
-                            loading="lazy"
-                            decoding="async"
-                            class="w-full h-full object-cover transform transition-transform duration-700 ease-out group-hover:scale-105"
-                        >
-                    </picture>
-                    <div class="absolute inset-0 bg-gradient-to-t from-espresso-950/70 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300"></div>
-                    <div class="absolute bottom-4 left-4 z-20 text-white">
-                        <span class="text-[10px] uppercase font-bold tracking-widest text-gold-300 block">The Bench</span>
-                        <span class="font-serif text-sm font-semibold text-white">Master Artisan Edge Burnishing</span>
+                <div class="relative rounded-2xl overflow-hidden shadow-xl border border-ivory-300/80 aspect-[4/3] bg-espresso-950 group">
+                    <img 
+                        src="{{ asset('images/hero/hero-pk-wallet.jpg') }}?v=20261226" 
+                        alt="By Zunash Pure Full-Grain Leathercraft Pakistan" 
+                        loading="lazy"
+                        decoding="async"
+                        class="w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-105"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-4 left-5 z-20 text-white">
+                        <span class="text-xs uppercase font-semibold tracking-wider text-gold-300 block">100% Genuine Leather</span>
+                        <span class="font-serif text-base font-semibold text-white">Handcrafted in Pakistan</span>
                     </div>
-                </div>
-
-                <!-- Secondary Floating Inset Image (Macro Stitch) -->
-                <div class="absolute -bottom-7 right-2 sm:right-4 w-[52%] sm:w-[48%] aspect-square rounded-2xl overflow-hidden shadow-2xl border-4 border-white z-20 group">
-                    <picture>
-                        <source srcset="{{ asset('images/brand/stitch-detail-v2.webp') }}" type="image/webp">
-                        <img 
-                            src="{{ asset('images/brand/stitch-detail-v2.jpg') }}" 
-                            alt="Macro hand-stitched waxed seam detail" 
-                            width="360"
-                            height="360"
-                            loading="lazy"
-                            decoding="async"
-                            class="w-full h-full object-cover transform transition-transform duration-700 ease-out group-hover:scale-110"
-                        >
-                    </picture>
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-50 group-hover:opacity-30 transition-opacity"></div>
-                    <div class="absolute bottom-3 left-3 z-20">
-                        <span class="text-[9px] uppercase font-bold tracking-wider text-gold-300 block">Waxed Thread</span>
-                        <span class="font-serif text-xs font-semibold text-white">Hand-Locked Saddle Seam</span>
-                    </div>
-                </div>
-
-                <!-- Floating Glassmorphic Atelier Seal Badge -->
-                <div class="absolute top-4 right-6 sm:top-6 sm:right-10 z-30 bg-espresso-950/90 backdrop-blur-md border border-gold/40 py-2 px-3.5 rounded-full shadow-xl flex items-center gap-2 transform hover:scale-105 transition-transform duration-300">
-                    <span class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
-                    <span class="text-[10px] uppercase font-bold tracking-widest text-gold-200">100% Vegetable-Tanned</span>
                 </div>
             </div>
 
-            <!-- Right Story Content -->
+            <!-- Right Story Content (Clean & Easy to Read) -->
             <div class="lg:col-span-6 lg:pl-4 reveal-right">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-gold-700 dark:text-gold-300 text-xs uppercase tracking-widest font-serif font-bold mb-3.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-gold-700 dark:text-gold-300 text-xs font-semibold mb-3.5">
                     <i data-lucide="award" class="w-3.5 h-3.5 text-gold-600 dark:text-gold-400"></i>
-                    <span>The Atelier Philosophy</span>
+                    <span>Our Craft</span>
                 </div>
                 
-                <h2 class="font-serif text-3xl sm:text-4xl lg:text-[40px] font-bold text-espresso-950 dark:text-ivory leading-[1.18] mb-3.5">
-                    Pure Material. <br>Deliberate Details. <br><span class="italic font-light text-gold-600 dark:text-gold-400">Quiet Elegance.</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-espresso-950 dark:text-ivory leading-tight mb-4">
+                    Pure Leather. <br>Made to Last.
                 </h2>
 
-                <p class="text-[15px] text-espresso-800 dark:text-ivory-300 font-light leading-relaxed mb-3">
-                    By Zunash was founded to bring thoughtful craftsmanship back to daily leather goods in Pakistan. In an era of fleeting fast fashion and synthetic bonded shortcuts, we champion honest, vegetable-tanned hides and drum-dyed skins that tell a real story.
+                <p class="text-espresso-900 dark:text-ivory-200 leading-relaxed mb-4">
+                    By Zunash makes everyday leather bags, wallets, and belts from 100% genuine full-grain leather — no fake leather, no peeling, and no shortcuts.
                 </p>
 
-                <p class="text-[14px] text-muted-dark dark:text-ivory-400 leading-relaxed mb-5">
-                    Every edge is beveled and wax-burnished by hand. Every seam is locked with resilient waxed thread. Our pieces are tailored not merely to turn heads on day one, but to grow softer, richer, and distinctly yours across decades of use.
+                <p class="text-espresso-800 dark:text-ivory-300 leading-relaxed mb-6">
+                    Every piece is hand-finished by skilled craftsmen in Pakistan so it looks sharp from day one and gets even better with years of daily use.
                 </p>
-
-                <!-- 3 Pillars Feature Highlights with Micro-Hover & Authentic Craft Icons -->
-                <div class="grid grid-cols-3 gap-3 mb-6">
-                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#241C18] border border-ivory-300 dark:border-white/10 shadow-2xs hover:border-gold-500/50 hover:shadow-md transition-all duration-300 group">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-serif text-lg font-bold text-espresso-950 dark:text-ivory group-hover:text-gold-600 transition-colors">0%</span>
-                            <i data-lucide="shield-check" class="w-4 h-4 text-gold-600 dark:text-gold-400"></i>
-                        </div>
-                        <div class="text-[11px] font-semibold text-espresso-900 dark:text-ivory-200 leading-tight">Faux Plastics</div>
-                        <div class="text-[10px] text-muted dark:text-ivory-400 leading-tight mt-1">Full-grain hides only</div>
-                    </div>
-                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#241C18] border border-ivory-300 dark:border-white/10 shadow-2xs hover:border-gold-500/50 hover:shadow-md transition-all duration-300 group">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-serif text-lg font-bold text-espresso-950 dark:text-ivory group-hover:text-gold-600 transition-colors">100%</span>
-                            <i data-lucide="scissors" class="w-4 h-4 text-gold-600 dark:text-gold-400"></i>
-                        </div>
-                        <div class="text-[11px] font-semibold text-espresso-900 dark:text-ivory-200 leading-tight">Hand-Burnished</div>
-                        <div class="text-[10px] text-muted dark:text-ivory-400 leading-tight mt-1">Natural beeswax sealed</div>
-                    </div>
-                    <div class="p-3.5 rounded-xl bg-white dark:bg-[#241C18] border border-ivory-300 dark:border-white/10 shadow-2xs hover:border-gold-500/50 hover:shadow-md transition-all duration-300 group">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-serif text-lg font-bold text-espresso-950 dark:text-ivory group-hover:text-gold-600 transition-colors">Decades</span>
-                            <i data-lucide="clock" class="w-4 h-4 text-gold-600 dark:text-gold-400"></i>
-                        </div>
-                        <div class="text-[11px] font-semibold text-espresso-900 dark:text-ivory-200 leading-tight">Heirloom Wear</div>
-                        <div class="text-[10px] text-muted dark:text-ivory-400 leading-tight mt-1">Gains rich patina</div>
-                    </div>
-                </div>
 
                 <div class="flex flex-wrap items-center gap-5">
                     <a 
@@ -890,11 +825,11 @@
                 </div>
 
                 <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4 leading-tight">
-                    The Bespoke Leather Gift Box
+                    Pure Leather Gift Box
                 </h2>
 
-                <p class="text-sm sm:text-base text-ivory-300 font-light max-w-xl mb-6 leading-relaxed">
-                    The quintessential pairing for someone of refined taste. We combine our bestselling Reversible Calfskin Belt with the RFID Heritage Bifold Wallet — delivered in an embossed rigid gold-trimmed keepsake presentation box.
+                <p class="text-ivory-200 max-w-xl mb-6 leading-relaxed">
+                    A ready-to-gift leather set with our bestselling reversible belt and bifold wallet — packed in a premium gift box with Cash on Delivery across Pakistan.
                 </p>
 
                 <!-- Value Proposition Grid -->
@@ -1125,21 +1060,9 @@
                 <div class="w-12 h-12 rounded-2xl bg-ivory-100 dark:bg-[#1A1411] group-hover:bg-espresso-950 text-gold-700 dark:text-gold-400 group-hover:text-gold-300 flex items-center justify-center transition-all duration-300 shadow-inner group-hover:scale-110 mb-3">
                     <i data-lucide="phone-call" class="w-5 h-5"></i>
                 </div>
-                <h3 class="font-serif text-sm font-bold text-espresso-950 dark:text-ivory mb-1 group-hover:text-gold-600 transition-colors">Atelier Concierge</h3>
-                <p class="text-[11px] text-muted-dark dark:text-ivory-400 leading-relaxed font-light">
-                    Direct concierge support via WhatsApp & phone for sizing advice, gifting, or order inquiries.
-                </p>
-            </div>
-
-            <!-- Card 6 (Centered on Desktop Grid) -->
-            <div class="cursor-pointer reveal delay-300 group relative flex flex-col items-center text-center p-5 bg-white dark:bg-[#241C18] rounded-2xl border border-ivory-300 dark:border-white/10 hover:border-gold-500/60 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 overflow-hidden sm:col-span-1 lg:col-span-1 lg:col-start-3">
-                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-gold-400 to-gold-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <div class="w-12 h-12 rounded-2xl bg-ivory-100 dark:bg-[#1A1411] group-hover:bg-espresso-950 text-gold-700 dark:text-gold-400 group-hover:text-gold-300 flex items-center justify-center transition-all duration-300 shadow-inner group-hover:scale-110 mb-3">
-                    <i data-lucide="headphones" class="w-5 h-5"></i>
-                </div>
-                <h3 class="font-serif text-sm font-bold text-espresso-950 dark:text-ivory mb-1 group-hover:text-gold-600 transition-colors">Personal Concierge</h3>
-                <p class="text-[11px] text-muted-dark dark:text-ivory-400 leading-relaxed font-light">
-                    Direct concierge assistance on WhatsApp for belt sizing, gift selection, and styling recommendations.
+                <h3 class="font-serif text-sm font-bold text-espresso-950 dark:text-ivory mb-1 group-hover:text-gold-600 transition-colors">WhatsApp Support</h3>
+                <p class="text-xs text-espresso-800 dark:text-ivory-300 leading-relaxed">
+                    Quick help on WhatsApp for sizing, gifting, or order questions.
                 </p>
             </div>
 
@@ -1317,9 +1240,9 @@
                 <div class="w-12 h-12 rounded-full bg-gold/15 text-gold mx-auto flex items-center justify-center mb-3 border border-gold/30">
                     <i data-lucide="star" class="w-5 h-5 fill-gold"></i>
                 </div>
-                <h3 class="font-serif text-lg font-bold text-white mb-2">Be Our First Reviewed Patron</h3>
-                <p class="text-xs text-ivory-300 font-light max-w-md mx-auto mb-5 leading-relaxed">
-                    Have you experienced By Zunash artisanal leathercraft? Share your verified evaluation with fellow patrons across Pakistan.
+                <h3 class="font-serif text-lg font-bold text-white mb-2">Be the First to Leave a Review</h3>
+                <p class="text-ivory-200 max-w-md mx-auto mb-5 leading-relaxed">
+                    Tried By Zunash leather? Share your honest experience with customers across Pakistan.
                 </p>
                 <a 
                     href="{{ route('reviews') }}" 
