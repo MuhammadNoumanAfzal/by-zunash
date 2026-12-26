@@ -4,405 +4,266 @@
 
 @section('content')
 
-<div class="space-y-6">
+<div class="space-y-6" x-data="{
+    mode: 'create',
+    editId: null,
+    formAction: '{{ route('admin.subcategories.store') }}',
+    categoryId: '{{ old('category_id') }}',
+    name: '{{ old('name') }}',
+    description: '{{ old('description') }}',
+    startEdit(sub) {
+        this.mode = 'edit';
+        this.editId = sub.id;
+        this.formAction = '{{ url('admin/subcategories') }}/' + sub.id;
+        this.categoryId = String(sub.category_id || '');
+        this.name = sub.name || '';
+        this.description = sub.description || '';
+        this.$refs.subFormCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    resetForm() {
+        this.mode = 'create';
+        this.editId = null;
+        this.formAction = '{{ route('admin.subcategories.store') }}';
+        this.categoryId = '';
+        this.name = '';
+        this.description = '';
+    }
+}">
 
-    <!-- Header Section -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-            <h1 class="font-cinzel text-2xl sm:text-3xl font-bold text-espresso-950 dark:text-white">
-                Subcategories & Silhouettes
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+                Subcategories
             </h1>
-            <p class="text-xs text-[#8F8379] dark:text-[#A09387] mt-0.5">
-                Manage granular cuts, silhouettes, and hardware sub-classifications across By Zunash collections.
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                Organize product lines under your parent categories.
             </p>
         </div>
-
-        <button 
-            type="button" 
-            onclick="openAddSubcatModal()"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-espresso-900 hover:bg-tan-600 text-white font-semibold text-xs shadow-md active:scale-95 transition-all self-start sm:self-center border border-gold-400/20 cursor-pointer"
-        >
-            <i data-lucide="plus" class="w-4 h-4 text-gold-400"></i>
-            <span>Add Subcategory</span>
-        </button>
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white self-start sm:self-center shadow-xs">
+            <i data-lucide="git-branch" class="w-4 h-4 text-[#108A68]"></i>
+            <span>{{ $totalSubcategories }} {{ Str::plural('Subcategory', $totalSubcategories) }}</span>
+        </div>
     </div>
 
-    <!-- Search & Filter Bar -->
-    <div class="bg-white dark:bg-[#1A1513] rounded-2xl border border-[#ECE6DE] dark:border-[#2C2420] p-3.5 sm:p-4 shadow-card">
-        <form action="{{ route('admin.subcategories.index') }}" method="GET" class="flex flex-col lg:flex-row lg:items-center gap-3">
-            
-            <!-- Search Input -->
-            <div class="relative flex-1">
-                <i data-lucide="search" class="w-4 h-4 text-[#A89C91] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input 
-                    type="text" 
-                    name="q" 
-                    value="{{ request('q') }}" 
-                    placeholder="Search subcategory name..." 
-                    autocomplete="off"
-                    style="padding-left: 2.5rem !important;"
-                    class="w-full pl-10 pr-8 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#382D27] text-espresso-900 dark:text-white placeholder-[#A89C91] focus:outline-hidden focus:border-tan-500 transition-colors"
-                >
-                @if(request('q'))
-                    <a href="{{ route('admin.subcategories.index', request()->except('q')) }}" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                    </a>
-                @endif
+    <!-- Clean Inline Create / Edit Subcategory Form (No Popup) -->
+    <div x-ref="subFormCard" class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/50">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-[#108A68] text-white flex items-center justify-center shadow-xs">
+                    <i data-lucide="plus" class="w-4 h-4" x-show="mode === 'create'"></i>
+                    <i data-lucide="pencil" class="w-4 h-4" x-show="mode === 'edit'" x-cloak></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900 dark:text-white" x-text="mode === 'create' ? 'Add New Subcategory' : 'Edit Subcategory'"></h2>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400" x-text="mode === 'create' ? 'Select a parent category and enter subcategory details.' : 'Update parent category or subcategory details.'"></p>
+                </div>
             </div>
+            <button
+                type="button"
+                x-show="mode === 'edit'"
+                x-cloak
+                @click="resetForm()"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+                Cancel Edit
+            </button>
+        </div>
 
-            <!-- Parent Category Filter -->
-            <div class="w-full sm:w-56 shrink-0">
-                <select 
-                    name="category" 
-                    onchange="this.form.submit()"
-                    class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#382D27] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500 cursor-pointer"
-                >
-                    <option value="all">All Collections ({{ $categories->count() }})</option>
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>
-                            {{ $cat->name }}
-                        </option>
+        <form :action="formAction" method="POST" class="p-5 sm:p-6 space-y-4">
+            @csrf
+            <template x-if="mode === 'edit'">
+                <input type="hidden" name="_method" value="PUT">
+            </template>
+
+            @if ($errors->any())
+                <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>{{ $error }}</span>
+                        </div>
                     @endforeach
-                </select>
-            </div>
+                </div>
+            @endif
 
-            <!-- Sort Selector -->
-            <div class="w-full sm:w-44 shrink-0">
-                <select 
-                    name="sort" 
-                    onchange="this.form.submit()"
-                    class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#382D27] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500 cursor-pointer"
-                >
-                    <option value="latest" {{ request('sort') === 'latest' ? 'selected' : '' }}>Newest First</option>
-                    <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Oldest First</option>
-                    <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>Name: A &rarr; Z</option>
-                    <option value="name_desc" {{ request('sort') === 'name_desc' ? 'selected' : '' }}>Name: Z &rarr; A</option>
-                    <option value="products_desc" {{ request('sort') === 'products_desc' ? 'selected' : '' }}>Most Articles</option>
-                </select>
-            </div>
-
-            <!-- Submit & Reset Buttons -->
-            <div class="flex items-center gap-2 shrink-0">
-                <button 
-                    type="submit" 
-                    class="px-4 py-2 rounded-xl bg-espresso-900 hover:bg-tan-600 text-white text-xs font-semibold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
-                >
-                    <i data-lucide="filter" class="w-3.5 h-3.5"></i>
-                    <span>Filter</span>
-                </button>
-
-                @if(request()->hasAny(['q', 'category', 'sort']))
-                    <a 
-                        href="{{ route('admin.subcategories.index') }}" 
-                        class="px-3 py-2 rounded-xl text-xs font-medium text-gray-500 hover:text-espresso-900 dark:hover:text-white border border-[#E0D7CB] dark:border-[#382D27] hover:bg-gray-50 dark:hover:bg-[#241D1A] transition-colors"
-                        title="Clear all filters"
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="md:col-span-4">
+                    <label class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+                        Parent Category <span class="text-rose-600">*</span>
+                    </label>
+                    <select
+                        name="category_id"
+                        x-model="categoryId"
+                        required
+                        class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-hidden focus:border-[#108A68]"
                     >
-                        Reset
-                    </a>
-                @endif
+                        <option value="">Select Parent Category</option>
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-4">
+                    <label class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+                        Subcategory Name <span class="text-rose-600">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        name="name"
+                        x-model="name"
+                        required
+                        placeholder="e.g. Wallets, Belts, Handbags"
+                        class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-[#108A68]"
+                    >
+                </div>
+
+                <div class="md:col-span-4">
+                    <label class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+                        Short Description
+                    </label>
+                    <input
+                        type="text"
+                        name="description"
+                        x-model="description"
+                        placeholder="Brief description..."
+                        class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-[#108A68]"
+                    >
+                </div>
             </div>
 
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-end gap-2.5">
+                <button type="button" @click="resetForm()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                    Reset
+                </button>
+                <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#108A68] hover:bg-[#0D7356] text-white font-semibold text-xs shadow-xs active:scale-95 transition-all cursor-pointer">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span x-text="mode === 'create' ? 'Create Subcategory' : 'Update Subcategory'"></span>
+                </button>
+            </div>
         </form>
     </div>
 
-    <!-- Subcategories Table & Mobile Cards -->
-    <div class="rounded-3xl bg-white dark:bg-[#1A1513] border border-[#ECE6DE] dark:border-[#2C2420] shadow-card overflow-hidden">
-        
-        <!-- Mobile Clean Card View (Visible on screens < 640px) -->
-        <div class="block sm:hidden divide-y divide-[#F0EAE1] dark:divide-[#28201C]">
-            @forelse($subcategories as $subcat)
-                <div class="p-4 hover:bg-[#FAF8F5] dark:hover:bg-[#221B18] transition-colors space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="min-w-0 flex-1">
-                            <h3 class="font-bold text-sm text-espresso-950 dark:text-white truncate">
-                                {{ $subcat->name }}
-                            </h3>
-                            <div class="flex items-center gap-2 mt-1">
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FAF6F2] dark:bg-[#2A1D1A] text-tan-700 dark:text-gold-300 border border-tan-200 dark:border-[#3E2A24]">
-                                    {{ $subcat->category?->name ?? 'None' }}
-                                </span>
-                                <span class="text-[10px] text-gray-400 font-medium">
-                                    {{ $subcat->products_count }} {{ Str::plural('article', $subcat->products_count) }}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+    <!-- Search & Filter Bar -->
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 shadow-xs">
+        <form action="{{ route('admin.subcategories.index') }}" method="GET" class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ request('q') }}"
+                    placeholder="Search subcategory name or slug..."
+                    style="padding-left: 2.5rem !important;"
+                    class="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-[#108A68]"
+                >
+            </div>
+            <div class="flex items-center gap-2">
+                <select name="category" onchange="this.form.submit()" class="px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-hidden focus:border-[#108A68]">
+                    <option value="all">All Parent Categories</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                    @endforeach
+                </select>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#108A68] hover:bg-[#0D7356] text-white text-xs font-semibold transition-colors cursor-pointer">
+                    Filter
+                </button>
+                @if(request('q') || (request('category') && request('category') !== 'all'))
+                    <a href="{{ route('admin.subcategories.index') }}" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white">
+                        Clear
+                    </a>
+                @endif
+            </div>
+        </form>
+    </div>
 
-                    <div class="pt-2 border-t border-[#F0EAE1] dark:border-[#28201C] flex items-center justify-end gap-2">
-                        <button 
-                            type="button" 
-                            onclick='openEditSubcatModal(@json($subcat))'
-                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#DFD6CB] dark:border-[#382D27] text-espresso-900 dark:text-white hover:border-tan-500 transition-colors flex items-center gap-1.5 cursor-pointer"
-                        >
-                            <i data-lucide="edit-3" class="w-3.5 h-3.5 text-tan-600"></i>
-                            <span>Edit</span>
-                        </button>
-
-                        <form action="{{ route('admin.subcategories.destroy', $subcat) }}" method="POST" onsubmit="return confirm('Delete this subcategory?')" class="inline">
-                            @csrf
-                            @method('DELETE')
-                            <button 
-                                type="submit" 
-                                class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-200 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors flex items-center gap-1.5 cursor-pointer"
-                            >
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                <span>Delete</span>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            @empty
-                <div class="py-12 text-center text-xs text-gray-400 space-y-2">
-                    <div class="w-10 h-10 rounded-full bg-tan-50 dark:bg-[#201815] text-tan-600 mx-auto flex items-center justify-center">
-                        <i data-lucide="search-x" class="w-5 h-5"></i>
-                    </div>
-                    <div class="font-semibold text-espresso-950 dark:text-white">No subcategories found</div>
-                    <p class="text-[11px] text-gray-400">Try adjusting your search query or collection filter.</p>
-                    @if(request()->hasAny(['q', 'category', 'sort']))
-                        <a href="{{ route('admin.subcategories.index') }}" class="inline-block mt-2 px-3 py-1.5 rounded-lg bg-espresso-900 text-white text-[11px] font-semibold">
-                            Clear All Filters
-                        </a>
-                    @endif
-                </div>
-            @endforelse
-        </div>
-
-        <!-- Desktop / Tablet Table View (Visible on >= 640px) -->
-        <div class="hidden sm:block overflow-x-auto w-full max-w-full">
-            <table class="w-full text-left text-xs">
-                <thead>
-                    <tr class="text-[10px] font-bold uppercase tracking-wider text-[#8F8379] bg-[#FAF8F5] dark:bg-[#201A18] border-b border-[#ECE6DE] dark:border-[#2C2420]">
-                        <th class="py-3.5 px-4 whitespace-nowrap">NAME</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">PARENT COLLECTION</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">ARTICLES</th>
-                        <th class="py-3.5 px-4 text-right whitespace-nowrap">ACTIONS</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-[#F0EAE1] dark:divide-[#28201C]">
-                    @forelse($subcategories as $subcat)
-                        <tr class="hover:bg-[#FAF8F5] dark:hover:bg-[#221B18] transition-colors">
-                            <td class="py-3.5 px-4 font-bold text-espresso-950 dark:text-white whitespace-nowrap">
-                                {{ $subcat->name }}
-                            </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#FAF6F2] dark:bg-[#2A1D1A] text-tan-700 dark:text-gold-300 border border-tan-200 dark:border-[#3E2A24]">
-                                    {{ $subcat->category?->name ?? 'None' }}
-                                </span>
-                            </td>
-                            <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="text-xs font-semibold text-gray-600 dark:text-gray-300">
-                                    {{ $subcat->products_count }} {{ Str::plural('article', $subcat->products_count) }}
-                                </span>
-                            </td>
-                            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5 justify-end">
-                                    <button 
-                                        type="button" 
-                                        onclick='openEditSubcatModal(@json($subcat))'
-                                        class="p-1.5 text-gray-400 hover:text-tan-600 hover:bg-[#FAF8F5] dark:hover:bg-[#2A1D1A] rounded-lg transition-colors cursor-pointer"
-                                        title="Edit Subcategory"
-                                    >
-                                        <i data-lucide="edit-3" class="w-4 h-4"></i>
-                                    </button>
-
-                                    <form action="{{ route('admin.subcategories.destroy', $subcat) }}" method="POST" onsubmit="return confirm('Delete this subcategory?')" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-lg transition-colors cursor-pointer" title="Delete Subcategory">
-                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+    <!-- Proper Clean Subcategories Table -->
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden">
+        @if($subcategories->count() > 0)
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-semibold">
+                            <th class="py-3.5 px-4">Subcategory</th>
+                            <th class="py-3.5 px-4">Parent Category</th>
+                            <th class="py-3.5 px-4">Description</th>
+                            <th class="py-3.5 px-4 text-center">Products</th>
+                            <th class="py-3.5 px-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/70 text-xs">
+                        @foreach($subcategories as $sub)
+                            @php
+                                $subPayload = [
+                                    'id' => $sub->id,
+                                    'category_id' => $sub->category_id,
+                                    'name' => $sub->name,
+                                    'description' => $sub->description ?? '',
+                                ];
+                            @endphp
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-900/40 transition-colors">
+                                <td class="py-3 px-4">
+                                    <div class="font-semibold text-sm text-slate-900 dark:text-white">{{ $sub->name }}</div>
+                                    <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">{{ $sub->slug }}</div>
+                                </td>
+                                <td class="py-3 px-4">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-[#0E4B3B] dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50">
+                                        {{ $sub->category?->name ?? 'Unassigned' }}
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 max-w-xs">
+                                    <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">{{ $sub->description ?: '—' }}</p>
+                                </td>
+                                <td class="py-3 px-4 text-center">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+                                        {{ $sub->products_count ?? 0 }}
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 text-right">
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        <button
+                                            type="button"
+                                            @click="startEdit({{ Js::from($subPayload) }})"
+                                            class="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-700 hover:text-[#108A68] transition-colors cursor-pointer"
+                                            title="Edit Subcategory"
+                                        >
+                                            <i data-lucide="pencil" class="w-4 h-4"></i>
                                         </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4" class="py-12 text-center text-xs text-gray-400 space-y-2">
-                                <div class="w-10 h-10 rounded-full bg-tan-50 dark:bg-[#201815] text-tan-600 mx-auto flex items-center justify-center mb-2">
-                                    <i data-lucide="search-x" class="w-5 h-5"></i>
-                                </div>
-                                <div class="font-semibold text-espresso-950 dark:text-white">No subcategories found</div>
-                                <p class="text-[11px] text-gray-400">Try adjusting your search query or collection filter.</p>
-                                @if(request()->hasAny(['q', 'category', 'sort']))
-                                    <a href="{{ route('admin.subcategories.index') }}" class="inline-block mt-2 px-3 py-1.5 rounded-lg bg-espresso-900 text-white text-[11px] font-semibold">
-                                        Clear All Filters
-                                    </a>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                                        <form action="{{ route('admin.subcategories.destroy', $sub->id) }}" method="POST" onsubmit="return confirm('Delete subcategory \'{{ addslashes($sub->name) }}\'?')" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button
+                                                type="submit"
+                                                class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                                                title="Delete Subcategory"
+                                            >
+                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
 
-        @if($subcategories->hasPages())
-            <div class="px-6 py-4 border-t border-[#ECE6DE] dark:border-[#2C2420]">
-                {{ $subcategories->links() }}
+            @if($subcategories->hasPages())
+                <div class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-700">
+                    {{ $subcategories->links() }}
+                </div>
+            @endif
+        @else
+            <div class="p-12 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center mx-auto mb-3 text-slate-400">
+                    <i data-lucide="git-branch" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-semibold text-sm text-slate-900 dark:text-white">No subcategories yet</h3>
+                <p class="text-xs text-slate-500 mt-1">Use the form above to add your first subcategory.</p>
             </div>
         @endif
     </div>
 
 </div>
-
-<!-- Add Subcategory Modal -->
-<dialog id="addSubcatModal" class="rounded-3xl p-0 shadow-2xl">
-    <div class="p-6 sm:p-7">
-        <div class="flex items-center justify-between pb-3 border-b border-[#ECE6DE] dark:border-[#2C2420] mb-4">
-            <h3 class="font-cinzel text-xl font-bold text-tan-600 dark:text-gold-400">Add Subcategory</h3>
-            <button type="button" onclick="closeAddSubcatModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 cursor-pointer">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-        </div>
-
-        <form action="{{ route('admin.subcategories.store') }}" method="POST" class="space-y-4">
-            @csrf
-            <div>
-                <label class="block text-xs font-semibold mb-1">Parent Category <span class="text-rose-500">*</span></label>
-                <select name="category_id" required class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#3A2F29] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500 cursor-pointer">
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat->id }}">{{ $cat->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold mb-1">Subcategory Name <span class="text-rose-500">*</span></label>
-                <input type="text" name="name" required placeholder="e.g. Formal Dress Belts" class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#3A2F29] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500">
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold mb-1">Description (Optional)</label>
-                <textarea name="description" rows="2" placeholder="Brief notes on silhouette or cut..." class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#3A2F29] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500"></textarea>
-            </div>
-
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#ECE6DE] dark:border-[#2C2420]">
-                <button type="button" onclick="closeAddSubcatModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer">
-                    Cancel
-                </button>
-                <button type="submit" class="px-5 py-2 rounded-xl bg-espresso-900 hover:bg-tan-600 text-white font-semibold text-xs shadow-md transition-colors border border-gold-400/20 cursor-pointer">
-                    Save Subcategory
-                </button>
-            </div>
-        </form>
-    </div>
-</dialog>
-
-<!-- Edit Subcategory Modal -->
-<dialog id="editSubcatModal" class="rounded-3xl p-0 shadow-2xl">
-    <div class="p-6 sm:p-7">
-        <div class="flex items-center justify-between pb-3 border-b border-[#ECE6DE] dark:border-[#2C2420] mb-4">
-            <h3 class="font-cinzel text-xl font-bold text-tan-600 dark:text-gold-400">Edit Subcategory</h3>
-            <button type="button" onclick="closeEditSubcatModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 cursor-pointer">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-        </div>
-
-        <form id="editSubcatForm" method="POST" class="space-y-4">
-            @csrf
-            @method('PUT')
-
-            <div>
-                <label class="block text-xs font-semibold mb-1">Parent Category <span class="text-rose-500">*</span></label>
-                <select id="edit_subcat_category_id" name="category_id" required class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#3A2F29] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500 cursor-pointer">
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat->id }}">{{ $cat->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold mb-1">Subcategory Name <span class="text-rose-500">*</span></label>
-                <input type="text" id="edit_subcat_name" name="name" required class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#3A2F29] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500">
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold mb-1">Description (Optional)</label>
-                <textarea id="edit_subcat_description" name="description" rows="2" class="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-[#241D1A] border border-[#E0D7CB] dark:border-[#3A2F29] text-espresso-900 dark:text-white focus:outline-hidden focus:border-tan-500"></textarea>
-            </div>
-
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#ECE6DE] dark:border-[#2C2420]">
-                <button type="button" onclick="closeEditSubcatModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer">
-                    Cancel
-                </button>
-                <button type="submit" class="px-5 py-2 rounded-xl bg-tan-600 hover:bg-espresso-900 text-white font-semibold text-xs shadow-md transition-colors border border-gold-400/20 cursor-pointer">
-                    Save Changes
-                </button>
-            </div>
-        </form>
-    </div>
-</dialog>
-
-@push('scripts')
-<script>
-function openAddSubcatModal() {
-    const modal = document.getElementById('addSubcatModal');
-    if (modal) {
-        if (typeof modal.showModal === 'function') {
-            modal.showModal();
-        } else {
-            modal.setAttribute('open', '');
-        }
-    }
-}
-
-function closeAddSubcatModal() {
-    const modal = document.getElementById('addSubcatModal');
-    if (modal) {
-        if (typeof modal.close === 'function') {
-            modal.close();
-        } else {
-            modal.removeAttribute('open');
-        }
-    }
-}
-
-function openEditSubcatModal(subcat) {
-    if (typeof subcat === 'string') {
-        try { subcat = JSON.parse(subcat); } catch (e) {}
-    }
-    const form = document.getElementById('editSubcatForm');
-    const catSelect = document.getElementById('edit_subcat_category_id');
-    const nameInput = document.getElementById('edit_subcat_name');
-    const descInput = document.getElementById('edit_subcat_description');
-    const modal = document.getElementById('editSubcatModal');
-
-    if (form && subcat) form.action = '/admin/subcategories/' + subcat.id;
-    if (catSelect && subcat) catSelect.value = subcat.category_id || '';
-    if (nameInput && subcat) nameInput.value = subcat.name || '';
-    if (descInput && subcat) descInput.value = subcat.description || '';
-
-    if (modal) {
-        if (typeof modal.showModal === 'function') {
-            modal.showModal();
-        } else {
-            modal.setAttribute('open', '');
-        }
-    }
-}
-
-function closeEditSubcatModal() {
-    const modal = document.getElementById('editSubcatModal');
-    if (modal) {
-        if (typeof modal.close === 'function') {
-            modal.close();
-        } else {
-            modal.removeAttribute('open');
-        }
-    }
-}
-
-// Automatically open Add Subcategory if URL hash is #add-subcat
-function checkSubcatHash() {
-    if (window.location.hash === '#add-subcat' || window.location.hash === '#addSubcatModal') {
-        openAddSubcatModal();
-    }
-}
-
-document.addEventListener('DOMContentLoaded', checkSubcatHash);
-window.addEventListener('load', checkSubcatHash);
-window.addEventListener('hashchange', checkSubcatHash);
-setTimeout(checkSubcatHash, 150);
-</script>
-@endpush
-
 @endsection

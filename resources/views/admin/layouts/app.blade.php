@@ -129,23 +129,26 @@
 
     <style>
         [x-cloak] { display: none !important; }
-        body, button, input, select, textarea {
-            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        body, button, input, select, textarea, table, th, td {
+            font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-variant-numeric: tabular-nums;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
-        .font-cinzel {
-            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-            letter-spacing: -0.015em;
-        }
-        .font-serif {
-            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        .font-cinzel, .font-serif {
+            font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
         }
 
-        /* KB Daftar Forest Emerald + Crisp White Admin Theme */
+        /* Consistent 2-Color Admin Theme: Forest Emerald (#0E4B3B / #108A68) + Crisp Slate/White */
         html.theme-creme, html.theme-creme body {
             background-color: #F8FAFC !important;
-            color: #111827 !important;
+            color: #0F172A !important;
+        }
+        html.theme-creme main {
+            background-color: #F8FAFC !important;
+            color: #0F172A !important;
         }
         html.theme-creme aside {
             background-color: #0E4B3B !important;
@@ -157,11 +160,11 @@
         html.theme-creme aside span,
         html.theme-creme aside p,
         html.theme-creme aside div {
-            color: rgba(255, 255, 255, 0.9) !important;
+            color: rgba(255, 255, 255, 0.92) !important;
         }
         html.theme-creme aside a:hover,
         html.theme-creme aside button:hover {
-            background-color: rgba(255, 255, 255, 0.1) !important;
+            background-color: rgba(255, 255, 255, 0.12) !important;
             color: #FFFFFF !important;
         }
         html.theme-creme aside [class*="border-"] {
@@ -174,7 +177,21 @@
         }
         html.theme-creme header {
             background-color: #FFFFFF !important;
-            border-bottom: 1px solid #E5E7EB !important;
+            border-bottom: 1px solid #E2E8F0 !important;
+        }
+        html.theme-creme main [class*="text-[#8F8379]"],
+        html.theme-creme main [class*="text-[#6E6259]"],
+        html.theme-creme main [class*="text-[#A89C91]"] {
+            color: #475569 !important;
+        }
+        html.theme-creme main [class*="border-[#ECE6DE]"],
+        html.theme-creme main [class*="border-[#E0D7CB]"],
+        html.theme-creme main [class*="border-[#F0EAE1]"],
+        html.theme-creme main [class*="border-[#E6DDD0]"] {
+            border-color: #E2E8F0 !important;
+        }
+        html.theme-creme main [class*="bg-[#FAF8F5]"] {
+            background-color: #F8FAFC !important;
         }
 
         /* Completely hide scrollbars across all browsers while keeping smooth scrollable functionality */
