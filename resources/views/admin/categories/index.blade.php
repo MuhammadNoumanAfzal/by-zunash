@@ -5,14 +5,18 @@
 @section('content')
 
 <div class="space-y-6" x-data="{
+    activeView: (window.location.hash === '#add-category' || {{ $errors->any() ? 'true' : 'false' }}) ? 'form' : 'table',
     mode: 'create',
     editId: null,
     formAction: '{{ route('admin.categories.store') }}',
     name: '{{ old('name') }}',
     tagline: '{{ old('tagline') }}',
     sortOrder: '{{ old('sort_order', ($totalCategories ?? 0) + 1) }}',
-    imageUrl: '{{ old('image') }}',
     previewUrl: '',
+    openCreate() {
+        this.resetForm();
+        this.activeView = 'form';
+    },
     startEdit(cat) {
         this.mode = 'edit';
         this.editId = cat.id;
@@ -20,10 +24,9 @@
         this.name = cat.name || '';
         this.tagline = cat.tagline || '';
         this.sortOrder = cat.sort_order || 1;
-        this.imageUrl = '';
         this.previewUrl = cat.image_url || '';
         if (this.$refs.fileInput) this.$refs.fileInput.value = '';
-        this.$refs.categoryFormCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        this.activeView = 'form';
     },
     resetForm() {
         this.mode = 'create';
@@ -32,9 +35,13 @@
         this.name = '';
         this.tagline = '';
         this.sortOrder = '{{ ($totalCategories ?? 0) + 1 }}';
-        this.imageUrl = '';
         this.previewUrl = '';
         if (this.$refs.fileInput) this.$refs.fileInput.value = '';
+    },
+    backToTable() {
+        this.resetForm();
+        this.activeView = 'table';
+        if (window.location.hash) history.replaceState(null, '', window.location.pathname + window.location.search);
     },
     onFileChange(e) {
         const file = e.target.files[0];
@@ -42,7 +49,7 @@
             this.previewUrl = URL.createObjectURL(file);
         }
     }
-}">
+}" @hashchange.window="activeView = (window.location.hash === '#add-category') ? 'form' : 'table'">
 
     <!-- Page Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -51,17 +58,34 @@
                 Collection Categories
             </h1>
             <p class="text-xs text-[#8F8379] dark:text-[#A09387] mt-0.5">
-                Create and manage your storefront categories. Banner image is required — no random placeholder images are auto-assigned.
+                Create and manage your storefront categories. Banner image is required.
             </p>
         </div>
-        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-[#ECE6DE] dark:border-slate-700 text-xs font-semibold text-espresso-900 dark:text-white self-start sm:self-center shadow-2xs">
-            <i data-lucide="layers" class="w-4 h-4 text-tan-600 dark:text-gold-400"></i>
-            <span>{{ $totalCategories }} {{ Str::plural('Category', $totalCategories) }}</span>
+        <div class="flex items-center gap-2.5 self-start sm:self-center">
+            <button
+                type="button"
+                x-show="activeView === 'table'"
+                @click="openCreate()"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-espresso-900 hover:bg-tan-600 text-white font-semibold text-xs shadow-xs active:scale-95 transition-all cursor-pointer"
+            >
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add New Category</span>
+            </button>
+            <button
+                type="button"
+                x-show="activeView === 'form'"
+                x-cloak
+                @click="backToTable()"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-semibold text-xs hover:bg-slate-50 transition-all cursor-pointer"
+            >
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Back to Categories</span>
+            </button>
         </div>
     </div>
 
-    <!-- Clean Inline Create / Edit Category Form (No Popup Modal) -->
-    <div x-ref="categoryFormCard" class="bg-white dark:bg-slate-800 rounded-2xl border border-[#ECE6DE] dark:border-slate-700 shadow-card overflow-hidden">
+    <!-- Clean Inline Create / Edit Category Form (Shown ONLY in Form View) -->
+    <div x-show="activeView === 'form'" x-cloak x-ref="categoryFormCard" class="bg-white dark:bg-slate-800 rounded-2xl border border-[#ECE6DE] dark:border-slate-700 shadow-card overflow-hidden">
         <div class="px-5 py-4 border-b border-[#F0EAE1] dark:border-slate-700 flex items-center justify-between bg-[#FAF8F5] dark:bg-slate-900/50">
             <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-xl bg-espresso-900 text-gold-400 flex items-center justify-center shadow-xs">
@@ -169,21 +193,13 @@
                                 name="image_file"
                                 x-ref="fileInput"
                                 accept="image/*"
-                                :required="mode === 'create' && !imageUrl.trim()"
+                                :required="mode === 'create'"
                                 @change="onFileChange($event)"
                                 class="block w-full text-xs text-espresso-900 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-espresso-900 file:text-white hover:file:bg-tan-600 file:cursor-pointer cursor-pointer"
                             >
                             <p class="text-[10.5px] text-[#8F8379] mt-1">JPG, PNG, WEBP up to 5MB.</p>
                         </div>
                     </div>
-
-                    <input
-                        type="text"
-                        name="image"
-                        x-model="imageUrl"
-                        placeholder="Or paste image path/URL (e.g. /images/categories/...)"
-                        class="w-full px-3.5 py-2 text-xs rounded-xl bg-[#FAF8F5] dark:bg-slate-900 border border-[#E0D7CB] dark:border-slate-700 text-espresso-950 dark:text-white placeholder-[#A89C91] focus:outline-hidden focus:border-tan-500 transition-colors"
-                    >
                 </div>
             </div>
 
@@ -206,8 +222,8 @@
         </form>
     </div>
 
-    <!-- Search & Sort Bar -->
-    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-[#ECE6DE] dark:border-slate-700 p-3.5 shadow-card">
+    <!-- Search & Sort Bar (Shown ONLY in Table View) -->
+    <div x-show="activeView === 'table'" class="bg-white dark:bg-slate-800 rounded-2xl border border-[#ECE6DE] dark:border-slate-700 p-3.5 shadow-card">
         <form action="{{ route('admin.categories.index') }}" method="GET" class="flex flex-col sm:flex-row sm:items-center gap-3">
             <div class="relative flex-1">
                 <i data-lucide="search" class="w-4 h-4 text-[#A89C91] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -240,8 +256,8 @@
         </form>
     </div>
 
-    <!-- Proper Clean Categories Table -->
-    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-[#ECE6DE] dark:border-slate-700 shadow-card overflow-hidden">
+    <!-- Proper Clean Categories Table (Shown ONLY in Table View) -->
+    <div x-show="activeView === 'table'" class="bg-white dark:bg-slate-800 rounded-2xl border border-[#ECE6DE] dark:border-slate-700 shadow-card overflow-hidden">
         @if($categories->count() > 0)
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">

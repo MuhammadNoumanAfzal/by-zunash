@@ -172,8 +172,12 @@
         }
         html.theme-creme aside [class*="bg-[#FAF8F5]"],
         html.theme-creme aside [class*="bg-white"],
-        html.theme-creme aside [class*="bg-ivory"] {
-            background-color: rgba(255, 255, 255, 0.12) !important;
+        html.theme-creme aside [class*="bg-ivory"],
+        html.theme-creme aside [class*="bg-tan-"],
+        html.theme-creme aside [class*="bg-amber-"],
+        html.theme-creme aside [class*="bg-[#F"] {
+            background-color: rgba(255, 255, 255, 0.16) !important;
+            color: #FFFFFF !important;
         }
         html.theme-creme header {
             background-color: #FFFFFF !important;
@@ -1034,7 +1038,6 @@
                         src="{{ asset('images/logo-transparent.png') }}" 
                         alt="By Zunash Luxury Leather" 
                         class="h-9 w-auto max-w-[175px] object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-300"
-                    >
                     >
                     <span class="text-[7.5px] font-bold tracking-[0.2em] uppercase text-gold-600 dark:text-gold-400 pl-0.5">
                         ATELIER CONTROL CENTER
