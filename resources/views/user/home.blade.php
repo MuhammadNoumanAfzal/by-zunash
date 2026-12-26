@@ -120,7 +120,26 @@
         >
         <style>
             @media (max-width: 767px) {
-                .zunash-hero-img { object-position: 78% 18% !important; }
+                .zunash-hero-img { object-position: 78% 20% !important; }
+                .zunash-hero-slider .z-20.flex.items-center {
+                    align-items: flex-end !important;
+                    padding-top: 0 !important;
+                }
+                .zunash-hero-slider .z-20 .pb-20 {
+                    padding-bottom: 3.25rem !important;
+                }
+                .zunash-hero-slider h1,
+                .zunash-hero-slider h2 {
+                    margin-bottom: 0.75rem !important;
+                }
+                .zunash-hero-slider p {
+                    font-size: 0.95rem !important;
+                    margin-bottom: 1rem !important;
+                }
+                .zunash-hero-slider .z-20 a {
+                    padding: 0.65rem 1.1rem !important;
+                    font-size: 11px !important;
+                }
             }
         </style>
         
@@ -193,7 +212,26 @@
         >
         <style>
             @media (max-width: 767px) {
-                .zunash-hero-img { object-position: 78% 18% !important; }
+                .zunash-hero-img { object-position: 78% 20% !important; }
+                .zunash-hero-slider .z-20.flex.items-center {
+                    align-items: flex-end !important;
+                    padding-top: 0 !important;
+                }
+                .zunash-hero-slider .z-20 .pb-20 {
+                    padding-bottom: 3.25rem !important;
+                }
+                .zunash-hero-slider h1,
+                .zunash-hero-slider h2 {
+                    margin-bottom: 0.75rem !important;
+                }
+                .zunash-hero-slider p {
+                    font-size: 0.95rem !important;
+                    margin-bottom: 1rem !important;
+                }
+                .zunash-hero-slider .z-20 a {
+                    padding: 0.65rem 1.1rem !important;
+                    font-size: 11px !important;
+                }
             }
         </style>
         
@@ -264,7 +302,26 @@
         >
         <style>
             @media (max-width: 767px) {
-                .zunash-hero-img { object-position: 78% 18% !important; }
+                .zunash-hero-img { object-position: 78% 20% !important; }
+                .zunash-hero-slider .z-20.flex.items-center {
+                    align-items: flex-end !important;
+                    padding-top: 0 !important;
+                }
+                .zunash-hero-slider .z-20 .pb-20 {
+                    padding-bottom: 3.25rem !important;
+                }
+                .zunash-hero-slider h1,
+                .zunash-hero-slider h2 {
+                    margin-bottom: 0.75rem !important;
+                }
+                .zunash-hero-slider p {
+                    font-size: 0.95rem !important;
+                    margin-bottom: 1rem !important;
+                }
+                .zunash-hero-slider .z-20 a {
+                    padding: 0.65rem 1.1rem !important;
+                    font-size: 11px !important;
+                }
             }
         </style>
         
