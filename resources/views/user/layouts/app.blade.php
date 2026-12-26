@@ -184,11 +184,37 @@
     @php
         $freeShippingThreshold = (int) \App\Models\StoreSetting::get('free_shipping_threshold', 5000);
         $currencySymbol = \App\Models\StoreSetting::get('currency_symbol', 'Rs.');
+        $validProductIds = \App\Models\Product::pluck('id')->map(fn($id) => (string) $id)->values()->all();
     @endphp
     <script>
         window.BYZUNASH_FREE_SHIPPING_THRESHOLD = {{ $freeShippingThreshold }};
         window.BYZUNASH_CURRENCY_SYMBOL = "{{ $currencySymbol }}";
         (function() {
+            // Auto-clean stale cart & wishlist items that no longer exist in DB
+            try {
+                const validIds = new Set(@json($validProductIds));
+                const rawCart = localStorage.getItem('byzunash_cart');
+                if (rawCart) {
+                    const parsed = JSON.parse(rawCart);
+                    if (Array.isArray(parsed)) {
+                        const cleaned = parsed.filter(item => item && validIds.has(String(item.id)));
+                        if (cleaned.length !== parsed.length) {
+                            localStorage.setItem('byzunash_cart', JSON.stringify(cleaned));
+                        }
+                    }
+                }
+                const rawWish = localStorage.getItem('byzunash_wishlist');
+                if (rawWish) {
+                    const parsedW = JSON.parse(rawWish);
+                    if (Array.isArray(parsedW)) {
+                        const cleanedW = parsedW.filter(item => item && validIds.has(String(item.id ?? item)));
+                        if (cleanedW.length !== parsedW.length) {
+                            localStorage.setItem('byzunash_wishlist', JSON.stringify(cleanedW));
+                        }
+                    }
+                }
+            } catch (e) {}
+
             const saved = localStorage.getItem('byzunash_theme');
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
             if (saved === 'dark' || (!saved && prefersDark)) {
@@ -255,154 +281,137 @@
                 x-transition:leave-end="translate-x-full"
                 class="w-screen max-w-md bg-white dark:bg-[#161210] shadow-2xl flex flex-col h-full border-l border-ivory-300 dark:border-white/10"
             >
-                <!-- Drawer Header -->
-                <div class="px-5 py-4 sm:px-6 sm:py-5 bg-[#FAF7F2] dark:bg-[#191411] border-b border-ivory-300 dark:border-white/10 flex items-center justify-between flex-shrink-0">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-full bg-gold/15 text-gold-700 dark:text-gold-400 flex items-center justify-center border border-gold/30 shadow-xs">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-                        </div>
-                        <div>
-                            <h2 id="cart-drawer-title" class="font-serif text-sm sm:text-base font-bold text-espresso-950 dark:text-ivory uppercase tracking-wider">
-                                Atelier Shopping Bag
-                            </h2>
-                            <span class="text-[11px] text-muted dark:text-ivory-400 font-light block -mt-0.5">
-                                <span x-text="$store.cart.count" class="font-bold text-espresso-950 dark:text-ivory"></span> item(s) selected
-                            </span>
-                        </div>
+                <!-- Minimal Luxury Drawer Header -->
+                <div class="px-6 py-5 bg-white dark:bg-[#161210] border-b border-ivory-200 dark:border-white/10 flex items-center justify-between flex-shrink-0">
+                    <div class="flex items-baseline gap-2">
+                        <h2 id="cart-drawer-title" class="font-serif text-lg font-semibold text-espresso-950 dark:text-ivory tracking-tight">
+                            Shopping Bag
+                        </h2>
+                        <span class="text-xs text-muted dark:text-ivory-400 font-medium" x-text="'(' + $store.cart.count + ')'"></span>
                     </div>
                     <button 
                         type="button" 
                         @click="$store.cart.isOpen = false" 
-                        class="w-8 h-8 rounded-full bg-white dark:bg-[#241C18] hover:bg-ivory-200 dark:hover:bg-[#2F241F] border border-ivory-300 dark:border-white/15 text-espresso-800 dark:text-ivory-200 flex items-center justify-center transition-all hover:rotate-90 focus:outline-none shadow-xs cursor-pointer"
+                        class="w-8 h-8 rounded-full hover:bg-ivory-100 dark:hover:bg-white/10 text-muted hover:text-espresso-950 dark:text-ivory-400 dark:hover:text-ivory flex items-center justify-center transition-colors focus:outline-none cursor-pointer"
                         aria-label="Close cart"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                     </button>
                 </div>
 
-                <!-- Animated Free Shipping Progress Bar (Dynamically Calculated from Backend Settings) -->
+                <!-- Sleek Free Delivery Bar -->
                 @php
                     $freeShippingThreshold = (int) \App\Models\StoreSetting::get('free_shipping_threshold', 5000);
                 @endphp
-                <div class="px-5 py-3 bg-ivory-50 dark:bg-[#1A1411] border-b border-ivory-200/90 dark:border-white/10 text-xs flex-shrink-0" x-data="{ threshold: {{ $freeShippingThreshold }} }">
+                <div class="px-6 py-2.5 bg-ivory-50/80 dark:bg-white/[0.03] border-b border-ivory-200/80 dark:border-white/10 flex-shrink-0" x-data="{ threshold: {{ $freeShippingThreshold }} }">
                     <template x-if="threshold <= 0 || $store.cart.subtotal >= threshold">
-                        <div class="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-semibold bg-emerald-50/90 dark:bg-emerald-950/40 px-3 py-1.5 rounded-lg border border-emerald-200/70 dark:border-emerald-800">
-                            <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-                            <span class="text-[11px]">Free Nationwide Delivery Unlocked!</span>
+                        <div class="flex items-center gap-2 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 flex-shrink-0"></span>
+                            <span>Free nationwide delivery unlocked</span>
                         </div>
                     </template>
                     <template x-if="threshold > 0 && $store.cart.subtotal > 0 && $store.cart.subtotal < threshold">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] text-espresso-800 dark:text-ivory-200 mb-1.5">
-                                <span>Add <strong class="text-espresso-950 dark:text-white font-bold">PKR <span x-text="(threshold - $store.cart.subtotal).toLocaleString()"></span></strong> for Free Delivery</span>
-                                <span class="font-mono text-gold-700 dark:text-gold-400 font-semibold" x-text="Math.min(100, Math.round(($store.cart.subtotal / threshold) * 100)) + '%'"></span>
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px] text-espresso-800 dark:text-ivory-200">
+                                <span>Add <strong class="font-semibold">PKR <span x-text="(threshold - $store.cart.subtotal).toLocaleString()"></span></strong> for free delivery</span>
+                                <span class="text-muted tabular-nums" x-text="Math.min(100, Math.round(($store.cart.subtotal / threshold) * 100)) + '%'"></span>
                             </div>
-                            <div class="w-full h-1.5 rounded-full bg-ivory-200 dark:bg-white/10 overflow-hidden">
-                                <div 
-                                    class="h-full bg-gold rounded-full transition-all duration-500" 
-                                    :style="'width: ' + Math.min(100, Math.round(($store.cart.subtotal / threshold) * 100)) + '%'"
-                                ></div>
+                            <div class="w-full h-1 rounded-full bg-ivory-200 dark:bg-white/10 overflow-hidden">
+                                <div class="h-full bg-espresso-900 dark:bg-gold rounded-full transition-all duration-500" :style="'width: ' + Math.min(100, Math.round(($store.cart.subtotal / threshold) * 100)) + '%'"></div>
                             </div>
                         </div>
                     </template>
                     <template x-if="threshold > 0 && $store.cart.subtotal === 0">
-                        <div class="text-[11px] text-muted flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 text-gold-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-                            <span>Free Delivery on orders over PKR {{ number_format($freeShippingThreshold) }}.</span>
+                        <div class="flex items-center gap-2 text-[11px] text-muted dark:text-ivory-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-gold flex-shrink-0"></span>
+                            <span>Free delivery on orders over PKR {{ number_format($freeShippingThreshold) }}</span>
                         </div>
                     </template>
                 </div>
 
-                <!-- Cart Items List (Scrollable, Clean Modern Cards) -->
-                <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 scrollbar-thin">
+                <!-- Cart Items List -->
+                <div class="flex-1 overflow-y-auto px-6 divide-y divide-ivory-200/70 dark:divide-white/10 scrollbar-thin bg-white dark:bg-[#161210]">
                     
                     <!-- Empty State -->
                     <template x-if="$store.cart.items.length === 0">
-                        <div class="py-14 text-center px-4">
-                            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-ivory-100 border border-ivory-200 flex items-center justify-center text-gold-700 shadow-xs">
-                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                        <div class="py-20 text-center px-4">
+                            <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-ivory-100 dark:bg-white/5 flex items-center justify-center text-muted">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
                             </div>
-                            <h3 class="font-serif text-base font-bold text-espresso-950 mb-1.5">Your Shopping Bag is Empty</h3>
-                            <p class="text-xs text-muted max-w-xs mx-auto mb-6 leading-relaxed font-light">
-                                Discover our collection of pure full-grain leather belts, wallets, and sculpted bags.
+                            <h3 class="font-serif text-base font-semibold text-espresso-950 dark:text-ivory mb-1">Your bag is empty</h3>
+                            <p class="text-xs text-muted dark:text-ivory-400 max-w-[230px] mx-auto mb-6 leading-relaxed">
+                                Explore handcrafted full-grain leather bags, wallets, and belts.
                             </p>
                             <a 
                                 href="{{ route('shop') }}" 
                                 @click="$store.cart.isOpen = false" 
-                                class="inline-flex items-center justify-center px-6 py-3 bg-espresso text-ivory text-xs uppercase tracking-widest font-semibold rounded-xl hover:bg-chocolate-800 transition-all shadow-md border border-gold/30"
+                                class="inline-flex items-center justify-center px-6 py-2.5 bg-espresso-950 dark:bg-ivory text-ivory dark:text-espresso-950 text-[11px] uppercase tracking-[0.15em] font-semibold rounded-lg hover:opacity-90 transition-opacity"
                             >
-                                Explore Atelier Catalog
+                                Explore Collection
                             </a>
                         </div>
                     </template>
 
-                    <!-- Item Cards -->
+                    <!-- Clean Minimalist Item Rows -->
                     <template x-for="item in $store.cart.items" :key="item.key">
-                        <div class="p-3.5 rounded-2xl bg-[#FAF7F2] dark:bg-[#1E1815] hover:bg-ivory-100/70 dark:hover:bg-[#251E1A] border border-ivory-200/90 dark:border-white/10 transition-all flex items-start gap-3.5 group shadow-2xs">
+                        <div class="py-4 flex items-start gap-4">
                             
                             <!-- Thumbnail -->
                             <img 
                                 :src="item.image" 
                                 :alt="item.name" 
-                                class="w-20 h-22 object-cover rounded-xl bg-white dark:bg-[#161210] border border-ivory-300 dark:border-white/10 shadow-xs flex-shrink-0 group-hover:scale-102 transition-transform"
+                                class="w-[72px] h-[84px] object-cover rounded-lg bg-ivory-50 dark:bg-[#1E1815] border border-ivory-200 dark:border-white/10 flex-shrink-0"
                             >
 
                             <!-- Details -->
-                            <div class="flex-1 min-w-0">
-                                
-                                <div class="flex items-start justify-between gap-1">
-                                    <h4 class="font-serif text-xs sm:text-sm font-bold text-espresso-950 dark:text-ivory truncate leading-snug" x-text="item.name"></h4>
-                                    <!-- Remove Button -->
-                                    <button 
-                                        type="button" 
-                                        @click="$store.cart.removeItem(item.key)" 
-                                        class="w-6 h-6 rounded-full bg-white dark:bg-[#251E1A] hover:bg-red-50 dark:hover:bg-red-950/40 text-muted dark:text-ivory-400 hover:text-red-500 border border-ivory-200 dark:border-white/10 flex items-center justify-center transition-colors flex-shrink-0 shadow-2xs cursor-pointer"
-                                        aria-label="Remove item from bag"
-                                        title="Remove item"
-                                    >
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
-                                    </button>
+                            <div class="flex-1 min-w-0 flex flex-col justify-between min-h-[84px]">
+                                <div>
+                                    <div class="flex items-start justify-between gap-2">
+                                        <h4 class="text-[13px] font-semibold text-espresso-950 dark:text-ivory leading-snug line-clamp-2" x-text="item.name"></h4>
+                                        <button 
+                                            type="button" 
+                                            @click="$store.cart.removeItem(item.key)" 
+                                            class="text-muted hover:text-red-500 p-1 -mr-1 -mt-0.5 transition-colors flex-shrink-0 cursor-pointer"
+                                            aria-label="Remove item"
+                                        >
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                        </button>
+                                    </div>
+
+                                    <!-- Variant & Engraving -->
+                                    <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted dark:text-ivory-400" x-show="item.variant || item.engraved_name">
+                                        <span x-show="item.variant" x-text="item.variant"></span>
+                                        <span x-show="item.variant && item.engraved_name">·</span>
+                                        <span class="text-amber-800 dark:text-amber-300 font-medium" x-show="item.engraved_name">
+                                            Engraved: <strong x-text="item.engraved_name"></strong>
+                                        </span>
+                                    </div>
                                 </div>
 
-                                <!-- Variant & Engraving Pills -->
-                                <div class="mt-1 flex flex-wrap gap-1" x-show="item.variant || item.engraved_name">
-                                    <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold text-espresso-800 dark:text-ivory-200 bg-white dark:bg-[#161210] border border-ivory-200 dark:border-white/10 shadow-2xs" x-show="item.variant" x-text="item.variant"></span>
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold text-amber-900 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-300/60 shadow-2xs" x-show="item.engraved_name">
-                                        <span>Engraved:</span> <strong x-text="item.engraved_name"></strong>
-                                    </span>
-                                </div>
-
-                                <!-- Price -->
-                                <div class="mt-1.5 flex items-baseline gap-2">
-                                    <span class="font-serif text-sm font-bold text-espresso-950 dark:text-ivory" x-text="'PKR ' + (item.price * item.quantity).toLocaleString()"></span>
-                                    <span class="text-[10px] text-muted dark:text-ivory-400 font-light" x-show="item.quantity > 1" x-text="'(@ PKR ' + item.price.toLocaleString() + ')'"></span>
-                                </div>
-
-                                <!-- Quantity Controls -->
-                                <div class="mt-2.5 flex items-center justify-between">
-                                    <div class="h-7 rounded-lg bg-white dark:bg-[#161210] border border-ivory-300 dark:border-white/15 shadow-xs flex items-center overflow-hidden">
+                                <!-- Bottom Row: Qty + Price -->
+                                <div class="mt-3 flex items-center justify-between">
+                                    <div class="inline-flex items-center h-7 rounded-md border border-ivory-300 dark:border-white/15 bg-ivory-50/70 dark:bg-white/5">
                                         <button 
                                             type="button" 
                                             @click="$store.cart.updateQuantity(item.key, item.quantity - 1)" 
-                                            class="w-7 h-full flex items-center justify-center hover:bg-ivory-100 dark:hover:bg-white/5 text-espresso-800 dark:text-ivory-200 transition-colors focus:outline-none cursor-pointer"
+                                            class="w-7 h-full flex items-center justify-center text-espresso-800 dark:text-ivory-200 hover:text-espresso-950 disabled:opacity-35 cursor-pointer"
                                             :disabled="item.quantity <= 1"
                                             aria-label="Decrease quantity"
                                         >
                                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                                         </button>
-                                        <span class="w-7 text-center text-xs font-bold text-espresso-950 dark:text-ivory" x-text="item.quantity"></span>
+                                        <span class="w-6 text-center text-xs font-semibold text-espresso-950 dark:text-ivory tabular-nums" x-text="item.quantity"></span>
                                         <button 
                                             type="button" 
                                             @click="$store.cart.updateQuantity(item.key, item.quantity + 1)" 
-                                            class="w-7 h-full flex items-center justify-center hover:bg-ivory-100 dark:hover:bg-white/5 text-espresso-800 dark:text-ivory-200 transition-colors focus:outline-none cursor-pointer"
+                                            class="w-7 h-full flex items-center justify-center text-espresso-800 dark:text-ivory-200 hover:text-espresso-950 cursor-pointer"
                                             aria-label="Increase quantity"
                                         >
                                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                                         </button>
                                     </div>
-                                    <span class="text-[10px] text-muted dark:text-ivory-400">Doorstep COD</span>
+                                    <span class="text-sm font-semibold text-espresso-950 dark:text-ivory tabular-nums" x-text="'PKR ' + (item.price * item.quantity).toLocaleString()"></span>
                                 </div>
-
                             </div>
 
                         </div>
@@ -410,49 +419,40 @@
 
                 </div>
 
-                <!-- Drawer Footer (Subtotals & Checkout, with Generous Breathing Room) -->
-                <div x-show="$store.cart.items.length > 0" class="p-5 sm:p-6 pb-6 sm:pb-8 bg-white dark:bg-[#161210] border-t border-ivory-200 dark:border-white/10 space-y-3.5 shadow-2xl flex-shrink-0">
+                <!-- Clean Compact Footer -->
+                <div x-show="$store.cart.items.length > 0" class="px-6 py-5 bg-ivory-50/80 dark:bg-[#120E0C] border-t border-ivory-200 dark:border-white/10 space-y-4 flex-shrink-0">
                     
-                    <div class="space-y-1.5 text-xs text-espresso-800 dark:text-ivory-200">
-                        <div class="flex justify-between">
-                            <span class="text-muted dark:text-ivory-400">Bag Subtotal</span>
-                            <span class="font-semibold text-espresso-950 dark:text-ivory">PKR <span x-text="$store.cart.subtotal.toLocaleString()"></span></span>
+                    <div class="space-y-1.5 text-xs">
+                        <div class="flex justify-between text-muted dark:text-ivory-400">
+                            <span>Subtotal</span>
+                            <span class="font-medium text-espresso-950 dark:text-ivory tabular-nums">PKR <span x-text="$store.cart.subtotal.toLocaleString()"></span></span>
                         </div>
-                        <div class="flex justify-between">
-                            <span class="text-muted dark:text-ivory-400">Estimated Shipping (Pakistan)</span>
-                            <span class="font-semibold" :class="$store.cart.shipping === 0 ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'text-espresso-950 dark:text-ivory'" x-text="$store.cart.shipping === 0 ? 'FREE' : 'PKR ' + $store.cart.shipping"></span>
+                        <div class="flex justify-between text-muted dark:text-ivory-400">
+                            <span>Shipping (Pakistan)</span>
+                            <span class="font-semibold tabular-nums" :class="$store.cart.shipping === 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-espresso-950 dark:text-ivory'" x-text="$store.cart.shipping === 0 ? 'Free' : 'PKR ' + $store.cart.shipping"></span>
                         </div>
-                        <div class="pt-2 border-t border-ivory-200 dark:border-white/10 flex justify-between text-base font-bold text-espresso-950 dark:text-ivory font-serif">
-                            <span>Estimated Total</span>
-                            <span>PKR <span x-text="$store.cart.total.toLocaleString()"></span></span>
+                        <div class="pt-2.5 mt-1 border-t border-ivory-200 dark:border-white/10 flex items-baseline justify-between">
+                            <span class="text-sm font-semibold text-espresso-950 dark:text-ivory">Total</span>
+                            <span class="text-base font-bold text-espresso-950 dark:text-ivory tabular-nums">PKR <span x-text="$store.cart.total.toLocaleString()"></span></span>
                         </div>
                     </div>
 
-                    <!-- Action Buttons with Adequate Bottom Margins -->
-                    <div class="space-y-2 pt-1">
+                    <div class="space-y-2">
                         <a 
                             href="{{ route('checkout') }}" 
                             @click="$store.cart.isOpen = false" 
-                            class="w-full py-3.5 px-4 bg-espresso hover:bg-chocolate-800 text-ivory text-xs uppercase tracking-widest font-bold rounded-xl text-center block transition-all shadow-md hover:shadow-gold-glow border border-gold/40 flex items-center justify-center gap-2 active:scale-[0.98]"
+                            class="w-full py-3 px-4 bg-espresso-950 hover:bg-espresso-900 dark:bg-ivory dark:text-espresso-950 text-ivory text-xs uppercase tracking-[0.15em] font-semibold rounded-lg text-center transition-colors flex items-center justify-center gap-2"
                         >
-                            <span>Proceed to Checkout</span>
-                            <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                            <span>Checkout</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                         </a>
-
                         <a 
                             href="{{ route('cart') }}" 
                             @click="$store.cart.isOpen = false" 
-                            class="w-full py-2.5 px-4 bg-ivory-100 dark:bg-[#251E1A] hover:bg-ivory-200 dark:hover:bg-[#2F2520] text-espresso-900 dark:text-ivory text-xs uppercase tracking-widest font-semibold rounded-xl text-center block transition-colors border border-ivory-300 dark:border-white/10"
+                            class="w-full py-1.5 text-center block text-[11px] font-medium text-muted hover:text-espresso-950 dark:text-ivory-400 dark:hover:text-ivory transition-colors"
                         >
-                            View & Edit Full Bag
+                            View full bag
                         </a>
-                    </div>
-
-                    <!-- Reassurance Footer Note -->
-                    <div class="pt-1 text-center text-[10px] text-muted dark:text-ivory-400 flex items-center justify-center gap-3">
-                        <span>• Doorstep COD</span>
-                        <span>• 7-Day Size Exchange</span>
-                        <span>• 100% Full-Grain</span>
                     </div>
 
                 </div>
