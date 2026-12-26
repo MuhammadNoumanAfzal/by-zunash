@@ -99,7 +99,7 @@
     @touchstart.passive="handleTouchStart($event)"
     @touchend.passive="handleTouchEnd($event)"
     class="relative w-full overflow-hidden bg-espresso-950 text-ivory select-none"
-    style="min-height: 540px; height: clamp(540px, 88vh, 940px);"
+    style="min-height: 700px; height: clamp(700px, 96vh, 980px);"
 >
     <!-- ================= SLIDE 1: SIGNATURE HANDBAGS (LCP HERO ELEMENT) ================= -->
     <div 
