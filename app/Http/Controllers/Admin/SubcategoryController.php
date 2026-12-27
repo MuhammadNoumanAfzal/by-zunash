@@ -26,13 +26,14 @@ class SubcategoryController extends Controller
             $query->where('category_id', $request->input('category'));
         }
 
-        $sort = $request->input('sort', 'latest');
+        $sort = $request->input('sort', 'order');
         match ($sort) {
             'oldest' => $query->oldest(),
             'name_asc' => $query->orderBy('name', 'asc'),
             'name_desc' => $query->orderBy('name', 'desc'),
             'products_desc' => $query->orderBy('products_count', 'desc'),
-            default => $query->latest(),
+            'latest' => $query->latest(),
+            default => $query->orderBy('sort_order', 'asc')->orderBy('name', 'asc'),
         };
 
         $subcategories = $query->paginate(12)->withQueryString();
@@ -49,6 +50,7 @@ class SubcategoryController extends Controller
             'name' => 'required|string|max:100',
             'description' => 'nullable|string|max:255',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,avif|max:5120',
+            'sort_order' => 'nullable|integer|min:0|max:9999',
         ]);
 
         $imagePath = null;
@@ -75,6 +77,7 @@ class SubcategoryController extends Controller
             'slug' => $slug,
             'description' => $validated['description'] ?? null,
             'image' => $imagePath,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
         ]);
 
         return redirect()->route('admin.subcategories.index')
@@ -88,6 +91,7 @@ class SubcategoryController extends Controller
             'name' => 'required|string|max:100',
             'description' => 'nullable|string|max:255',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,avif|max:5120',
+            'sort_order' => 'nullable|integer|min:0|max:9999',
         ]);
 
         $imagePath = $subcategory->image;
@@ -117,6 +121,7 @@ class SubcategoryController extends Controller
             'slug' => $slug,
             'description' => $validated['description'] ?? null,
             'image' => $imagePath,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
         ]);
 
         return redirect()->route('admin.subcategories.index')

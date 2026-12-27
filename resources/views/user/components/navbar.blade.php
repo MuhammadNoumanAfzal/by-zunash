@@ -104,7 +104,7 @@
             @php
                 $navCategories = \App\Models\Category::with([
                     'subcategories' => function($q) {
-                        $q->withCount('products')->orderBy('name');
+                        $q->withCount('products')->orderBy('sort_order')->orderBy('name');
                     },
                     'products' => function($q) {
                         $q->orderByDesc('is_bestseller')->latest()->take(1);

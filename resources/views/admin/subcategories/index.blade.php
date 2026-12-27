@@ -12,6 +12,7 @@
     categoryId: '{{ old('category_id') }}',
     name: '{{ old('name') }}',
     description: '{{ old('description') }}',
+    sortOrder: '{{ old('sort_order', 0) }}',
     previewUrl: '',
     openCreate() {
         this.resetForm();
@@ -24,6 +25,7 @@
         this.categoryId = String(sub.category_id || '');
         this.name = sub.name || '';
         this.description = sub.description || '';
+        this.sortOrder = String(sub.sort_order ?? 0);
         this.previewUrl = sub.image_url || '';
         if (this.$refs.fileInput) this.$refs.fileInput.value = '';
         this.activeView = 'form';
@@ -35,6 +37,7 @@
         this.categoryId = '';
         this.name = '';
         this.description = '';
+        this.sortOrder = '0';
         this.previewUrl = '';
         if (this.$refs.fileInput) this.$refs.fileInput.value = '';
     },
@@ -112,9 +115,9 @@
                 </div>
             @endif
 
-            <!-- Row 1: Parent Category & Subcategory Name -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
+            <!-- Row 1: Parent Category, Subcategory Name & Display Order -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+                <div class="md:col-span-5">
                     <label class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
                         Parent Category <span class="text-rose-600">*</span>
                     </label>
@@ -131,7 +134,7 @@
                     </select>
                 </div>
 
-                <div>
+                <div class="md:col-span-5">
                     <label class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
                         Subcategory Name <span class="text-rose-600">*</span>
                     </label>
@@ -142,6 +145,20 @@
                         required
                         placeholder="e.g. Wallets, Belts, Handbags"
                         class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:border-[#108A68]"
+                    >
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-800 dark:text-slate-200 mb-1.5">
+                        Display Order
+                    </label>
+                    <input
+                        type="number"
+                        name="sort_order"
+                        x-model="sortOrder"
+                        min="0"
+                        placeholder="1"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-hidden focus:border-[#108A68]"
                     >
                 </div>
             </div>
@@ -258,6 +275,7 @@
                                     'category_id' => $sub->category_id,
                                     'name' => $sub->name,
                                     'description' => $sub->description ?? '',
+                                    'sort_order' => (int) ($sub->sort_order ?? 0),
                                     'image_url' => $subImg ?? '',
                                 ];
                             @endphp
