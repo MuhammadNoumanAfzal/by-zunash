@@ -597,29 +597,12 @@
                             class="absolute inset-0 w-full h-full object-cover object-center transform transition-transform duration-700 ease-out group-hover:scale-105"
                         >
 
-                        <div class="absolute inset-0 z-10 pointer-events-none" style="background: linear-gradient(to top, rgba(12, 7, 4, 0.92) 0%, rgba(12, 7, 4, 0.42) 45%, rgba(12, 7, 4, 0.08) 100%);"></div>
+                        <div class="absolute inset-0 z-10 pointer-events-none" style="background: linear-gradient(to top, rgba(12, 7, 4, 0.78) 0%, rgba(12, 7, 4, 0.16) 45%, transparent 100%);"></div>
 
-                        <div class="relative z-20 flex items-center justify-between w-full">
-                            @if($sub->category)
-                                <span class="px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.18em] font-semibold backdrop-blur-md shadow-sm" style="background: rgba(20, 12, 8, 0.80); color: #F0C978; border: 1px solid rgba(229, 194, 135, 0.45);">
-                                    {{ $sub->category->name }}
-                                </span>
-                            @endif
-                        </div>
-
-                        <div class="relative z-20">
-                            <h3 class="font-serif text-xl font-medium text-white group-hover:text-gold-300 transition-colors duration-200 leading-tight mb-1">
+                        <div class="relative z-20 mt-auto">
+                            <h3 class="font-serif text-xl sm:text-2xl font-medium text-white group-hover:text-gold-300 transition-colors duration-200 leading-tight drop-shadow-sm">
                                 {{ $sub->name }}
                             </h3>
-                            @if($sub->description)
-                                <p class="text-xs text-ivory-200/85 font-light line-clamp-1 leading-snug">
-                                    {{ $sub->description }}
-                                </p>
-                            @endif
-                            <div class="mt-3 pt-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-300 group-hover:text-white transition-colors">
-                                <span>Discover Edition</span>
-                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-gold-400 transition-transform group-hover:translate-x-1"></i>
-                            </div>
                         </div>
                     </a>
                 @endforeach
