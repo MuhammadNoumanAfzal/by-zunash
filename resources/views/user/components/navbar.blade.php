@@ -219,11 +219,11 @@
                                                 Atelier Favorite
                                             </div>
                                             <a :href="previewUrl" class="group/feat block">
-                                                <div class="rounded-xl overflow-hidden mb-3.5 border border-stone-200/80 shadow-xs flex items-center justify-center" style="width: 100%; height: 220px; background: #F3ECE1;">
+                                                <div class="rounded-xl overflow-hidden mb-3.5 border border-stone-200/80 shadow-xs" style="width: 100%; aspect-ratio: 1 / 1; background: #F3ECE1;">
                                                     <img
                                                         :src="previewImg"
                                                         :alt="previewTitle"
-                                                        class="w-full h-full object-contain transition-all duration-300 group-hover/feat:scale-103"
+                                                        class="w-full h-full object-cover transition-all duration-300 group-hover/feat:scale-103"
                                                     >
                                                 </div>
                                                 <div class="font-semibold leading-snug mb-1" style="font-size: 15px; color: #1A0408;" x-text="previewTitle">
