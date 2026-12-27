@@ -70,16 +70,18 @@
     <!-- Clean Card Details -->
     <div class="p-4 flex-1 flex flex-col justify-between">
         <div>
-            <!-- Stars & Review Count -->
-            <div class="flex items-center gap-1.5 mb-2">
-                <div class="flex items-center gap-0.5">
-                    @for($s = 1; $s <= 5; $s++)
-                        <i data-lucide="star" class="w-3.5 h-3.5" style="{{ $s <= round($rating) ? 'fill: #D4A44A; color: #D4A44A;' : 'color: #D6D3D1;' }}"></i>
-                    @endfor
+            <!-- Stars & Review Count (Only when product has real reviews) -->
+            @if($reviewsCount > 0)
+                <div class="flex items-center gap-1.5 mb-2">
+                    <div class="flex items-center gap-0.5">
+                        @for($s = 1; $s <= 5; $s++)
+                            <i data-lucide="star" class="w-3.5 h-3.5" style="{{ $s <= round($rating) ? 'fill: #D4A44A; color: #D4A44A;' : 'color: #D6D3D1;' }}"></i>
+                        @endfor
+                    </div>
+                    <span class="text-[11px] font-semibold text-stone-800 dark:text-stone-200">{{ number_format($rating, 1) }}</span>
+                    <span class="text-[11px] text-stone-400">({{ $reviewsCount }} {{ \Illuminate\Support\Str::plural('review', $reviewsCount) }})</span>
                 </div>
-                <span class="text-[11px] font-semibold text-stone-800 dark:text-stone-200">{{ number_format($rating, 1) }}</span>
-                <span class="text-[11px] text-stone-400">({{ $reviewsCount }} reviews)</span>
-            </div>
+            @endif
 
             <!-- Category / Subcategory Eyebrow -->
             <div class="text-[11px] uppercase tracking-[0.12em] font-semibold mb-1 truncate" style="color: #7D6B5D;">
@@ -88,17 +90,10 @@
 
             <!-- Crisp Readable Title -->
             <a href="{{ route('product.details', $p['slug']) }}" class="block">
-                <h3 class="font-sans text-[15px] font-semibold text-[#1A0408] dark:text-white group-hover:text-gold-600 dark:group-hover:text-[#E5C287] transition-colors leading-snug line-clamp-1" style="letter-spacing: -0.01em;">
+                <h3 class="font-sans text-[15px] font-semibold text-[#1A0408] dark:text-white group-hover:text-gold-600 dark:group-hover:text-[#E5C287] transition-colors leading-snug line-clamp-2" style="letter-spacing: -0.01em;">
                     {{ $p['name'] }}
                 </h3>
             </a>
-
-            <!-- Readable 1-Line Highlight -->
-            @if(!empty($p['short_description']))
-                <p class="mt-1 line-clamp-1 font-normal text-stone-600 dark:text-stone-400" style="font-size: 12.5px;">
-                    {{ strip_tags($p['short_description']) }}
-                </p>
-            @endif
 
             <!-- Color Swatches -->
             @if(count($colors) > 0)
@@ -135,8 +130,17 @@
                         </span>
                     @endif
                 </div>
-                <div class="text-[11px] text-stone-400 mt-0.5">
-                    Cash on Delivery Available
+                @php
+                    $payRule = $p['allowed_payment_methods'] ?? 'both';
+                @endphp
+                <div class="text-[11px] text-stone-500 mt-0.5 font-medium">
+                    @if($payRule === 'prepaid_only')
+                        Advance Payment Only (Bank / JazzCash)
+                    @elseif($payRule === 'cod_only')
+                        Cash on Delivery Only
+                    @else
+                        Cash on Delivery Available
+                    @endif
                 </div>
             </div>
 
