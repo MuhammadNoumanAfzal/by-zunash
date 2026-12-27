@@ -457,9 +457,9 @@
                     </div>
                 @endif
 
-                <!-- Minimalist Thumbnails Strip (Aligned with Main Photo) -->
+                <!-- Minimalist Thumbnails Strip (Aligned with Main Photo, No Scrollbar) -->
                 @if(!empty($product['gallery']) && count($product['gallery']) > 1)
-                    <div class="flex items-center gap-2.5 overflow-x-auto pb-1 pt-1 scrollbar-none" style="max-width: 500px; margin-left: auto; margin-right: auto;">
+                    <div class="flex items-center gap-2.5 overflow-x-auto pb-1 pt-1" style="max-width: 500px; margin-left: auto; margin-right: auto; scrollbar-width: none; -ms-overflow-style: none;">
                         @foreach($product['gallery'] as $idx => $img)
                             <button 
                                 type="button" 
@@ -1012,7 +1012,6 @@
                 <button 
                     type="button" 
                     @click="activeTab = 'specifications'; $nextTick(() => { if (window.lucide) lucide.createIcons(); })"
-                    class="font-serif text-xs sm:text-sm uppercase tracking-wider pb-3.5 px-3.5 font-bold transition-all relative whitespace-nowrap focus:outline-none cursor-pointer"
                     class="font-serif text-xs sm:text-sm pb-3.5 px-3.5 font-semibold transition-all relative whitespace-nowrap focus:outline-none cursor-pointer inline-flex items-center gap-2"
                     :class="activeTab === 'specifications' ? 'text-[#120B08] dark:text-white border-b-2 border-gold-600 font-bold -mb-[2px]' : 'text-[#574D46] dark:text-[#E8DCCF] hover:text-[#8C6B38] dark:hover:text-gold border-b-2 border-transparent'"
                 >
@@ -1647,3 +1646,29 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const descBox = document.querySelector('[x-show="activeTab === \'description\'"]');
+    if (!descBox) return;
+
+    // 1. Convert any <p> containing multiple <strong>Label:</strong> lines into a 2-column gold-badge grid
+    descBox.querySelectorAll('p').forEach(function (p) {
+        const html = p.innerHTML;
+        if ((html.match(/<strong[^>]*>[^<]+:<\/strong>/gi) || []).length >= 3) {
+            const lines = html.split(/<br\s*\/?>/i).map(s => s.trim()).filter(Boolean);
+            const ul = document.createElement('ul');
+            lines.forEach(function (line) {
+                const li = document.createElement('li');
+                li.innerHTML = line.replace(/^[•\-\*]\s*/, '');
+                ul.appendChild(li);
+            });
+            p.replaceWith(ul);
+        } else if (/^\s*(<em[^>]*>)?\s*Note:/i.test(html)) {
+            p.style.cssText = 'background:#F6F7F9;border:1px solid #E5E7EB;border-radius:12px;padding:12px 16px;font-size:13px;color:#475569;margin-top:16px;';
+        }
+    });
+});
+</script>
+@endpush
