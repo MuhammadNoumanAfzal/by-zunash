@@ -582,8 +582,8 @@
                         @mousemove="onMove($event)"
                         @mouseleave="onLeave()"
                         :style="isHovering 
-                            ? `height: 315px; isolation: isolate; -webkit-mask-image: -webkit-radial-gradient(white, black); transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px) scale(1.015); transition: transform 0.15s ease-out, box-shadow 0.25s ease; will-change: transform;` 
-                            : 'height: 315px; isolation: isolate; -webkit-mask-image: -webkit-radial-gradient(white, black); transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; will-change: transform;'"
+                            ? `height: 315px; transform: perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px) scale(1.015); transition: transform 0.15s ease-out, box-shadow 0.25s ease; will-change: transform;` 
+                            : 'height: 315px; transform: perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease; will-change: transform;'"
                         class="snap-start flex-shrink-0 w-[250px] sm:w-[270px] md:w-[285px] lg:w-[calc(25%-15px)] rounded-2xl overflow-hidden relative shadow-lg hover:shadow-2xl group bg-espresso-950 flex flex-col justify-between p-5 text-white"
                     >
                         <img 
