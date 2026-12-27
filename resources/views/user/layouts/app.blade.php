@@ -190,12 +190,41 @@
             letter-spacing: -0.01em !important;
         }
         main [x-show="activeTab === 'description'"] ul {
-            list-style: disc !important;
-            padding-left: 1.25rem !important;
-            margin-top: 0.5rem !important;
+            list-style: none !important;
+            padding-left: 0 !important;
+            margin-top: 1rem !important;
+            display: grid !important;
+            grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+            gap: 0.85rem 2rem !important;
         }
-        main [x-show="activeTab === 'description'"] li {
-            margin-bottom: 0.35rem !important;
+        @media (min-width: 768px) {
+            main [x-show="activeTab === 'description'"] ul {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+        main [x-show="activeTab === 'description'"] ul li {
+            position: relative !important;
+            padding-left: 2.25rem !important;
+            margin-bottom: 0 !important;
+            line-height: 1.55 !important;
+            color: #3D3530 !important;
+        }
+        main [x-show="activeTab === 'description'"] ul li::before {
+            content: "✓" !important;
+            position: absolute !important;
+            left: 0 !important;
+            top: 0.1rem !important;
+            width: 1.65rem !important;
+            height: 1.65rem !important;
+            border-radius: 9999px !important;
+            background: #FBF4E4 !important;
+            border: 1px solid #EAD8B1 !important;
+            color: #9A6B2F !important;
+            font-size: 0.75rem !important;
+            font-weight: 700 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
         }
     </style>
 
@@ -320,12 +349,41 @@
             letter-spacing: -0.01em !important;
         }
         main [x-show="activeTab === 'description'"] ul {
-            list-style: disc !important;
-            padding-left: 1.25rem !important;
-            margin-top: 0.5rem !important;
+            list-style: none !important;
+            padding-left: 0 !important;
+            margin-top: 1rem !important;
+            display: grid !important;
+            grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+            gap: 0.85rem 2rem !important;
         }
-        main [x-show="activeTab === 'description'"] li {
-            margin-bottom: 0.35rem !important;
+        @media (min-width: 768px) {
+            main [x-show="activeTab === 'description'"] ul {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+        main [x-show="activeTab === 'description'"] ul li {
+            position: relative !important;
+            padding-left: 2.25rem !important;
+            margin-bottom: 0 !important;
+            line-height: 1.55 !important;
+            color: #3D3530 !important;
+        }
+        main [x-show="activeTab === 'description'"] ul li::before {
+            content: "✓" !important;
+            position: absolute !important;
+            left: 0 !important;
+            top: 0.1rem !important;
+            width: 1.65rem !important;
+            height: 1.65rem !important;
+            border-radius: 9999px !important;
+            background: #FBF4E4 !important;
+            border: 1px solid #EAD8B1 !important;
+            color: #9A6B2F !important;
+            font-size: 0.75rem !important;
+            font-weight: 700 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
         }
     </style>
     

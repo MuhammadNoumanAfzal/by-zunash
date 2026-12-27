@@ -1013,33 +1013,38 @@
                     type="button" 
                     @click="activeTab = 'specifications'; $nextTick(() => { if (window.lucide) lucide.createIcons(); })"
                     class="font-serif text-xs sm:text-sm uppercase tracking-wider pb-3.5 px-3.5 font-bold transition-all relative whitespace-nowrap focus:outline-none cursor-pointer"
-                    :class="activeTab === 'specifications' ? 'text-[#120B08] dark:text-white border-b-2 border-gold-600 font-black -mb-[2px]' : 'text-[#2D211A] dark:text-[#E8DCCF] hover:text-[#8C6B38] dark:hover:text-gold border-b-2 border-transparent'"
+                    class="font-serif text-xs sm:text-sm pb-3.5 px-3.5 font-semibold transition-all relative whitespace-nowrap focus:outline-none cursor-pointer inline-flex items-center gap-2"
+                    :class="activeTab === 'specifications' ? 'text-[#120B08] dark:text-white border-b-2 border-gold-600 font-bold -mb-[2px]' : 'text-[#574D46] dark:text-[#E8DCCF] hover:text-[#8C6B38] dark:hover:text-gold border-b-2 border-transparent'"
                 >
-                    Craftsmanship & Specs
+                    <i data-lucide="award" class="w-4 h-4 text-gold-600"></i>
+                    <span>Craftsmanship &amp; Specs</span>
                 </button>
                 <button 
                     type="button" 
                     @click="activeTab = 'description'; $nextTick(() => { if (window.lucide) lucide.createIcons(); })"
-                    class="font-serif text-xs sm:text-sm uppercase tracking-wider pb-3.5 px-3.5 font-bold transition-all relative whitespace-nowrap focus:outline-none cursor-pointer"
-                    :class="activeTab === 'description' ? 'text-[#120B08] dark:text-white border-b-2 border-gold-600 font-black -mb-[2px]' : 'text-[#2D211A] dark:text-[#E8DCCF] hover:text-[#8C6B38] dark:hover:text-gold border-b-2 border-transparent'"
+                    class="font-serif text-xs sm:text-sm pb-3.5 px-3.5 font-semibold transition-all relative whitespace-nowrap focus:outline-none cursor-pointer inline-flex items-center gap-2"
+                    :class="activeTab === 'description' ? 'text-[#120B08] dark:text-white border-b-2 border-gold-600 font-bold -mb-[2px]' : 'text-[#574D46] dark:text-[#E8DCCF] hover:text-[#8C6B38] dark:hover:text-gold border-b-2 border-transparent'"
                 >
-                    The Atelier Story
+                    <i data-lucide="file-text" class="w-4 h-4 text-gold-600"></i>
+                    <span>The Atelier Story</span>
                 </button>
                 <button 
                     type="button" 
                     @click="activeTab = 'care'; $nextTick(() => { if (window.lucide) lucide.createIcons(); })"
-                    class="font-serif text-xs sm:text-sm uppercase tracking-wider pb-3.5 px-3.5 font-bold transition-all relative whitespace-nowrap focus:outline-none cursor-pointer"
-                    :class="activeTab === 'care' ? 'text-[#120B08] dark:text-white border-b-2 border-gold-600 font-black -mb-[2px]' : 'text-[#2D211A] dark:text-[#E8DCCF] hover:text-[#8C6B38] dark:hover:text-gold border-b-2 border-transparent'"
+                    class="font-serif text-xs sm:text-sm pb-3.5 px-3.5 font-semibold transition-all relative whitespace-nowrap focus:outline-none cursor-pointer inline-flex items-center gap-2"
+                    :class="activeTab === 'care' ? 'text-[#120B08] dark:text-white border-b-2 border-gold-600 font-bold -mb-[2px]' : 'text-[#574D46] dark:text-[#E8DCCF] hover:text-[#8C6B38] dark:hover:text-gold border-b-2 border-transparent'"
                 >
-                    Leather Care Guide
+                    <i data-lucide="sparkles" class="w-4 h-4 text-gold-600"></i>
+                    <span>Leather Care Guide</span>
                 </button>
                 <button 
                     type="button" 
                     @click="activeTab = 'shipping'; $nextTick(() => { if (window.lucide) lucide.createIcons(); })"
-                    class="font-serif text-xs sm:text-sm uppercase tracking-wider pb-3.5 px-3.5 font-bold transition-all relative whitespace-nowrap focus:outline-none cursor-pointer"
-                    :class="activeTab === 'shipping' ? 'text-[#120B08] dark:text-white border-b-2 border-gold-600 font-black -mb-[2px]' : 'text-[#2D211A] dark:text-[#E8DCCF] hover:text-[#8C6B38] dark:hover:text-gold border-b-2 border-transparent'"
+                    class="font-serif text-xs sm:text-sm pb-3.5 px-3.5 font-semibold transition-all relative whitespace-nowrap focus:outline-none cursor-pointer inline-flex items-center gap-2"
+                    :class="activeTab === 'shipping' ? 'text-[#120B08] dark:text-white border-b-2 border-gold-600 font-bold -mb-[2px]' : 'text-[#574D46] dark:text-[#E8DCCF] hover:text-[#8C6B38] dark:hover:text-gold border-b-2 border-transparent'"
                 >
-                    Delivery & Returns
+                    <i data-lucide="truck" class="w-4 h-4 text-gold-600"></i>
+                    <span>Delivery &amp; Returns</span>
                 </button>
             </div>
 
