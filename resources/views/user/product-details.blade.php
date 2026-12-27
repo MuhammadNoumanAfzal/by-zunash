@@ -1653,10 +1653,20 @@ document.addEventListener('DOMContentLoaded', function () {
     const descBox = document.querySelector('[x-show="activeTab === \'description\'"]');
     if (!descBox) return;
 
-    // 1. Convert any <p> containing multiple <strong>Label:</strong> lines into a 2-column gold-badge grid
-    descBox.querySelectorAll('p').forEach(function (p) {
+    const isFeaturePara = (el) => {
+        if (!el || el.tagName !== 'P') return false;
+        return /^\s*(?:•|\-|\*)?\s*<strong[^>]*>[^<]+:<\/strong>/i.test(el.innerHTML);
+    };
+
+    // 1. Group consecutive <p><strong>Label:</strong> Value</p> into a 2-column gold-badge <ul>
+    const children = Array.from(descBox.querySelectorAll('p'));
+    let i = 0;
+    while (i < children.length) {
+        const p = children[i];
+        if (!p.isConnected) { i++; continue; }
         const html = p.innerHTML;
-        if ((html.match(/<strong[^>]*>[^<]+:<\/strong>/gi) || []).length >= 3) {
+
+        if ((html.match(/<strong[^>]*>[^<]+:<\/strong>/gi) || []).length >= 2) {
             const lines = html.split(/<br\s*\/?>/i).map(s => s.trim()).filter(Boolean);
             const ul = document.createElement('ul');
             lines.forEach(function (line) {
@@ -1665,10 +1675,28 @@ document.addEventListener('DOMContentLoaded', function () {
                 ul.appendChild(li);
             });
             p.replaceWith(ul);
+        } else if (isFeaturePara(p)) {
+            const group = [p];
+            let next = p.nextElementSibling;
+            while (next && isFeaturePara(next)) {
+                group.push(next);
+                next = next.nextElementSibling;
+            }
+            if (group.length >= 2) {
+                const ul = document.createElement('ul');
+                group.forEach(function (item) {
+                    const li = document.createElement('li');
+                    li.innerHTML = item.innerHTML.replace(/^[•\-\*]\s*/, '');
+                    ul.appendChild(li);
+                });
+                p.replaceWith(ul);
+                group.slice(1).forEach(el => el.remove());
+            }
         } else if (/^\s*(<em[^>]*>)?\s*Note:/i.test(html)) {
             p.style.cssText = 'background:#F6F7F9;border:1px solid #E5E7EB;border-radius:12px;padding:12px 16px;font-size:13px;color:#475569;margin-top:16px;';
         }
-    });
+        i++;
+    }
 });
 </script>
 @endpush
