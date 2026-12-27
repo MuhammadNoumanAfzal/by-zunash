@@ -130,18 +130,6 @@
                         </span>
                     @endif
                 </div>
-                @php
-                    $payRule = $p['allowed_payment_methods'] ?? 'both';
-                @endphp
-                <div class="text-[11px] text-stone-500 mt-0.5 font-medium">
-                    @if($payRule === 'prepaid_only')
-                        Advance Payment Only (Bank / JazzCash)
-                    @elseif($payRule === 'cod_only')
-                        Cash on Delivery Only
-                    @else
-                        Cash on Delivery Available
-                    @endif
-                </div>
             </div>
 
             <a
