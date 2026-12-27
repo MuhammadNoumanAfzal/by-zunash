@@ -12,6 +12,8 @@
     $existingAddons = old('addon_product_ids', ($isEdit && is_array($product->addon_product_ids)) ? $product->addon_product_ids : []);
     if (!is_array($existingAddons)) $existingAddons = [];
 
+    $existingGallery = ($isEdit && is_array($product->gallery)) ? array_values(array_filter($product->gallery)) : [];
+
     $subcatsPayload = $subcategories->map(fn($s) => [
         'id' => $s->id,
         'category_id' => $s->category_id,
@@ -29,7 +31,20 @@
             return this.allSubcategories.filter(s => String(s.category_id) === String(this.selectedCategory));
         },
         coverPreview: '{{ $isEdit && $product->image ? asset(ltrim($product->image, '/')) : '' }}',
+        existingGallery: @js($existingGallery),
         galleryPreviews: [],
+        moveGallery(idx, dir) {
+            const target = idx + dir;
+            if (target < 0 || target >= this.existingGallery.length) return;
+            const copy = [...this.existingGallery];
+            const tmp = copy[idx];
+            copy[idx] = copy[target];
+            copy[target] = tmp;
+            this.existingGallery = copy;
+        },
+        removeGallery(idx) {
+            this.existingGallery.splice(idx, 1);
+        },
         colors: @js($existingColors),
         newColorName: '',
         newColorHex: '#5C3317',
@@ -244,6 +259,36 @@
                         </label>
                     </div>
                 </div>
+
+                <!-- Hidden Gallery Order Sync -->
+                <input type="hidden" name="gallery_raw" :value="existingGallery.join('\n')">
+
+                <!-- Existing Saved Gallery Photos (Reorder Left/Right & Delete) -->
+                <template x-if="existingGallery.length > 0">
+                    <div class="pt-2 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                Current Gallery Order (<span x-text="existingGallery.length"></span>)
+                            </span>
+                            <span class="text-[11px] text-slate-400">Use arrows to change display order on storefront</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                            <template x-for="(imgPath, gIdx) in existingGallery" :key="imgPath + '-' + gIdx">
+                                <div class="relative rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 overflow-hidden group">
+                                    <span class="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-black/75 text-white" x-text="'#' + (gIdx + 1)"></span>
+                                    <img :src="imgPath.startsWith('http') ? imgPath : ('/' + imgPath.replace(/^\/+/, ''))" class="w-full h-24 object-cover">
+                                    <div class="flex items-center justify-between p-1.5 bg-white dark:bg-[#131920] border-t border-slate-200 dark:border-slate-700">
+                                        <div class="flex items-center gap-1">
+                                            <button type="button" @click="moveGallery(gIdx, -1)" :disabled="gIdx === 0" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 disabled:opacity-30 cursor-pointer" title="Move Left">←</button>
+                                            <button type="button" @click="moveGallery(gIdx, 1)" :disabled="gIdx === existingGallery.length - 1" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 disabled:opacity-30 cursor-pointer" title="Move Right">→</button>
+                                        </div>
+                                        <button type="button" @click="removeGallery(gIdx)" class="w-6 h-6 rounded-md bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100 flex items-center justify-center text-xs font-bold cursor-pointer" title="Delete Photo">×</button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
 
                 <!-- Live New Gallery Previews -->
                 <template x-if="galleryPreviews.length > 0">

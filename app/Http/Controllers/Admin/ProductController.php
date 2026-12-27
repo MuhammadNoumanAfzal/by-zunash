@@ -490,9 +490,9 @@ class ProductController extends Controller
      */
     protected function parseColors(Request $request, ?array $fallback = null): array
     {
-        if ($request->filled('colors_json')) {
-            $decoded = json_decode($request->input('colors_json'), true);
-            if (is_array($decoded) && !empty($decoded)) {
+        if ($request->has('colors_json')) {
+            $decoded = json_decode($request->input('colors_json') ?: '[]', true);
+            if (is_array($decoded)) {
                 $colorImages = $request->file('color_images', []);
                 foreach ($decoded as $idx => &$colorItem) {
                     if (isset($colorImages[$idx]) && $colorImages[$idx] && $colorImages[$idx]->isValid()) {
