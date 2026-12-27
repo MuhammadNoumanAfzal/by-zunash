@@ -396,7 +396,8 @@
                 
                 <!-- Main Product Photo Viewport (Compact & Crisp) -->
                 <div 
-                    class="relative aspect-square w-full max-h-[360px] sm:max-h-[460px] rounded-2xl overflow-hidden bg-white dark:bg-[#1E1714] border border-stone-200/80 dark:border-[#C5A16B]/25 shadow-sm group select-none cursor-crosshair transition-all"
+                    class="relative aspect-square w-full rounded-2xl overflow-hidden bg-white dark:bg-[#1E1714] border border-stone-200/80 dark:border-[#C5A16B]/25 shadow-sm group select-none cursor-crosshair transition-all"
+                    style="max-width: 500px; max-height: 480px; margin-left: auto; margin-right: auto;"
                     @mouseenter="isZoomed = true"
                     @mouseleave="isZoomed = false"
                     @mousemove="handleMouseMove($event)"
@@ -513,23 +514,29 @@
                     </div>
 
                     <!-- Product Title -->
-                    <h1 class="font-serif text-3xl sm:text-4xl font-normal text-stone-900 dark:text-white leading-[1.12] tracking-tight">
+                    <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-stone-900 dark:text-white leading-snug tracking-tight">
                         {{ $product['name'] }}
                     </h1>
 
                     <!-- Rating + Stock Status Inline -->
-                    <div class="flex flex-wrap items-center gap-3 pt-0.5 text-xs">
-                        @php $ratingVal = $product['rating'] ?? 5.0; $reviewsCount = $product['reviews_count'] ?? 0; @endphp
-                        <div class="flex items-center gap-1 text-[#C5A16B]">
-                            @for($i = 0; $i < 5; $i++)
-                                <i data-lucide="star" class="w-3.5 h-3.5 {{ $i < round($ratingVal) ? 'fill-[#C5A16B] text-[#C5A16B]' : 'text-stone-300 dark:text-stone-600' }}"></i>
-                            @endfor
-                            <span class="font-semibold text-stone-900 dark:text-stone-200 ml-1">{{ number_format($ratingVal, 1) }}</span>
-                        </div>
-                        <a href="{{ route('reviews') }}" class="text-stone-500 dark:text-stone-400 hover:text-[#C5A16B] underline underline-offset-2 transition-colors">
-                            {{ $reviewsCount }} {{ Str::plural('Review', $reviewsCount) }}
-                        </a>
-                        <span class="text-stone-300 dark:text-white/20">|</span>
+                    @php
+                        $ratingVal = $product['rating'] ?? 5.0;
+                        $reviewsCount = $product['reviews_count'] ?? 0;
+                        $payRule = $product['allowed_payment_methods'] ?? 'all';
+                    @endphp
+                    <div class="flex flex-wrap items-center gap-3 pt-1 text-xs">
+                        @if($reviewsCount > 0)
+                            <div class="flex items-center gap-1 text-[#C5A16B]">
+                                @for($i = 0; $i < 5; $i++)
+                                    <i data-lucide="star" class="w-3.5 h-3.5 {{ $i < round($ratingVal) ? 'fill-[#C5A16B] text-[#C5A16B]' : 'text-stone-300 dark:text-stone-600' }}"></i>
+                                @endfor
+                                <span class="font-semibold text-stone-900 dark:text-stone-200 ml-1">{{ number_format($ratingVal, 1) }}</span>
+                            </div>
+                            <a href="{{ route('reviews') }}" class="text-stone-500 dark:text-stone-400 hover:text-[#C5A16B] underline underline-offset-2 transition-colors">
+                                {{ $reviewsCount }} {{ Str::plural('Review', $reviewsCount) }}
+                            </a>
+                            <span class="text-stone-300 dark:text-white/20">|</span>
+                        @endif
                         @if($isOutOfStock)
                             <span class="inline-flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-400">
                                 <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
@@ -552,7 +559,7 @@
                 <!-- Modern Borderless Editorial Price Block -->
                 <div class="py-4 border-y border-stone-200 dark:border-white/10 space-y-1.5">
                     <div class="flex items-baseline flex-wrap gap-3">
-                        <span class="font-serif text-3xl sm:text-[34px] font-semibold text-stone-950 dark:text-white tracking-tight" x-text="'PKR ' + currentProductPrice.toLocaleString()">
+                        <span class="font-serif text-3xl sm:text-[32px] font-semibold text-stone-950 dark:text-white tracking-tight" x-text="'PKR ' + currentProductPrice.toLocaleString()">
                             PKR {{ number_format($product['price']) }}
                         </span>
                         @if(!empty($product['original_price']) && $product['original_price'] > $product['price'])
@@ -563,13 +570,19 @@
                                 $savings = $product['original_price'] - $product['price'];
                                 $pct = round(($savings / $product['original_price']) * 100);
                             @endphp
-                            <span class="text-[11px] px-2.5 py-0.5 bg-[#24160F] text-[#E5C287] rounded-full font-semibold uppercase tracking-wider">
+                            <span class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold uppercase tracking-wider" style="background: #24160F; color: #E5C287;">
                                 Save {{ $pct }}%
                             </span>
                         @endif
                     </div>
                     <p class="text-xs text-stone-500 dark:text-stone-400">
-                        Nationwide Cash on Delivery • Open Parcel Inspection Available
+                        @if($payRule === 'prepaid_only')
+                            Advance Payment Only • Bank Transfer / Raast / JazzCash / EasyPaisa
+                        @elseif($payRule === 'cod_only')
+                            Cash on Delivery Only • Open Parcel Inspection Available
+                        @else
+                            Nationwide Cash on Delivery • Open Parcel Inspection Available
+                        @endif
                     </p>
                 </div>
 
@@ -764,18 +777,20 @@
                     </div>
                 @endif
 
-                <!-- Prepaid Faster Dispatch Banner (BT10 Voucher) -->
-                <div class="p-3.5 rounded-2xl bg-[#FFF9F2] dark:bg-[#201815] border border-amber-300/70 dark:border-amber-700/40 flex items-center gap-3 shadow-2xs">
-                    <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center shrink-0 text-lg">
-                        📦
+                <!-- Prepaid Faster Dispatch Banner (Only when COD is also allowed) -->
+                @if(($product['allowed_payment_methods'] ?? 'all') !== 'prepaid_only')
+                    <div class="p-3.5 rounded-2xl bg-[#FFF9F2] dark:bg-[#201815] border border-amber-300/70 dark:border-amber-700/40 flex items-center gap-3 shadow-2xs">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center shrink-0 text-amber-800">
+                            <i data-lucide="zap" class="w-4 h-4"></i>
+                        </div>
+                        <div class="text-xs leading-snug">
+                            <span class="font-bold text-espresso-950 dark:text-white block">Prepaid = faster dispatch</span>
+                            <span class="text-espresso-800 dark:text-ivory-300">
+                                Pay via Bank Transfer / Raast and save 10% with code <span class="inline-block px-1.5 py-0.5 rounded bg-rose-700 text-white font-bold text-[11px] tracking-wider">BT10</span> at checkout.
+                            </span>
+                        </div>
                     </div>
-                    <div class="text-xs leading-snug">
-                        <span class="font-bold text-espresso-950 dark:text-white block">Prepaid = faster dispatch</span>
-                        <span class="text-espresso-800 dark:text-ivory-300">
-                            Pay via Bank Transfer / Raast and save 10% with code <span class="inline-block px-1.5 py-0.5 rounded bg-rose-700 text-white font-bold text-[11px] tracking-wider">BT10</span> at checkout.
-                        </span>
-                    </div>
-                </div>
+                @endif
 
                 <!-- Quantity & High-Converting CTAs -->
                 <div class="space-y-3 pt-3 border-t border-stone-200 dark:border-white/10">
@@ -823,7 +838,8 @@
                                 <button 
                                     type="button" 
                                     @click="addToCart()" 
-                                    class="flex-1 h-12 px-5 bg-[#24160F] hover:bg-black text-white text-xs uppercase tracking-[0.16em] font-bold rounded-xl border border-[#C5A16B]/50 transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-md group cursor-pointer"
+                                    class="flex-1 h-12 px-5 text-white text-xs font-bold rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-md group cursor-pointer"
+                                    style="background: #1C1410; color: #FFFFFF; border: 1px solid rgba(197, 161, 107, 0.45);"
                                 >
                                     <i data-lucide="shopping-bag" class="w-4 h-4 text-[#E5C287]"></i>
                                     <span>Add to Bag</span>
@@ -845,14 +861,15 @@
                                 </button>
                             </div>
 
-                            <!-- Row 2: Buy with Cash on Delivery + WhatsApp Concierge Side-by-Side -->
+                            <!-- Row 2: Direct Order + WhatsApp Concierge Side-by-Side -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <button 
                                     type="button" 
-                                    @click="buyNow('cod')" 
-                                    class="h-11 px-4 bg-gradient-to-r from-[#C5A16B] via-[#D4AF37] to-[#C5A16B] hover:brightness-105 text-[#180205] text-xs uppercase tracking-[0.12em] font-bold rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                                    @click="buyNow('{{ ($product['allowed_payment_methods'] ?? 'all') === 'prepaid_only' ? 'bank' : 'cod' }}')" 
+                                    class="h-11 px-4 hover:brightness-105 text-xs font-bold rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                                    style="background: linear-gradient(90deg, #D4AF37 0%, #E5C287 50%, #C8A24A 100%); color: #180205;"
                                 >
-                                    <span>Order with COD</span>
+                                    <span>{{ ($product['allowed_payment_methods'] ?? 'all') === 'prepaid_only' ? 'Order Now' : 'Order with COD' }}</span>
                                     <i data-lucide="arrow-right" class="w-4 h-4 text-[#180205]"></i>
                                 </button>
 
@@ -870,12 +887,16 @@
                     @endif
                 </div>
 
-                <!-- Compact Inline Pakistani Payment & SSL Bar -->
+                <!-- Compact Inline Pakistani Payment & SSL Bar (Only Allowed Methods) -->
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-200/80 dark:border-white/10 text-[11px] text-stone-500 dark:text-stone-400">
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="px-2 py-0.5 rounded bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-200 font-medium">Cash on Delivery</span>
-                        <span class="px-2 py-0.5 rounded bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-200 font-medium">Bank / Raast</span>
-                        <span class="px-2 py-0.5 rounded bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-200 font-medium">JazzCash / EasyPaisa</span>
+                        @if(($product['allowed_payment_methods'] ?? 'all') !== 'prepaid_only')
+                            <span class="px-2.5 py-1 rounded-md bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-200 font-medium">Cash on Delivery</span>
+                        @endif
+                        @if(($product['allowed_payment_methods'] ?? 'all') !== 'cod_only')
+                            <span class="px-2.5 py-1 rounded-md bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-200 font-medium">Bank / Raast</span>
+                            <span class="px-2.5 py-1 rounded-md bg-white dark:bg-white/10 border border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-200 font-medium">JazzCash / EasyPaisa</span>
+                        @endif
                     </div>
                     <span class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
                         <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>

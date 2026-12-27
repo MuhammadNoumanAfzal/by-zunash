@@ -178,6 +178,25 @@
                 visibility: hidden !important;
             }
         }
+        main .prose h1, main .prose h2, main .prose h3,
+        main [x-show="activeTab === 'description'"] h2,
+        main [x-show="activeTab === 'description'"] h3 {
+            font-family: 'Playfair Display', Georgia, serif !important;
+            font-size: 1.35rem !important;
+            font-weight: 700 !important;
+            color: #1C1410 !important;
+            margin-top: 1.5rem !important;
+            margin-bottom: 0.65rem !important;
+            letter-spacing: -0.01em !important;
+        }
+        main [x-show="activeTab === 'description'"] ul {
+            list-style: disc !important;
+            padding-left: 1.25rem !important;
+            margin-top: 0.5rem !important;
+        }
+        main [x-show="activeTab === 'description'"] li {
+            margin-bottom: 0.35rem !important;
+        }
     </style>
 
     <!-- Immediate Theme & Dynamic Store Settings Initialization -->
@@ -288,6 +307,25 @@
             padding: 0.625rem 1.25rem !important;
             border-radius: 0.5rem !important;
             line-height: 1.25 !important;
+        }
+        main .prose h1, main .prose h2, main .prose h3,
+        main [x-show="activeTab === 'description'"] h2,
+        main [x-show="activeTab === 'description'"] h3 {
+            font-family: 'Playfair Display', Georgia, serif !important;
+            font-size: 1.35rem !important;
+            font-weight: 700 !important;
+            color: #1C1410 !important;
+            margin-top: 1.5rem !important;
+            margin-bottom: 0.65rem !important;
+            letter-spacing: -0.01em !important;
+        }
+        main [x-show="activeTab === 'description'"] ul {
+            list-style: disc !important;
+            padding-left: 1.25rem !important;
+            margin-top: 0.5rem !important;
+        }
+        main [x-show="activeTab === 'description'"] li {
+            margin-bottom: 0.35rem !important;
         }
     </style>
     
