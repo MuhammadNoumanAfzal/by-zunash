@@ -293,32 +293,43 @@
 
                     <div class="space-y-2.5 pt-1" x-show="colors.length > 0">
                         <template x-for="(c, idx) in colors" :key="idx">
-                            <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center shrink-0">
+                            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#131920] border border-slate-200 dark:border-slate-700/80 shadow-2xs hover:border-[#108A68]/50 transition-colors">
+                                <div class="flex items-center gap-3 min-w-0 flex-1">
+                                    <!-- Photo Preview Tile -->
+                                    <div class="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 shrink-0 flex items-center justify-center">
                                         <template x-if="c.preview || c.image">
                                             <img :src="c.preview || c.image" :alt="c.name" class="w-full h-full object-cover">
                                         </template>
                                         <template x-if="!c.preview && !c.image">
-                                            <span class="w-5 h-5 rounded-full border border-black/15" :style="'background:' + (c.hex || '#4A2C2A')"></span>
+                                            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
                                         </template>
+                                        <span class="absolute bottom-1 right-1 w-3 h-3 rounded-full border-2 border-white dark:border-slate-900 shadow-xs" :style="'background:' + (c.hex || '#4A2C2A')"></span>
                                     </div>
-                                    <div class="min-w-0 flex-1 space-y-1">
+
+                                    <!-- Color Picker + Name Input -->
+                                    <div class="min-w-0 flex-1">
                                         <div class="flex items-center gap-2">
-                                            <input type="color" x-model="c.hex" title="Edit swatch color" class="w-6 h-6 rounded-md border border-slate-300 dark:border-slate-600 cursor-pointer bg-transparent p-0 shrink-0">
-                                            <input type="text" x-model="c.name" placeholder="Color name" class="w-full max-w-[180px] px-2.5 py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white focus:outline-none focus:border-[#108A68]">
+                                            <label class="relative w-7 h-7 rounded-full border-2 border-white dark:border-slate-700 shadow-xs ring-1 ring-slate-300 dark:ring-slate-600 cursor-pointer shrink-0 overflow-hidden" :style="'background:' + (c.hex || '#4A2C2A')" title="Change swatch color">
+                                                <input type="color" x-model="c.hex" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer">
+                                            </label>
+                                            <input type="text" x-model="c.name" placeholder="Color name (e.g. Espresso)" class="w-full max-w-[200px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-[#108A68] transition-colors">
                                         </div>
-                                        <span class="text-[10.5px] text-slate-500 block" x-text="(c.preview || c.image) ? 'Variant photo linked' : 'No photo linked yet'"></span>
+                                        <div class="mt-1 flex items-center gap-1.5">
+                                            <span class="w-1.5 h-1.5 rounded-full" :class="(c.preview || c.image) ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'"></span>
+                                            <span class="text-[11px]" :class="(c.preview || c.image) ? 'text-emerald-700 dark:text-emerald-400 font-medium' : 'text-slate-400'" x-text="(c.preview || c.image) ? 'Photo linked' : 'No photo yet'"></span>
+                                        </div>
                                     </div>
                                 </div>
+
+                                <!-- Actions -->
                                 <div class="flex items-center gap-2 shrink-0">
-                                    <label class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-[#108A68] hover:text-[#108A68] cursor-pointer transition-colors">
-                                        <span x-text="(c.preview || c.image) ? 'Change Photo' : 'Upload Photo'"></span>
+                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E4B3B]/5 dark:bg-emerald-950/40 border border-[#108A68]/30 text-[11px] font-semibold text-[#0E4B3B] dark:text-emerald-300 hover:bg-[#108A68] hover:text-white cursor-pointer transition-colors">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                        <span x-text="(c.preview || c.image) ? 'Change' : 'Upload Photo'"></span>
                                         <input type="file" :name="'color_images[' + idx + ']'" accept="image/*" @change="onColorImageChange(idx, $event)" class="hidden">
                                     </label>
-                                    <button type="button" @click="removeColor(idx)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-100 cursor-pointer transition-colors" title="Delete variation">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                                        <span>Delete</span>
+                                    <button type="button" @click="removeColor(idx)" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-transparent hover:border-rose-200 dark:hover:border-rose-800 cursor-pointer transition-colors" title="Delete variation">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                                     </button>
                                 </div>
                             </div>
