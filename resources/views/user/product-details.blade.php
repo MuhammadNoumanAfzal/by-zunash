@@ -165,7 +165,7 @@
         selectedSize: '{{ $isBelt ? '34' : '' }}',
         sizeGuideOpen: false,
         quantity: 1,
-        activeTab: 'specifications',
+        activeTab: 'description',
         isZoomed: false,
         zoomX: 50,
         zoomY: 50,
@@ -457,14 +457,14 @@
                     </div>
                 @endif
 
-                <!-- Minimalist Thumbnails Strip -->
+                <!-- Minimalist Thumbnails Strip (Aligned with Main Photo) -->
                 @if(!empty($product['gallery']) && count($product['gallery']) > 1)
-                    <div class="flex items-center gap-3 overflow-x-auto pb-1 pt-1 scrollbar-none">
+                    <div class="flex items-center gap-2.5 overflow-x-auto pb-1 pt-1 scrollbar-none" style="max-width: 500px; margin-left: auto; margin-right: auto;">
                         @foreach($product['gallery'] as $idx => $img)
                             <button 
                                 type="button" 
                                 @click="setActiveImage('{{ $img }}', {{ $idx }})" 
-                                class="relative w-20 h-20 rounded-2xl overflow-hidden border-2 flex-shrink-0 transition-all duration-200 focus:outline-none group/thumb bg-white dark:bg-[#1E1714] cursor-pointer"
+                                class="relative w-16 h-16 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all duration-200 focus:outline-none group/thumb bg-white dark:bg-[#1E1714] cursor-pointer"
                                 :class="activeImage === '{{ $img }}' ? 'border-[#C5A16B] shadow-md ring-2 ring-[#C5A16B]/25' : 'border-stone-200 dark:border-white/10 opacity-70 hover:opacity-100'"
                             >
                                 <img src="{{ $img }}" alt="{{ $product['name'] }} {{ $idx + 1 }}" class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-300">
@@ -1045,6 +1045,7 @@
 
             <!-- Tab Content Viewport -->
             <div class="py-8">
+                <div class="bg-white dark:bg-[#1A1411] rounded-2xl border border-[#EAE2D6] dark:border-white/10 p-6 sm:p-8 shadow-2xs">
                 
                 <!-- Tab 1: Specifications & Features -->
                 <div x-show="activeTab === 'specifications'" class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
@@ -1291,9 +1292,11 @@
                     </div>
                 </div>
 
+                </div>
             </div>
         </div>
 
+        @if(false)
         <!-- WHAT'S APP REVIEWS (Verified Real Client Unboxing & Conversations - Matches Screenshot 4) -->
         <div class="mt-16 pt-12 border-t border-ivory-200">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -1425,6 +1428,7 @@
                 @endforeach
             </div>
         </div>
+        @endif
 
         <!-- Related Products Section (Clean leather photos) -->
         @if(!empty($relatedProducts) && count($relatedProducts) > 0)
