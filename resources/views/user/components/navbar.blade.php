@@ -147,6 +147,21 @@
                             <div
                                 x-show="open"
                                 x-cloak
+                                x-data="{
+                                    activeSub: null,
+                                    previewImg: @js($featuredImg),
+                                    previewTitle: @js($featuredTitle),
+                                    previewSub: @js($featuredSub),
+                                    previewUrl: @js($featuredUrl),
+                                    resetPreview() {
+                                        this.activeSub = null;
+                                        this.previewImg = @js($featuredImg);
+                                        this.previewTitle = @js($featuredTitle);
+                                        this.previewSub = @js($featuredSub);
+                                        this.previewUrl = @js($featuredUrl);
+                                    }
+                                }"
+                                @mouseleave="resetPreview()"
                                 x-transition:enter="transition ease-out duration-200"
                                 x-transition:enter-start="opacity-0 translate-y-2 scale-95"
                                 x-transition:enter-end="opacity-100 translate-y-0 scale-100"
@@ -162,21 +177,25 @@
                                         <div class="text-[11px] uppercase tracking-[0.18em] font-semibold mb-4" style="color: #8C7A6B;">
                                             Explore {{ $navCat->name }}
                                         </div>
-                                        <div class="divide-y" style="border-color: #ECE5DA;">
+                                        <div class="space-y-1.5">
                                             @foreach($navCat->subcategories as $sub)
                                                 @php
                                                     $subThumb = !empty($sub->image) ? asset(ltrim($sub->image, '/')) : ($navCat->image ? asset(ltrim($navCat->image, '/')) : asset('images/brand/artisan-craft.jpg'));
+                                                    $subUrl = route('shop', ['category' => $navCat->slug, 'subcategory' => $sub->slug]);
+                                                    $subDesc = $sub->description ?: ($navCat->name . ' Edition');
                                                 @endphp
                                                 <a
-                                                    href="{{ route('shop', ['category' => $navCat->slug, 'subcategory' => $sub->slug]) }}"
-                                                    class="group/item flex items-center gap-3.5 py-3 px-2 -mx-2 rounded-xl hover:bg-[#F3ECE1]/70 transition-all duration-200"
-                                                    style="color: #1A0408;"
+                                                    href="{{ $subUrl }}"
+                                                    @mouseenter="activeSub = {{ $sub->id }}; previewImg = @js($subThumb); previewTitle = @js($sub->name); previewSub = @js($subDesc); previewUrl = @js($subUrl);"
+                                                    class="group/item flex items-center gap-3.5 py-2.5 px-3 -mx-1 rounded-xl transition-all duration-200"
+                                                    :style="activeSub === {{ $sub->id }} ? 'background: #EFE7DA; transform: translateX(4px); color: #1A0408;' : 'color: #1A0408;'"
                                                 >
-                                                    <div class="rounded-xl overflow-hidden shrink-0 border border-stone-200 bg-stone-100" style="width: 50px; height: 50px;">
+                                                    <div class="rounded-xl overflow-hidden shrink-0 border border-stone-200 bg-stone-100 shadow-xs" style="width: 52px; height: 52px;">
                                                         <img
                                                             src="{{ $subThumb }}"
                                                             alt="{{ $sub->name }}"
-                                                            class="w-full h-full object-cover transition-transform duration-500 group-hover/item:scale-110"
+                                                            class="w-full h-full object-cover transition-transform duration-300"
+                                                            :class="activeSub === {{ $sub->id }} ? 'scale-110' : ''"
                                                         >
                                                     </div>
                                                     <div class="min-w-0 flex-1">
@@ -187,30 +206,30 @@
                                                             {{ $sub->description ? \Illuminate\Support\Str::limit($sub->description, 32) : $navCat->name . ' Edition' }} ({{ $sub->products_count }} {{ \Illuminate\Support\Str::plural('item', $sub->products_count) }})
                                                         </div>
                                                     </div>
-                                                    <i data-lucide="arrow-right" class="w-4 h-4 shrink-0 transition-transform duration-200 group-hover/item:translate-x-1" style="color: #8C6D46;"></i>
+                                                    <i data-lucide="arrow-right" class="w-4 h-4 shrink-0 transition-transform duration-200" :class="activeSub === {{ $sub->id }} ? 'translate-x-1' : ''" style="color: #8C6D46;"></i>
                                                 </a>
                                             @endforeach
                                         </div>
                                     </div>
 
-                                    <!-- Right Column: Atelier Favorite -->
+                                    <!-- Right Column: Live Hover Preview Card -->
                                     <div class="p-6 border-l flex flex-col justify-between" style="min-width: 0; border-color: #ECE5DA; background: #FAF6EE;">
                                         <div>
-                                            <div class="text-[11px] uppercase tracking-[0.18em] font-semibold mb-4" style="color: #8C7A6B;">
+                                            <div class="text-[11px] uppercase tracking-[0.18em] font-semibold mb-4" style="color: #8C7A6B;" x-text="activeSub ? 'Selected Edition' : 'Atelier Favorite'">
                                                 Atelier Favorite
                                             </div>
-                                            <a href="{{ $featuredUrl }}" class="group/feat block">
-                                                <div class="rounded-xl overflow-hidden bg-stone-200 mb-3.5 border border-stone-200/80" style="width: 100%; height: 185px;">
+                                            <a :href="previewUrl" class="group/feat block">
+                                                <div class="rounded-xl overflow-hidden bg-stone-200 mb-3.5 border border-stone-200/80 shadow-xs" style="width: 100%; height: 190px;">
                                                     <img
-                                                        src="{{ $featuredImg }}"
-                                                        alt="{{ $featuredTitle }}"
-                                                        class="w-full h-full object-cover transition-transform duration-500 group-hover/feat:scale-105"
+                                                        :src="previewImg"
+                                                        :alt="previewTitle"
+                                                        class="w-full h-full object-cover transition-all duration-300 group-hover/feat:scale-105"
                                                     >
                                                 </div>
-                                                <div class="font-semibold leading-snug mb-1" style="font-size: 15px; color: #1A0408;">
+                                                <div class="font-semibold leading-snug mb-1" style="font-size: 15px; color: #1A0408;" x-text="previewTitle">
                                                     {{ $featuredTitle }}
                                                 </div>
-                                                <p class="text-xs leading-relaxed line-clamp-2 mb-3" style="color: #6E6259;">
+                                                <p class="text-xs leading-relaxed line-clamp-2 mb-3" style="color: #6E6259;" x-text="previewSub">
                                                     {{ $featuredSub }}
                                                 </p>
                                                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold" style="color: #7A542E;">
