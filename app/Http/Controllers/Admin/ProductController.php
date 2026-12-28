@@ -243,8 +243,14 @@ class ProductController extends Controller
         $gallery = $this->parseGallery($request, $primaryImage, null, $slug);
         $videoUrl = trim((string) $request->input('video_url', ''));
         if ($request->hasFile('video_file') && $request->file('video_file')->isValid()) {
-            $storedVideo = $request->file('video_file')->store('products/videos', 'public');
-            $videoUrl = 'storage/' . $storedVideo;
+            $vidDir = public_path('videos/products');
+            if (!is_dir($vidDir)) @mkdir($vidDir, 0755, true);
+            $vidName = 'vid-' . Str::slug($slug) . '-' . time() . '.' . $request->file('video_file')->getClientOriginalExtension();
+            $request->file('video_file')->move($vidDir, $vidName);
+            $videoUrl = 'videos/products/' . $vidName;
+        }
+        if ($videoUrl && !in_array($videoUrl, $gallery)) {
+            $gallery[] = $videoUrl;
         }
 
         $giftSetImage = !empty($validated['gift_set_image']) ? $validated['gift_set_image'] : null;
@@ -425,8 +431,16 @@ class ProductController extends Controller
         $gallery = $this->parseGallery($request, $primaryImage, $product->gallery, $product->slug);
         $videoUrl = $request->has('video_url') ? trim((string) $request->input('video_url', '')) : ($product->video_url ?? '');
         if ($request->hasFile('video_file') && $request->file('video_file')->isValid()) {
-            $storedVideo = $request->file('video_file')->store('products/videos', 'public');
-            $videoUrl = 'storage/' . $storedVideo;
+            $vidDir = public_path('videos/products');
+            if (!is_dir($vidDir)) @mkdir($vidDir, 0755, true);
+            $vidName = 'vid-' . Str::slug($product->slug) . '-' . time() . '.' . $request->file('video_file')->getClientOriginalExtension();
+            $request->file('video_file')->move($vidDir, $vidName);
+            $videoUrl = 'videos/products/' . $vidName;
+            if (!in_array($videoUrl, $gallery)) {
+                $gallery[] = $videoUrl;
+            }
+        } elseif ($videoUrl && !in_array($videoUrl, $gallery) && !$request->has('gallery_raw')) {
+            $gallery[] = $videoUrl;
         }
 
         $giftSetImage = !empty($validated['gift_set_image']) ? $validated['gift_set_image'] : $product->gift_set_image;

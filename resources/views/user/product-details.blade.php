@@ -405,12 +405,26 @@
                     @touchend.passive="handleTouchEnd($event)"
                     @click="lightboxOpen = true"
                 >
-                    <img 
-                        :src="activeImage" 
-                        alt="{{ $product['name'] }} - By Zunash Pakistan" 
-                        class="w-full h-auto block transition-transform duration-150 ease-out will-change-transform"
-                        :style="isZoomed ? `max-height: 440px; object-fit: contain; transform-origin: ${zoomX}% ${zoomY}%; transform: scale(2.1);` : 'max-height: 440px; object-fit: contain; transform-origin: center center; transform: scale(1);'"
-                    >
+                    <template x-if="/\.(mp4|webm|mov|ogg)(\?|$)/i.test(activeImage)">
+                        <video
+                            :src="activeImage"
+                            controls
+                            autoplay
+                            muted
+                            playsinline
+                            @click.stop
+                            class="w-full h-auto block bg-black"
+                            style="max-height: 440px; object-fit: contain;"
+                        ></video>
+                    </template>
+                    <template x-if="!/\.(mp4|webm|mov|ogg)(\?|$)/i.test(activeImage)">
+                        <img 
+                            :src="activeImage" 
+                            alt="{{ $product['name'] }} - By Zunash Pakistan" 
+                            class="w-full h-auto block transition-transform duration-150 ease-out will-change-transform"
+                            :style="isZoomed ? `max-height: 440px; object-fit: contain; transform-origin: ${zoomX}% ${zoomY}%; transform: scale(2.1);` : 'max-height: 440px; object-fit: contain; transform-origin: center center; transform: scale(1);'"
+                        >
+                    </template>
 
                     <!-- Expand Lightbox Button -->
                     <button 
@@ -450,39 +464,27 @@
                     </div>
                 @endif
 
-                <!-- Minimalist Thumbnails Strip (Aligned with Main Photo, No Scrollbar) -->
+                <!-- Minimalist Thumbnails Strip (Photos + Video in Exact Admin Order) -->
                 @if(!empty($product['gallery']) && count($product['gallery']) > 1)
-                    <div class="flex items-center gap-2.5 overflow-x-auto pb-1 pt-1" style="max-width: 500px; margin-left: auto; margin-right: auto; scrollbar-width: none; -ms-overflow-style: none;">
+                    <div class="flex items-center gap-2.5 overflow-x-auto pb-1 pt-1" style="max-width: 480px; margin-left: auto; margin-right: auto; scrollbar-width: none; -ms-overflow-style: none;">
                         @foreach($product['gallery'] as $idx => $img)
+                            @php $isVidThumb = (bool) preg_match('/\.(mp4|webm|mov|ogg)(\?|$)/i', $img); @endphp
                             <button 
                                 type="button" 
                                 @click="setActiveImage('{{ $img }}', {{ $idx }})" 
                                 class="relative w-16 h-16 rounded-xl overflow-hidden border-2 flex-shrink-0 transition-all duration-200 focus:outline-none group/thumb bg-white dark:bg-[#1E1714] cursor-pointer"
                                 :class="activeImage === '{{ $img }}' ? 'border-[#C5A16B] shadow-md ring-2 ring-[#C5A16B]/25' : 'border-stone-200 dark:border-white/10 opacity-70 hover:opacity-100'"
                             >
-                                <img src="{{ $img }}" alt="{{ $product['name'] }} {{ $idx + 1 }}" class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-300">
+                                @if($isVidThumb)
+                                    <div class="w-full h-full bg-stone-900 flex items-center justify-center relative">
+                                        <video src="{{ $img }}" muted class="w-full h-full object-cover opacity-65"></video>
+                                        <span class="absolute w-7 h-7 rounded-full bg-black/75 text-white flex items-center justify-center text-[11px] pl-0.5">▶</span>
+                                    </div>
+                                @else
+                                    <img src="{{ $img }}" alt="{{ $product['name'] }} {{ $idx + 1 }}" class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-300">
+                                @endif
                             </button>
                         @endforeach
-                    </div>
-                @endif
-
-                <!-- Product Video Player (If Uploaded or Linked) -->
-                @php
-                    $prodVideoUrl = $product['video_url'] ?? \App\Models\Product::where('slug', $product['slug'] ?? '')->value('video_url');
-                @endphp
-                @if(!empty($prodVideoUrl))
-                    <div class="rounded-2xl overflow-hidden border border-stone-200 dark:border-white/10 bg-black shadow-sm" style="max-width: 500px; margin-left: auto; margin-right: auto;">
-                        @if(str_contains($prodVideoUrl, 'youtube.com') || str_contains($prodVideoUrl, 'youtu.be'))
-                            @php
-                                preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $prodVideoUrl, $ytMatch);
-                                $ytId = $ytMatch[1] ?? null;
-                            @endphp
-                            @if($ytId)
-                                <iframe src="https://www.youtube.com/embed/{{ $ytId }}" class="w-full" style="aspect-ratio: 16/9;" allowfullscreen loading="lazy"></iframe>
-                            @endif
-                        @else
-                            <video src="{{ str_starts_with($prodVideoUrl, 'http') ? $prodVideoUrl : asset(ltrim($prodVideoUrl, '/')) }}" controls playsinline preload="metadata" class="w-full max-h-[340px] object-contain bg-black"></video>
-                        @endif
                     </div>
                 @endif
 

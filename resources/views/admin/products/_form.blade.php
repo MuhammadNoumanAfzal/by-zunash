@@ -276,7 +276,15 @@
                             <template x-for="(imgPath, gIdx) in existingGallery" :key="imgPath + '-' + gIdx">
                                 <div class="relative rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 overflow-hidden group">
                                     <span class="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-black/75 text-white" x-text="'#' + (gIdx + 1)"></span>
-                                    <img :src="imgPath.startsWith('http') ? imgPath : ('/' + imgPath.replace(/^\/+/, ''))" class="w-full h-24 object-cover">
+                                    <template x-if="/\.(mp4|webm|mov|ogg)(\?|$)|youtube\.com|youtu\.be/i.test(imgPath)">
+                                        <div class="relative w-full h-24 bg-slate-950 flex items-center justify-center">
+                                            <video :src="imgPath.startsWith('http') ? imgPath : ('/' + imgPath.replace(/^\/+/, ''))" muted class="w-full h-full object-cover opacity-75"></video>
+                                            <span class="absolute px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">▶ VIDEO</span>
+                                        </div>
+                                    </template>
+                                    <template x-if="!/\.(mp4|webm|mov|ogg)(\?|$)|youtube\.com|youtu\.be/i.test(imgPath)">
+                                        <img :src="imgPath.startsWith('http') ? imgPath : ('/' + imgPath.replace(/^\/+/, ''))" class="w-full h-24 object-cover">
+                                    </template>
                                     <div class="flex items-center justify-between p-1.5 bg-white dark:bg-[#131920] border-t border-slate-200 dark:border-slate-700">
                                         <div class="flex items-center gap-1">
                                             <button type="button" @click="moveGallery(gIdx, -1)" :disabled="gIdx === 0" class="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 disabled:opacity-30 cursor-pointer" title="Move Left">←</button>
