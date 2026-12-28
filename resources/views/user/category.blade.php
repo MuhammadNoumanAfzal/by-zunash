@@ -6,31 +6,54 @@
 
 @section('content')
 <div class="min-h-screen text-stone-900 dark:text-stone-100" style="background-color: #F7F5F0;">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-5">
-        <!-- Breadcrumb -->
-        <nav aria-label="Breadcrumb" class="mb-3">
-            <ol class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-stone-500">
-                <li><a href="{{ route('home') }}" class="hover:text-stone-900 transition-colors">Home</a></li>
-                <li class="text-stone-300">/</li>
-                <li><a href="{{ route('shop') }}" class="hover:text-stone-900 transition-colors">Shop</a></li>
-                <li class="text-stone-300">/</li>
-                <li class="text-stone-900 font-semibold" aria-current="page">{{ $category['name'] }}</li>
-            </ol>
-        </nav>
-
-        <!-- Editorial Header -->
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[#E6DFD3]">
-            <div>
-                <h1 class="font-serif text-3xl sm:text-4xl font-normal text-[#1A0408] tracking-tight leading-tight">
-                    {{ $category['name'] }}
+    @php
+        $catSlugLower = strtolower($category['slug'] ?? '');
+        $isWomenCat = str_contains($catSlugLower, 'women');
+        $catHeroImg = asset($isWomenCat ? 'images/hero/cat-hero-women.jpg' : 'images/hero/cat-hero-men.jpg') . '?v=20261228';
+        $catHeroTagline = !empty($category['tagline'])
+            ? $category['tagline']
+            : 'Handcrafted from 100% pure full-grain leather — delivered across Pakistan.';
+    @endphp
+    <!-- Editorial Category Hero Banner -->
+    <section class="relative w-full overflow-hidden flex items-center" style="min-height: 480px; height: clamp(480px, 64vh, 620px); background: #1A100B;">
+        <img
+            src="{{ $catHeroImg }}"
+            alt="{{ $category['name'] }}"
+            class="absolute inset-0 w-full h-full object-cover"
+            style="object-position: center 20%;"
+        >
+        <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(16, 10, 6, 0.88) 0%, rgba(16, 10, 6, 0.52) 45%, rgba(16, 10, 6, 0.12) 100%);"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full">
+            <div class="max-w-xl">
+                <div class="inline-flex items-center gap-2.5 mb-3">
+                    <span class="block" style="width: 22px; height: 1px; background-color: #E5C287;"></span>
+                    <span class="text-xs uppercase tracking-[0.22em] font-semibold" style="color: #F0C978;">
+                        {{ $category['name'] }} COLLECTION
+                    </span>
+                </div>
+                <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-white tracking-tight leading-tight">
+                    {{ $category['name'] }}'s Handcrafted Collection
                 </h1>
-                @if(!empty($category['tagline']))
-                    <p class="text-sm text-stone-500 mt-1.5 font-normal max-w-2xl">
-                        {{ $category['tagline'] }}
-                    </p>
-                @endif
+                <p class="mt-3 text-white/85 text-sm sm:text-base font-normal leading-relaxed">
+                    {{ $catHeroTagline }}
+                </p>
             </div>
-            <a href="{{ route('shop') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#E2DAD0] text-xs sm:text-sm font-medium text-stone-800 hover:border-[#24160F] transition-colors self-start lg:self-auto">
+        </div>
+    </section>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-5">
+        <!-- Breadcrumb & Catalog Link -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#E6DFD3]">
+            <nav aria-label="Breadcrumb">
+                <ol class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-stone-500">
+                    <li><a href="{{ route('home') }}" class="hover:text-stone-900 transition-colors">Home</a></li>
+                    <li class="text-stone-300">/</li>
+                    <li><a href="{{ route('shop') }}" class="hover:text-stone-900 transition-colors">Shop</a></li>
+                    <li class="text-stone-300">/</li>
+                    <li class="text-stone-900 font-semibold" aria-current="page">{{ $category['name'] }}</li>
+                </ol>
+            </nav>
+            <a href="{{ route('shop') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#E2DAD0] text-xs sm:text-sm font-medium text-stone-800 hover:border-[#24160F] transition-colors">
                 <span>View Full Catalog</span>
                 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </a>

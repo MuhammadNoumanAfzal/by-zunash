@@ -40,12 +40,12 @@
                 ? $activeCatObj['tagline']
                 : 'Handcrafted from 100% pure full-grain leather — delivered across Pakistan.';
         @endphp
-        <section class="relative w-full overflow-hidden flex items-center" style="min-height: 320px; max-height: 380px; background: #1A100B;">
+        <section class="relative w-full overflow-hidden flex items-center" style="min-height: 480px; height: clamp(480px, 64vh, 620px); background: #1A100B;">
             <img
                 src="{{ $catHeroImg }}"
                 alt="{{ $pageHeading }}"
                 class="absolute inset-0 w-full h-full object-cover"
-                style="object-position: center 18%;"
+                style="object-position: center 20%;"
             >
             <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(16, 10, 6, 0.88) 0%, rgba(16, 10, 6, 0.56) 46%, rgba(16, 10, 6, 0.14) 100%);"></div>
             <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full">
