@@ -34,7 +34,7 @@
                 <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-white tracking-tight leading-tight">
                     {{ $category['name'] }}'s Handcrafted Collection
                 </h1>
-                <p class="mt-3 text-white/85 text-sm sm:text-base font-normal leading-relaxed">
+                <p class="mt-3 text-sm sm:text-base font-normal leading-relaxed" style="color: rgba(255, 255, 255, 0.88);">
                     {{ $catHeroTagline }}
                 </p>
             </div>
