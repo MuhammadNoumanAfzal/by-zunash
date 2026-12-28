@@ -9,7 +9,7 @@
     @php
         $catSlugLower = strtolower($category['slug'] ?? '');
         $isWomenCat = str_contains($catSlugLower, 'women');
-        $catHeroImg = asset($isWomenCat ? 'images/hero/cat-hero-women.jpg' : 'images/hero/cat-hero-men.jpg') . '?v=20261228';
+        $catHeroImg = asset($isWomenCat ? 'images/hero/cat-hero-women.jpg' : 'images/hero/cat-hero-men.jpg') . '?v=20261228b';
         $catHeroTagline = !empty($category['tagline'])
             ? $category['tagline']
             : 'Handcrafted from 100% pure full-grain leather — delivered across Pakistan.';
