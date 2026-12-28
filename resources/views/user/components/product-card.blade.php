@@ -88,9 +88,9 @@
                 {{ $catName }}@if($subName) / {{ $subName }}@endif
             </div>
 
-            <!-- Crisp Readable Title -->
+            <!-- Crisp Readable Title (Fixed 2-Line Height for Pixel-Perfect Grid Alignment) -->
             <a href="{{ route('product.details', $p['slug']) }}" class="block">
-                <h3 class="font-sans text-[15px] font-semibold text-[#1A0408] dark:text-white group-hover:text-gold-600 dark:group-hover:text-[#E5C287] transition-colors leading-snug line-clamp-2" style="letter-spacing: -0.01em;">
+                <h3 class="font-sans text-[15px] font-semibold text-[#1A0408] dark:text-white group-hover:text-gold-600 dark:group-hover:text-[#E5C287] transition-colors leading-snug line-clamp-2" style="letter-spacing: -0.01em; min-height: 2.65rem;">
                     {{ $p['name'] }}
                 </h3>
             </a>
@@ -113,23 +113,23 @@
         </div>
 
         <!-- Bottom Price, Dynamic % OFF Badge & Dark Espresso CTA -->
-        <div class="mt-4 pt-3 border-t border-stone-100 dark:border-white/10 space-y-3">
-            <div>
-                <div class="flex items-center flex-wrap gap-2">
-                    <span class="text-base font-bold text-[#1A0408] dark:text-white">
+        <div class="mt-3 pt-3 border-t border-stone-100 dark:border-white/10 space-y-3">
+            <div class="flex items-center justify-between gap-2" style="min-height: 28px;">
+                <div class="flex items-baseline gap-1.5 min-w-0">
+                    <span class="text-base font-bold text-[#1A0408] dark:text-white whitespace-nowrap">
                         PKR {{ number_format($price) }}
                     </span>
                     @if($origPrice && $origPrice > $price)
-                        <span class="text-xs text-stone-400 line-through">
+                        <span class="text-xs text-stone-400 line-through whitespace-nowrap">
                             PKR {{ number_format($origPrice) }}
                         </span>
                     @endif
-                    @if($discountPct > 0)
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-white" style="background: #9B3C2B;">
-                            -{{ $discountPct }}% OFF
-                        </span>
-                    @endif
                 </div>
+                @if($discountPct > 0)
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-white shrink-0" style="background: #9B3C2B;">
+                        -{{ $discountPct }}%
+                    </span>
+                @endif
             </div>
 
             <a
