@@ -33,6 +33,7 @@ class Product extends Model
         'is_free_shipping',
         'lead_time',
         'stock_quantity',
+        'video_url',
         'rating',
         'reviews_count',
         'short_description',

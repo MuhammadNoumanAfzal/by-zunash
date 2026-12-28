@@ -226,6 +226,15 @@
             align-items: center !important;
             justify-content: center !important;
         }
+        /* Sleek, Compact Product Buy Buttons */
+        #main-buy-actions button,
+        #main-buy-actions a {
+            height: 40px !important;
+            padding-top: 0.45rem !important;
+            padding-bottom: 0.45rem !important;
+            font-size: 0.8125rem !important;
+            border-radius: 0.5rem !important;
+        }
     </style>
 
     <!-- Immediate Theme & Dynamic Store Settings Initialization -->
@@ -385,6 +394,15 @@
             align-items: center !important;
             justify-content: center !important;
         }
+        /* Sleek, Compact Product Buy Buttons */
+        #main-buy-actions button,
+        #main-buy-actions a {
+            height: 40px !important;
+            padding-top: 0.45rem !important;
+            padding-bottom: 0.45rem !important;
+            font-size: 0.8125rem !important;
+            border-radius: 0.5rem !important;
+        }
     </style>
     
     @stack('styles')
@@ -489,7 +507,7 @@
                 </div>
 
                 <!-- Cart Items List -->
-                <div class="flex-1 overflow-y-auto px-6 divide-y divide-ivory-200/70 dark:divide-white/10 scrollbar-thin bg-white dark:bg-[#161210]">
+                <div class="flex-1 overflow-y-auto overflow-x-hidden px-6 divide-y divide-ivory-200/70 dark:divide-white/10 scrollbar-thin bg-white dark:bg-[#161210]">
                     
                     <!-- Empty State -->
                     <template x-if="$store.cart.items.length === 0">
@@ -519,7 +537,8 @@
                             <img 
                                 :src="item.image" 
                                 :alt="item.name" 
-                                class="w-[72px] h-[84px] object-cover rounded-lg bg-ivory-50 dark:bg-[#1E1815] border border-ivory-200 dark:border-white/10 flex-shrink-0"
+                                class="rounded-lg bg-ivory-50 dark:bg-[#1E1815] border border-ivory-200 dark:border-white/10 flex-shrink-0"
+                                style="width: 72px; height: 84px; min-width: 72px; object-fit: cover;"
                             >
 
                             <!-- Details -->
@@ -600,7 +619,8 @@
                         <a 
                             href="{{ route('checkout') }}" 
                             @click="$store.cart.isOpen = false" 
-                            class="w-full py-3 px-4 bg-espresso-950 hover:bg-espresso-900 dark:bg-ivory dark:text-espresso-950 text-ivory text-xs uppercase tracking-[0.15em] font-semibold rounded-lg text-center transition-colors flex items-center justify-center gap-2"
+                            class="w-full py-3 px-4 text-xs uppercase tracking-[0.15em] font-semibold rounded-lg text-center transition-colors flex items-center justify-center gap-2"
+                            style="background: #1C1410; color: #FFFFFF;"
                         >
                             <span>Checkout</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>

@@ -473,6 +473,26 @@
                     </div>
                 @endif
 
+                <!-- Product Video Player (If Uploaded or Linked) -->
+                @php
+                    $prodVideoUrl = $product['video_url'] ?? \App\Models\Product::where('slug', $product['slug'] ?? '')->value('video_url');
+                @endphp
+                @if(!empty($prodVideoUrl))
+                    <div class="rounded-2xl overflow-hidden border border-stone-200 dark:border-white/10 bg-black shadow-sm" style="max-width: 500px; margin-left: auto; margin-right: auto;">
+                        @if(str_contains($prodVideoUrl, 'youtube.com') || str_contains($prodVideoUrl, 'youtu.be'))
+                            @php
+                                preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $prodVideoUrl, $ytMatch);
+                                $ytId = $ytMatch[1] ?? null;
+                            @endphp
+                            @if($ytId)
+                                <iframe src="https://www.youtube.com/embed/{{ $ytId }}" class="w-full" style="aspect-ratio: 16/9;" allowfullscreen loading="lazy"></iframe>
+                            @endif
+                        @else
+                            <video src="{{ str_starts_with($prodVideoUrl, 'http') ? $prodVideoUrl : asset(ltrim($prodVideoUrl, '/')) }}" controls playsinline preload="metadata" class="w-full max-h-[340px] object-contain bg-black"></video>
+                        @endif
+                    </div>
+                @endif
+
                 <!-- Doorstep Inspection & Authenticity Guarantee (Under Gallery on Desktop) -->
                 <div class="hidden lg:grid grid-cols-3 gap-3 pt-2">
                     <div class="p-3.5 rounded-2xl bg-white dark:bg-[#1E1714] border border-stone-200/80 dark:border-white/10 flex items-start gap-2.5">

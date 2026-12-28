@@ -241,6 +241,11 @@ class ProductController extends Controller
         $features = $this->parseFeatures($request);
         $specifications = $this->parseSpecifications($request);
         $gallery = $this->parseGallery($request, $primaryImage, null, $slug);
+        $videoUrl = trim((string) $request->input('video_url', ''));
+        if ($request->hasFile('video_file') && $request->file('video_file')->isValid()) {
+            $storedVideo = $request->file('video_file')->store('products/videos', 'public');
+            $videoUrl = 'storage/' . $storedVideo;
+        }
 
         $giftSetImage = !empty($validated['gift_set_image']) ? $validated['gift_set_image'] : null;
         if ($request->hasFile('gift_set_image_file')) {
@@ -286,6 +291,7 @@ class ProductController extends Controller
             'meta_description' => $validated['meta_description'] ?? null,
             'image' => $primaryImage,
             'gallery' => $gallery,
+            'video_url' => $videoUrl ?: null,
             'colors' => $colors,
             'features' => $features,
             'specifications' => $specifications,
@@ -417,6 +423,11 @@ class ProductController extends Controller
         $features = $this->parseFeatures($request, $product->features);
         $specifications = $this->parseSpecifications($request, $product->specifications);
         $gallery = $this->parseGallery($request, $primaryImage, $product->gallery, $product->slug);
+        $videoUrl = $request->has('video_url') ? trim((string) $request->input('video_url', '')) : ($product->video_url ?? '');
+        if ($request->hasFile('video_file') && $request->file('video_file')->isValid()) {
+            $storedVideo = $request->file('video_file')->store('products/videos', 'public');
+            $videoUrl = 'storage/' . $storedVideo;
+        }
 
         $giftSetImage = !empty($validated['gift_set_image']) ? $validated['gift_set_image'] : $product->gift_set_image;
         if ($request->hasFile('gift_set_image_file')) {
@@ -461,6 +472,7 @@ class ProductController extends Controller
             'meta_description' => $validated['meta_description'] ?? $product->meta_description,
             'image' => $primaryImage,
             'gallery' => $gallery,
+            'video_url' => $videoUrl ?: null,
             'colors' => $colors,
             'features' => $features,
             'specifications' => $specifications,
