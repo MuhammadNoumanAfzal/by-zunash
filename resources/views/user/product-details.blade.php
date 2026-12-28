@@ -394,10 +394,10 @@
             <!-- Left 7 Cols: Sticky Editorial Gallery -->
             <div class="lg:col-span-7 space-y-4 lg:sticky lg:top-24 lg:self-start">
                 
-                <!-- Main Product Photo Viewport (Compact & Crisp) -->
+                <!-- Main Product Photo Viewport (Compact, Uncropped & Crisp) -->
                 <div 
-                    class="relative aspect-square w-full rounded-2xl overflow-hidden bg-white dark:bg-[#1E1714] border border-stone-200/80 dark:border-[#C5A16B]/25 shadow-sm group select-none cursor-crosshair transition-all"
-                    style="max-width: 500px; max-height: 480px; margin-left: auto; margin-right: auto;"
+                    class="relative aspect-square w-full rounded-2xl overflow-hidden border border-stone-200/80 dark:border-[#C5A16B]/25 shadow-sm group select-none cursor-crosshair transition-all"
+                    style="max-width: 460px; max-height: 440px; margin-left: auto; margin-right: auto; background: #F7F4EE;"
                     @mouseenter="isZoomed = true"
                     @mouseleave="isZoomed = false"
                     @mousemove="handleMouseMove($event)"
@@ -408,7 +408,7 @@
                     <img 
                         :src="activeImage" 
                         alt="{{ $product['name'] }} - By Zunash Pakistan" 
-                        class="w-full h-full object-cover object-center transition-transform duration-150 ease-out will-change-transform"
+                        class="w-full h-full object-contain object-center transition-transform duration-150 ease-out will-change-transform"
                         :style="isZoomed ? `transform-origin: ${zoomX}% ${zoomY}%; transform: scale(2.1);` : 'transform-origin: center center; transform: scale(1);'"
                     >
 
